@@ -1,1989 +1,1201 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>คืนจันทร์ลวง — เกมสืบสวน จับพิรุธ และโหวต</title>
-  <!-- Tailwind CSS CDN -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คืนจันทร์ลวง — เกมสืบสวนจับพิรุธและโหวตบนดอย</title>
+  <!-- Tailwind CSS & Lucide Icons -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- PeerJS for Zero-Config WebRTC P2P Multiplayer (with graceful fallback) -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-  <!-- Google Fonts: Noto Sans Thai -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-night: #070b1e;
-    }
     body {
-      font-family: 'Noto Sans Thai', sans-serif;
-      background-color: var(--bg-night);
-      color: #f1f5f9;
-      margin: 0;
+      font-family: 'Noto Sans Thai', 'Sarabun', sans-serif;
+      background: #080d24;
+      color: #fef3c7;
       overflow-x: hidden;
     }
-
-    /* Card Flip Animation */
-    @keyframes cardFlipIn {
-      0% { transform: perspective(900px) rotateY(88deg) scale(0.92); opacity: 0; }
-      100% { transform: perspective(900px) rotateY(0deg) scale(1); opacity: 1; }
+    @keyframes mistDrift {
+      0%, 100% { transform: translateX(-2%) translateY(0); opacity: 0.35; }
+      50% { transform: translateX(2%) translateY(10px); opacity: 0.55; }
     }
-    .animate-card-flip {
-      animation: cardFlipIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    @keyframes cardFlip {
+      0% { transform: perspective(1000px) rotateY(180deg); }
+      100% { transform: perspective(1000px) rotateY(0deg); }
     }
-
-    /* Mist Drift Animation */
-    @keyframes mistFloat {
-      0%, 100% { transform: translateX(0px); opacity: 0.14; }
-      50% { transform: translateX(28px); opacity: 0.24; }
-    }
-    .mist-anim {
-      animation: mistFloat 9s ease-in-out infinite;
-    }
-
-    /* Reduced Motion Mode */
-    body.reduce-motion *,
-    body.reduce-motion *::before,
-    body.reduce-motion *::after {
-      animation: none !important;
-      transition: none !important;
-    }
-
-    /* Desktop Circular Village Arena */
-    @media (min-width: 1024px) {
-      .village-circle-container {
-        position: relative;
-        width: 100%;
-        min-height: 440px;
-      }
-      .village-seat-circle {
-        position: absolute;
-        width: 118px;
-        transform: translate(-50%, -50%);
-      }
-    }
-
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
-    ::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.35); border-radius: 999px; }
+    .animate-mist { animation: mistDrift 14s ease-in-out infinite; }
+    .card-flip { animation: cardFlip 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.4); border-radius: 4px; }
   </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nightIndigo: '#0b1026',
+            duskBlue: '#161e38',
+            lanternAmber: '#f59e0b',
+            moonCrimson: '#b91c1c',
+          }
+        }
+      }
+    }
+  </script>
 </head>
-<body class="min-h-screen flex flex-col relative selection:bg-amber-500/30">
+<body class="relative min-h-screen selection:bg-amber-500/30 selection:text-white custom-scrollbar">
 
-  <!-- ===================================================================== -->
-  <!-- DYNAMIC HIGHLAND VILLAGE BACKDROP (SVG)                               -->
-  <!-- ===================================================================== -->
-  <div id="village-backdrop" class="fixed inset-0 -z-10 overflow-hidden pointer-events-none select-none"></div>
+  <!-- Village Backdrop -->
+  <div id="backdrop" class="fixed inset-0 -z-10 transition-colors duration-1000 bg-gradient-to-b from-[#070b1a] via-[#0e1635] to-[#090d1c]">
+    <div class="absolute inset-0 opacity-40 mix-blend-overlay animate-mist">
+      <svg class="w-full h-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" fill="none">
+        <ellipse cx="320" cy="780" rx="420" ry="60" fill="url(#mistGrad)" />
+        <ellipse cx="1120" cy="800" rx="450" ry="70" fill="url(#mistGrad)" />
+        <defs>
+          <linearGradient id="mistGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.05" />
+            <stop offset="50%" stop-color="#cbd5e1" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.05" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <svg class="absolute inset-0 w-full h-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+      <g fill="#fef3c7" opacity="0.6">
+        <circle cx="120" cy="80" r="1.5" /><circle cx="280" cy="110" r="1.2" />
+        <circle cx="450" cy="65" r="1.8" /><circle cx="620" cy="130" r="1.3" />
+        <circle cx="890" cy="75" r="1.6" /><circle cx="1150" cy="100" r="1.4" />
+      </g>
+      <circle cx="1080" cy="180" r="160" fill="#f59e0b" opacity="0.15" />
+      <circle cx="1080" cy="180" r="50" fill="#fde68a" />
+      <circle cx="1065" cy="165" r="12" fill="#d97706" opacity="0.25" />
+      <path d="M0 620 L240 460 L480 540 L760 410 L1040 520 L1280 430 L1440 510 L1440 900 L0 900 Z" fill="#0f1733" />
+      <path d="M0 690 L210 570 L430 640 L710 540 L980 630 L1240 550 L1440 630 L1440 900 L0 900 Z" fill="#0b1128" />
+    </svg>
+  </div>
 
-  <!-- ===================================================================== -->
-  <!-- TOP NAVIGATION BAR                                                    -->
-  <!-- ===================================================================== -->
-  <header class="sticky top-0 z-30 bg-[#070b1e]/85 backdrop-blur-md border-b border-amber-500/20 px-4 py-2.5">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-red-700 flex items-center justify-center shadow-lg text-lg">
-          🌙
-        </div>
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-amber-500/20 bg-[#0b1026]/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/40 font-bold">☾</span>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-amber-200 leading-none">
-            คืนจันทร์ลวง
-          </h1>
-          <p id="top-status-text" class="text-[11px] text-slate-400 mt-0.5">
-            พร้อมเล่นออนไลน์ข้ามเครื่อง &amp; โหมดฝึกกับบอต
-          </p>
+          <h1 class="text-base font-extrabold text-amber-100 sm:text-lg">คืนจันทร์ลวง</h1>
+          <p class="text-[10px] text-slate-300">เกมสืบสวนจับพิรุธและโหวตบนดอย</p>
         </div>
       </div>
-
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <button id="btn-howto" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-amber-200 text-xs font-bold transition" title="วิธีเล่นและสารานุกรมบทบาท">
-          ❓ <span class="hidden sm:inline">วิธีเล่น / การ์ดบทบาท</span>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleGuide(true)" class="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/80 px-2.5 py-1.5 text-xs font-semibold text-amber-100 hover:border-amber-400/50">
+          <i data-lucide="book-open" class="h-3.5 w-3.5 text-amber-400"></i>
+          <span>วิธีเล่น / บทบาท</span>
         </button>
-        <button id="btn-mute" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs transition" title="เปิด/ปิดเสียง">
-          🔊
+        <button onclick="toggleMute()" id="mute-btn" class="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/80 px-2.5 py-1.5 text-xs font-semibold text-amber-100">
+          <i data-lucide="volume-2" class="h-3.5 w-3.5 text-amber-300"></i>
         </button>
-        <button id="btn-motion" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs transition" title="ลดการเคลื่อนไหว">
-          ✨ <span class="hidden sm:inline">ลดการเคลื่อนไหว</span>
-        </button>
-        <button id="btn-leave" type="button" class="hidden px-2.5 py-2 rounded-xl bg-red-950/75 hover:bg-red-900/75 border border-red-500/40 text-red-200 text-xs font-bold transition" title="ออกจากห้อง">
-          🚪 ออก
+        <button onclick="exitGame()" id="exit-btn" class="hidden flex items-center gap-1 rounded-lg border border-red-900/60 bg-red-950/40 px-2.5 py-1.5 text-xs font-bold text-red-200">
+          <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
+          <span>ออก</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-amber-400/60 text-sm font-semibold text-amber-100 shadow-2xl text-center max-w-[90vw]"></div>
+  <!-- Main Container -->
+  <div class="mx-auto max-w-6xl px-4 py-6">
 
-  <!-- MAIN DYNAMIC VIEW CONTAINER -->
-  <main id="app-root" class="flex-1 w-full max-w-6xl mx-auto px-4 py-5 flex flex-col"></main>
-
-  <!-- MODAL: HOW TO PLAY & ROLE ENCYCLOPEDIA -->
-  <div id="modal-howto" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-[#0b1026] border border-amber-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
-        <h3 class="text-lg sm:text-xl font-extrabold text-amber-200">วิธีเล่น &amp; สารานุกรมการ์ดบทบาท (ครบ 5 บท)</h3>
-        <button id="btn-close-howto" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm">✕</button>
-      </div>
-      <div class="space-y-4 text-sm text-slate-300">
-        <p>
-          <strong class="text-amber-200">คืนจันทร์ลวง</strong> เป็นเกมสืบสวน จับพิรุธ และโหวต เล่นกี่คนก็ได้ (ตั้งแต่ 2 คนขึ้นไป) สลับช่วง
-          <strong>กลางคืน (35 วินาที)</strong> → <strong>รุ่งเช้า (5 วินาที)</strong> → <strong>อภิปราย (120 วินาที)</strong> → <strong>โหวต (25 วินาที)</strong>
-        </p>
-        <div class="p-3 rounded-xl bg-red-950/45 border border-red-500/35 text-xs text-red-100 leading-relaxed">
-          <strong>กติกาความลับการโหวต:</strong> ทั้งตอนกลางคืนและหลังโหวตกลางวัน ระบบจะแสดงเฉพาะ <strong>“จำนวนโหวต”</strong> ของแต่ละคน (และจำนวนคนงดออกเสียง) เท่านั้น ไม่เปิดเผยชื่อคนโหวต และไม่เปิดเผยบทบาทหรือความสามารถของผู้ที่ออกจากเกมจนกว่าจะจบเกม!
+    <!-- SCREEN 1: Home / Character Selection with Beautiful Avatar Cards -->
+    <section id="screen-home" class="mx-auto max-w-2xl space-y-6">
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-200">
+          <span>หมู่บ้านดอยคืนเดือนดับ</span>
+          <span>•</span>
+          <span>จับพิรุธ &amp; โหวต</span>
         </div>
-        <div id="howto-roles-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+        <h2 class="text-4xl font-black text-amber-50 drop-shadow sm:text-5xl">คืนจันทร์ลวง</h2>
+        <p class="text-xs text-slate-300 leading-relaxed max-w-md mx-auto">
+          เกม Werewolf บนดอยภาษาไทย อภิปราย-สืบสวน-โหวต คืนผู้ต้องสงสัยออกจากเกมใต้แสงจันทร์ลวง
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-amber-500/30 bg-[#101833]/90 p-5 shadow-2xl backdrop-blur-md space-y-4">
+        <h3 class="text-base font-extrabold text-amber-200 flex items-center gap-2 border-b border-slate-700/60 pb-2">
+          <i data-lucide="user-check" class="h-4 w-4 text-amber-400"></i>
+          <span>1. กรอกชื่อและเลือกคาแร็กเตอร์ของคุณ</span>
+        </h3>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">ชื่อเล่นของคุณ</label>
+            <input type="text" id="player-nickname" placeholder="เช่น พรานอิน, แม่เฒ่าแก้ว..." maxlength="12" class="w-full rounded-xl border border-slate-600 bg-slate-950/80 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-2">เลือกคาแร็กเตอร์ (แตะเลือกตัวละคร):</label>
+            <div id="char-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[340px] overflow-y-auto pr-1 custom-scrollbar">
+              <!-- Dynamically populated via JS with image cards -->
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-700/60 pt-4 space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="createRoom()" class="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-3 text-sm font-black text-slate-950 shadow-lg hover:brightness-110">
+              <i data-lucide="plus-circle" class="h-4 w-4"></i>
+              <span>สร้างห้องใหม่</span>
+            </button>
+            <button onclick="showJoinPrompt()" class="flex items-center justify-center gap-2 rounded-xl border border-amber-400/40 bg-indigo-950/50 px-4 py-3 text-sm font-extrabold text-amber-100 hover:bg-indigo-900/60">
+              <i data-lucide="users" class="h-4 w-4 text-amber-400"></i>
+              <span>เข้าร่วมห้อง</span>
+            </button>
+          </div>
+          <button onclick="startBotMode()" class="w-full flex items-center justify-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-950/40 px-4 py-2.5 text-xs font-extrabold text-emerald-200 hover:bg-emerald-900/40">
+            <i data-lucide="bot" class="h-4 w-4 text-emerald-400"></i>
+            <span>ทดลองเล่นคนเดียวกับบอต (โหมดฝึก)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: Lobby -->
+    <section id="screen-lobby" class="hidden mx-auto max-w-2xl space-y-4">
+      <div class="rounded-2xl border border-amber-500/30 bg-[#101833]/90 p-5 shadow-2xl backdrop-blur-md space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-700/60 pb-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">รหัสห้องเล่นกับเพื่อน</span>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span id="lobby-room-code" class="font-mono text-2xl font-black tracking-widest text-white">XXXXXX</span>
+              <button onclick="copyRoomLink()" class="inline-flex items-center gap-1 rounded bg-slate-800 hover:bg-slate-700 px-2 py-1 text-[10px] font-bold text-amber-200">
+                <i data-lucide="copy" class="h-3 w-3"></i> คัดลอกลิงก์
+              </button>
+            </div>
+          </div>
+          <div class="text-right">
+            <span id="lobby-status-pill" class="inline-flex items-center gap-1 rounded-full bg-indigo-950/80 px-2.5 py-0.5 text-xs font-semibold text-indigo-200 border border-indigo-500/30">
+              รอผู้เล่น...
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="text-xs font-bold text-slate-300">รายชื่อผู้เล่นในลานหมู่บ้าน (<span id="lobby-count">0</span>/12 คน)</h4>
+            <div class="flex gap-1.5" id="host-controls">
+              <button onclick="addBot()" class="rounded-lg bg-indigo-900/60 hover:bg-indigo-900/90 px-2.5 py-1 text-[10px] font-bold text-indigo-100 border border-indigo-400/30">+ เพิ่มบอต</button>
+              <button onclick="clearBots()" class="rounded-lg bg-red-950/60 hover:bg-red-900/40 px-2.5 py-1 text-[10px] font-bold text-red-200 border border-red-800/30">ลบบอต</button>
+            </div>
+          </div>
+          <div id="lobby-player-list" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <!-- Dynamic -->
+          </div>
+        </div>
+
+        <div class="border-t border-slate-700/60 pt-4 space-y-3">
+          <div class="rounded-xl bg-amber-500/10 border border-amber-400/20 p-3 text-xs text-slate-200 space-y-1">
+            <p class="font-bold text-amber-300">📌 กติกาการจัดบทบาทตามจำนวนคน:</p>
+            <p id="role-setup-desc">5-6 คน: หมาป่า 1 • ผู้หยั่งเงา 1 • ชาวบ้าน</p>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="toggleReady()" id="ready-btn" class="flex-1 rounded-xl bg-amber-500 hover:bg-amber-400 px-4 py-3 text-sm font-black text-slate-950 shadow-md">
+              พร้อมเล่น
+            </button>
+            <button onclick="startGame()" id="start-game-btn" class="hidden flex-1 rounded-xl bg-gradient-to-r from-red-700 to-amber-600 hover:brightness-110 px-4 py-3 text-sm font-black text-white shadow-md">
+              เริ่มเกม
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: Active Game (Role Reveal, Night, Dawn, Discussion, Voting, Result) -->
+    <section id="screen-game" class="hidden space-y-4">
+      <div id="game-phase-banner" class="rounded-2xl border p-4 backdrop-blur-md flex flex-wrap items-center justify-between gap-3 transition-colors duration-500">
+        <div class="flex items-center gap-3">
+          <div id="phase-icon-container" class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300">
+            <i data-lucide="moon" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="round-indicator" class="rounded-md bg-white/10 px-2 py-0.5 text-xs font-bold text-amber-200">รอบที่ 1</span>
+              <h3 id="phase-title" class="text-base font-extrabold text-white sm:text-lg">ช่วงเวลา</h3>
+            </div>
+            <p id="phase-subtitle" class="text-xs text-slate-300">สิ่งที่ต้องทำในขณะนี้</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 rounded-xl bg-black/40 px-4 py-1.5 border border-amber-400/20">
+          <i data-lucide="clock" class="h-3.5 w-3.5 text-amber-300"></i>
+          <span id="game-timer" class="font-mono text-xl font-black text-amber-200">35s</span>
+        </div>
+      </div>
+
+      <div class="grid gap-4 lg:grid-cols-12">
+        <!-- Village Plaza -->
+        <div class="lg:col-span-7 space-y-3 rounded-2xl border border-slate-700/80 bg-[#0e152c]/90 p-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h4 class="text-xs font-bold text-amber-200 flex items-center gap-1.5">
+              <i data-lucide="shield" class="h-3.5 w-3.5"></i>
+              <span>ลานกลางหมู่บ้าน (<span id="alive-count">0</span> คนรอดชีวิต)</span>
+            </h4>
+            <button id="abstain-btn" onclick="submitAbstainVote()" class="hidden rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1 text-xs font-bold text-amber-200 border border-slate-700">
+              งดออกเสียง
+            </button>
+          </div>
+
+          <div id="village-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- Dynamic character cards with full portrait image and status -->
+          </div>
+
+          <div id="vote-summary-panel" class="hidden rounded-xl border border-amber-500/25 bg-amber-950/20 p-3 space-y-1.5">
+            <h5 class="text-xs font-bold text-amber-300">ผลคะแนนโหวต (ไม่เปิดเผยผู้โหวตตามกติกา):</h5>
+            <div id="vote-tally-list" class="grid grid-cols-2 gap-2 text-xs">
+              <!-- Dynamic -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar: Private Role & Chat -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Illustrated Private Role Card -->
+          <div id="private-role-card" class="rounded-2xl border border-amber-500/30 bg-[#101833]/90 p-4 shadow-xl">
+            <!-- Dynamic Role Image + Details -->
+          </div>
+
+          <!-- Logs -->
+          <div id="private-logs-container" class="rounded-2xl border border-indigo-500/20 bg-[#0e152c]/85 p-3 space-y-1.5 max-h-[140px] overflow-y-auto custom-scrollbar">
+            <h4 class="text-[11px] font-bold text-amber-300 uppercase tracking-wide">บันทึกส่วนตัว (รู้เฉพาะคุณ)</h4>
+            <div id="private-log-entries" class="space-y-1 text-xs text-indigo-200">
+              <!-- Dynamic -->
+            </div>
+          </div>
+
+          <!-- Chat -->
+          <div class="flex h-[240px] flex-col rounded-2xl border border-slate-700/80 bg-[#0e152c]/90 p-3">
+            <h4 class="text-xs font-bold text-amber-200 mb-1">ลานสนทนาหมู่บ้าน</h4>
+            <div id="chat-messages" class="flex-1 space-y-1.5 overflow-y-auto pr-1 text-xs custom-scrollbar">
+              <!-- Messages -->
+            </div>
+            <form onsubmit="sendChat(event)" class="mt-2 flex gap-1.5">
+              <input type="text" id="chat-input" placeholder="พิมพ์ข้อความคุยกับเพื่อน..." maxlength="100" class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
+              <button type="submit" class="rounded-lg bg-amber-500 hover:bg-amber-400 px-3 py-2 text-slate-950">
+                <i data-lucide="send" class="h-3.5 w-3.5"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: Game Over Summary -->
+    <section id="screen-gameover" class="hidden mx-auto max-w-2xl space-y-4">
+      <div class="rounded-3xl border-2 border-amber-400/60 bg-gradient-to-b from-amber-950/70 to-[#101833]/95 p-6 text-center space-y-4 shadow-2xl">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/20 text-amber-300">
+          <i data-lucide="trophy" class="h-8 w-8"></i>
+        </div>
+        <h2 id="winner-title" class="text-3xl font-black text-white">ฝ่ายหมู่บ้านชนะ!</h2>
+        <p id="winner-desc" class="text-sm text-slate-200 max-w-md mx-auto">คำอธิบายชัยชนะ</p>
+
+        <div id="host-restart-container" class="pt-2">
+          <button onclick="returnToLobby()" class="rounded-xl bg-amber-500 hover:bg-amber-400 px-6 py-3 text-sm font-black text-slate-950 shadow-lg">
+            กลับล็อบบี้เพื่อเล่นรอบใหม่
+          </button>
+        </div>
+      </div>
+
+      <!-- Reveal Table -->
+      <div class="rounded-2xl border border-slate-700/80 bg-[#0e152c]/90 p-4 space-y-3">
+        <h3 class="text-sm font-extrabold text-amber-200">เปิดเผยบทบาทจริงของทุกคน</h3>
+        <div id="summary-reveal-grid" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <!-- Dynamic -->
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="rounded-2xl border border-slate-700/80 bg-[#0e152c]/90 p-4 space-y-3">
+        <h3 class="text-sm font-extrabold text-amber-200">บันทึกเหตุการณ์รายคืน</h3>
+        <div id="summary-timeline" class="space-y-2.5 text-xs text-slate-300">
+          <!-- Dynamic -->
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- MODAL: Guide & Encyclopedia -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-amber-500/30 bg-[#101833] p-5 shadow-2xl custom-scrollbar space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+        <h3 class="text-lg font-extrabold text-amber-200">วิธีเล่น &amp; การ์ดบทบาท “คืนจันทร์ลวง”</h3>
+        <button onclick="toggleGuide(false)" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <!-- Encyclopedia Cards -->
+      <div class="grid gap-4 md:grid-cols-2">
+        <!-- Villager -->
+        <div class="rounded-xl border border-slate-700/80 bg-slate-900/60 p-3 space-y-2">
+          <div class="flex items-center gap-2">
+            <img src="5xjpgxf2d505.jpg" onerror="this.onerror=null; this.src='assets/role_villager.jpg';" class="h-14 w-14 rounded-lg object-cover border border-amber-500/30" />
+            <div>
+              <h4 class="font-bold text-amber-300">ชาวบ้าน</h4>
+              <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">ฝ่ายหมู่บ้าน</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300">ไม่มีพลังพิเศษตอนกลางคืน อาศัยการสังเกตพฤติกรรม สัญญาณความขัดแย้ง และโหวตผู้ต้องสงสัย</p>
+        </div>
+        <!-- Werewolf -->
+        <div class="rounded-xl border border-red-900/50 bg-red-950/20 p-3 space-y-2">
+          <div class="flex items-center gap-2">
+            <img src="5b887134-5e96-5458-87c6-bbc3878fb565.jpg" onerror="this.onerror=null; this.src='assets/role_werewolf.jpg';" class="h-14 w-14 rounded-lg object-cover border border-red-500/30" />
+            <div>
+              <h4 class="font-bold text-red-400">หมาป่า</h4>
+              <span class="rounded bg-red-950 px-1.5 py-0.5 text-[10px] text-red-200">ฝ่ายหมาป่า</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300">เห็นสมาชิกฝูง ร่วมกันเลือกเหยื่อ 1 คนต่อคืน (ใช้คะแนนเสียงข้างมาก ถ้าเสมอจะไม่โจมตี)</p>
+        </div>
+        <!-- Seer -->
+        <div class="rounded-xl border border-sky-900/50 bg-sky-950/20 p-3 space-y-2">
+          <div class="flex items-center gap-2">
+            <img src="12120128548987172136.jpg" onerror="this.onerror=null; this.src='assets/role_seer.jpg';" class="h-14 w-14 rounded-lg object-cover border border-sky-500/30" />
+            <div>
+              <h4 class="font-bold text-sky-300">ผู้หยั่งเงา</h4>
+              <span class="rounded bg-sky-950 px-1.5 py-0.5 text-[10px] text-sky-200">ฝ่ายหมู่บ้าน</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300">ตรวจดูผู้เล่น 1 คนต่อคืน เพื่อเห็นฝ่ายจริงของคนนั้น (ฝ่ายหมู่บ้าน / ฝ่ายหมาป่า)</p>
+        </div>
+        <!-- Herbalist -->
+        <div class="rounded-xl border border-emerald-900/50 bg-emerald-950/20 p-3 space-y-2">
+          <div class="flex items-center gap-2">
+            <img src="my_file_776f12_revised.jpg" onerror="this.onerror=null; this.src='assets/role_herbalist.jpg';" class="h-14 w-14 rounded-lg object-cover border border-emerald-500/30" />
+            <div>
+              <h4 class="font-bold text-emerald-300">หมอยาสมุนไพร</h4>
+              <span class="rounded bg-emerald-950 px-1.5 py-0.5 text-[10px] text-emerald-200">ฝ่ายหมู่บ้าน</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300">ปกป้องผู้เล่น 1 คนจากการโจมตีของหมาป่าในคืนนั้น ห้ามปกป้องคนเดิมสองคืนติดต่อกัน</p>
+        </div>
+        <!-- Lunatic -->
+        <div class="rounded-xl border border-purple-900/50 bg-purple-950/20 p-3 space-y-2 md:col-span-2">
+          <div class="flex items-center gap-2">
+            <img src="e8d00618bc1e.jpg" onerror="this.onerror=null; this.src='assets/role_lunatic.jpg';" class="h-14 w-14 rounded-lg object-cover border border-purple-500/30" />
+            <div>
+              <h4 class="font-bold text-purple-300">คนหลงจันทร์</h4>
+              <span class="rounded bg-purple-950 px-1.5 py-0.5 text-[10px] text-purple-200">ฝ่ายหมู่บ้าน</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300">เป็นฝ่ายชาวบ้าน แต่จะเชื่อสนิทใจว่าตัวเองเป็น "ผู้หยั่งเงา" หรือ "หมอยาสมุนไพร" ตลอดรอบเกม ผลตรวจอาจสวนทางหรือไม่มีผลจริง ทำให้ข้อมูลขัดแย้งกันอย่างสนุกสนาน!</p>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: EXPANDED ROLE CARD VIEWER -->
-  <div id="modal-card" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div id="modal-card-content" class="max-w-xs w-full bg-[#0b1026] border-2 border-amber-400/60 rounded-3xl p-5 text-center shadow-2xl animate-card-flip"></div>
-  </div>
-
+  <!-- Game Logic & Sound System -->
   <script>
-    /* ========================================================================
-       1. CONSTANTS, ROLES & 12 HIGHLAND CHARACTERS
-    ======================================================================== */
-    const ROLES = {
-      villager: {
-        id: 'villager',
-        name: 'ชาวบ้าน',
-        faction: 'village',
-        factionName: 'ฝ่ายหมู่บ้าน',
-        desc: 'ไม่มีพลังพิเศษตอนกลางคืน ใช้การอ่านพฤติกรรม จับพิรุธคำให้การ และลงคะแนนโหวตเพื่อขับไล่หมาป่า',
-        badge: 'bg-amber-500/20 text-amber-200 border-amber-400/40',
-      },
-      werewolf: {
-        id: 'werewolf',
-        name: 'หมาป่า',
-        faction: 'wolf',
-        factionName: 'ฝ่ายหมาป่า',
-        desc: 'เห็นสมาชิกฝูงเดียวกันตอนกลางคืน ร่วมกันเลือกเหยื่อ 1 คนต่อคืน (เสียงมากที่สุดชนะ หากเสมอจะไม่โจมตี) และแฝงตัวตอนกลางวัน',
-        badge: 'bg-red-500/20 text-red-200 border-red-400/40',
-      },
-      seer: {
-        id: 'seer',
-        name: 'ผู้หยั่งเงา',
-        faction: 'village',
-        factionName: 'ฝ่ายหมู่บ้าน',
-        desc: 'ตื่นตอนกลางคืนเพื่อตรวจผู้เล่น 1 คน และรับรู้ฝ่ายที่แท้จริงของคนนั้น (ฝ่ายหมู่บ้าน หรือ ฝ่ายหมาป่า)',
-        badge: 'bg-sky-500/20 text-sky-200 border-sky-400/40',
-      },
-      herbalist: {
-        id: 'herbalist',
-        name: 'หมอยาสมุนไพร',
-        faction: 'village',
-        factionName: 'ฝ่ายหมู่บ้าน',
-        desc: 'ตื่นตอนกลางคืนเพื่อเลือกปกป้องผู้เล่น 1 คนจากการโจมตีของหมาป่า ห้ามเลือกปกป้องคนเดิมสองคืนติดกัน',
-        badge: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40',
-      },
-      lunatic: {
-        id: 'lunatic',
-        name: 'คนหลงจันทร์',
-        faction: 'village',
-        factionName: 'ฝ่ายหมู่บ้าน',
-        desc: 'อยู่ฝ่ายหมู่บ้าน แต่ถูกแสงจันทร์ลวงให้เชื่อว่าตนเป็น “ผู้หยั่งเงา” หรือ “หมอยาสมุนไพร” ตลอดทั้งรอบ (ผลตรวจอาจตรงหรือสวนกับความจริง และยาสมุนไพรไม่มีผลปกป้องจริง)',
-        badge: 'bg-purple-500/20 text-purple-200 border-purple-400/40',
-      },
-    };
-
-    const CHARACTERS = [
-      { id: 0, name: 'แม่เฒ่าแสง', skin: '#e8c1a0', hair: '#e2e8f0', outfit: '#312e81', trim: '#f59e0b', bg: '#1e1b4b', hat: 'bun' },
-      { id: 1, name: 'พรานผา', skin: '#d4a373', hair: '#1e293b', outfit: '#451a03', trim: '#ef4444', bg: '#1c1917', hat: 'band' },
-      { id: 2, name: 'ช่างโคม', skin: '#e0ac69', hair: '#292524', outfit: '#7c2d12', trim: '#fbbf24', bg: '#431407', hat: 'none' },
-      { id: 3, name: 'หมอตำแย', skin: '#f1c27d', hair: '#0f172a', outfit: '#065f46', trim: '#34d399', bg: '#064e3b', hat: 'scarf' },
-      { id: 4, name: 'นายพรานน้อย', skin: '#c68642', hair: '#171717', outfit: '#1e3a8a', trim: '#38bdf8', bg: '#0f172a', hat: 'band' },
-      { id: 5, name: 'ยายจันทร์', skin: '#eac086', hair: '#cbd5e1', outfit: '#4c1d95', trim: '#c084fc', bg: '#2e1065', hat: 'bun' },
-      { id: 6, name: 'ช่างไม้ดอย', skin: '#d2996c', hair: '#475569', outfit: '#334155', trim: '#f59e0b', bg: '#0f172a', hat: 'hat' },
-      { id: 7, name: 'คนเฝ้าหอ', skin: '#e6be98', hair: '#1c1917', outfit: '#1e40af', trim: '#93c5fd', bg: '#172554', hat: 'hood' },
-      { id: 8, name: 'แม่ค้าชา', skin: '#f0c49b', hair: '#27272a', outfit: '#9a3412', trim: '#fdba74', bg: '#431407', hat: 'scarf' },
-      { id: 9, name: 'เด็กเลี้ยงแพะ', skin: '#e5b887', hair: '#3f2e21', outfit: '#14532d', trim: '#86efac', bg: '#052e16', hat: 'hat' },
-      { id: 10, name: 'นักเล่านิทาน', skin: '#dcb38c', hair: '#09090b', outfit: '#3b0764', trim: '#a855f7', bg: '#1e1038', hat: 'hood' },
-      { id: 11, name: 'ช่างตีเหล็ก', skin: '#d49a6a', hair: '#1e293b', outfit: '#881337', trim: '#fb7185', bg: '#4c0519', hat: 'none' },
-    ];
-
-    const BOT_NAMES = [
-      'ต้นน้ำ', 'ใบหม่อน', 'ขุนเขา', 'สายหมอก', 'ดาวเหนือ', 'ก้อนเมฆ',
-      'ธารา', 'ภูผา', 'แสงจันทร์', 'พายุ', 'น้ำค้าง', 'ตะวัน',
-    ];
-
-    const PHASE_DURATIONS = {
-      reveal: 6,
-      night: 35,
-      dawn: 5,
-      discussion: 120,
-      vote: 25,
-      voteResult: 6,
-    };
-
-    /* ========================================================================
-       2. WEB AUDIO API SOUND ENGINE
-    ======================================================================== */
-    const Sound = {
-      ctx: null,
+    const sound = {
       muted: false,
-      play(type) {
-        if (this.muted) return;
-        try {
-          if (!this.ctx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (Ctx) this.ctx = new Ctx();
-          }
-          if (!this.ctx) return;
-          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-
-          if (type === 'click') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(520, now);
-            osc.frequency.exponentialRampToValueAtTime(320, now + 0.07);
-            gain.gain.setValueAtTime(0.08, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-            osc.start(now); osc.stop(now + 0.08);
-          } else if (type === 'night') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(220, now);
-            osc.frequency.exponentialRampToValueAtTime(110, now + 0.55);
-            gain.gain.setValueAtTime(0.11, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-            osc.start(now); osc.stop(now + 0.62);
-          } else if (type === 'day') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(392, now);
-            osc.frequency.setValueAtTime(523.25, now + 0.14);
-            osc.frequency.setValueAtTime(659.25, now + 0.28);
-            gain.gain.setValueAtTime(0.1, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-            osc.start(now); osc.stop(now + 0.56);
-          } else if (type === 'vote') {
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(300, now);
-            osc.frequency.exponentialRampToValueAtTime(460, now + 0.1);
-            gain.gain.setValueAtTime(0.05, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-            osc.start(now); osc.stop(now + 0.13);
-          } else if (type === 'reveal') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(293.66, now);
-            osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.3);
-            gain.gain.setValueAtTime(0.1, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-            osc.start(now); osc.stop(now + 0.36);
-          }
-        } catch { /* ignore */ }
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
       },
+      playDeal() {
+        this.init(); if (this.muted || !this.ctx) return;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(320, this.ctx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(540, this.ctx.currentTime + 0.15);
+        g.gain.setValueAtTime(0.08, this.ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.2);
+        o.connect(g).connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime + 0.22);
+      },
+      playNight() {
+        this.init(); if (this.muted || !this.ctx) return;
+        [220, 165].forEach((f, i) => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(f, this.ctx.currentTime + i * 0.15);
+          g.gain.setValueAtTime(0.06, this.ctx.currentTime + i * 0.15);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.15 + 0.5);
+          o.connect(g).connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime + i * 0.15 + 0.52);
+        });
+      },
+      playDawn() {
+        this.init(); if (this.muted || !this.ctx) return;
+        [440, 554, 659].forEach((f, i) => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(f, this.ctx.currentTime + i * 0.08);
+          g.gain.setValueAtTime(0.05, this.ctx.currentTime + i * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.08 + 0.4);
+          o.connect(g).connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime + i * 0.08 + 0.42);
+        });
+      },
+      playVote() {
+        this.init(); if (this.muted || !this.ctx) return;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(120, this.ctx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(55, this.ctx.currentTime + 0.2);
+        g.gain.setValueAtTime(0.12, this.ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.22);
+        o.connect(g).connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime + 0.25);
+      },
+      playClick() {
+        this.init(); if (this.muted || !this.ctx) return;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(600, this.ctx.currentTime);
+        g.gain.setValueAtTime(0.04, this.ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
+        o.connect(g).connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime + 0.06);
+      }
     };
 
-    /* ========================================================================
-       3. HELPERS & SVG GENERATORS
-    ======================================================================== */
-    function genCode(len = 6) {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let out = '';
-      for (let i = 0; i < len; i += 1) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
-    }
+    // The 12 highland characters with generated image assets & fallbacks
+    const CHARACTERS = [
+      { id: 'saeng', name: 'แม่เฒ่าแสง', file: 'w9jEsvEYKm.jpg', altFile: 'assets/char_saeng.jpg', desc: 'ผู้อาวุโสแห่งดอย', trait: 'รอบรู้ตำนาน', bg: '#4338ca', accent: '#f59e0b' },
+      { id: 'pha', name: 'พรานผา', file: 'REF2A0A007.jpg', altFile: 'assets/char_pha.jpg', desc: 'พรานป่าชำนาญทาง', trait: 'แม่นธนู', bg: '#1e3a5f', accent: '#dc2626' },
+      { id: 'maker', name: 'ช่างโคม', file: 'REF73E6005.jpg', altFile: 'assets/char_maker.jpg', desc: 'ช่างทำโคมไฟดอย', trait: 'ตาไว', bg: '#7c2d12', accent: '#fbbf24' },
+      { id: 'grandma', name: 'หมอตำแย', file: 'input_713853_revised.jpg', altFile: 'assets/char_grandma.jpg', desc: 'หมอยาอาวุโส', trait: 'ปรุงยาสมุนไพร', bg: '#14532d', accent: '#34d399' },
+      { id: 'guard', name: 'คนเฝ้าหอ', file: 'the_following_file_b89dfc_4.jpg', altFile: 'assets/char_guard.jpg', desc: 'ผู้พิทักษ์หอเตือนภัย', trait: 'สายตากว้างไกล', bg: '#1f2937', accent: '#ef4444' },
+      { id: 'tracker', name: 'นายพรานน้อย', file: 'assets/char_tracker.jpg', altFile: '', desc: 'ผู้ตามรอยเท้าสัตว์', trait: 'คล่องแคล่ว', bg: '#312e81', accent: '#38bdf8' },
+      { id: 'chan', name: 'ยายจันทร์', file: 'assets/char_chan.jpg', altFile: '', desc: 'ผู้เฒ่าต้มชาดอย', trait: 'ใจดี', bg: '#581c87', accent: '#f472b6' },
+      { id: 'carpenter', name: 'ช่างไม้ดอย', file: 'assets/char_carpenter.jpg', altFile: '', desc: 'ช่างเรือนไม้ยกพื้น', trait: 'แข็งแรง', bg: '#713f12', accent: '#fb923c' },
+      { id: 'tea', name: 'แม่ค้าชา', file: 'assets/char_tea.jpg', altFile: '', desc: 'แม่ค้าใบชาดอย', trait: 'ช่างสังเกต', bg: '#0f766e', accent: '#fcd34d' },
+      { id: 'goat', name: 'เด็กเลี้ยงแพะ', file: 'assets/char_goat.jpg', altFile: '', desc: 'คนเลี้ยงสัตว์บนทุ่ง', trait: 'ว่องไว', bg: '#3f6212', accent: '#fde047' },
+      { id: 'story', name: 'นักเล่านิทาน', file: 'assets/char_story.jpg', altFile: '', desc: 'ผู้สืบทอดตำนานดอย', trait: 'ช่างเจรจา', bg: '#6b21a8', accent: '#f59e0b' },
+      { id: 'blacksmith', name: 'ช่างตีเหล็ก', file: 'assets/char_blacksmith.jpg', altFile: '', desc: 'ช่างเหล็กประจำลาน', trait: 'กล้าหาญ', bg: '#7f1d1d', accent: '#fb923c' }
+    ];
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function shuffle(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i -= 1) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
-
-    function getAutoRoleCounts(count) {
-      const n = Math.max(1, count);
-      if (n <= 2) return { werewolf: 1, seer: 0, herbalist: 0, lunatic: 0, villager: Math.max(0, n - 1) };
-      if (n <= 4) return { werewolf: 1, seer: 1, herbalist: 0, lunatic: 0, villager: Math.max(0, n - 2) };
-      if (n <= 6) return { werewolf: 1, seer: 1, herbalist: 0, lunatic: 0, villager: n - 2 };
-      if (n <= 9) return { werewolf: 2, seer: 1, herbalist: 1, lunatic: 1, villager: Math.max(0, n - 5) };
-      const wolves = Math.min(Math.floor(n / 3), Math.max(3, Math.floor(n / 4)));
-      return { werewolf: wolves, seer: 1, herbalist: 1, lunatic: 1, villager: Math.max(0, n - wolves - 3) };
-    }
-
-    function checkWinner(players) {
-      const alive = players.filter((p) => p.alive);
-      const wolves = alive.filter((p) => p.trueRole === 'werewolf').length;
-      const villagers = alive.length - wolves;
-      if (wolves === 0) return 'village';
-      if (wolves >= villagers) return 'wolf';
-      return null;
-    }
-
-    function renderBackdropSvg(isDay) {
-      return `
-        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full block transition-all duration-1000">
-          <defs>
-            <linearGradient id="sky-night" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#070b1e" />
-              <stop offset="55%" stop-color="#121a3a" />
-              <stop offset="100%" stop-color="#2a1426" />
-            </linearGradient>
-            <linearGradient id="sky-day" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#1e293b" />
-              <stop offset="50%" stop-color="#7c2d12" />
-              <stop offset="100%" stop-color="#d97706" />
-            </linearGradient>
-          </defs>
-          <rect width="1440" height="900" fill="${isDay ? 'url(#sky-day)' : 'url(#sky-night)'}" />
-          ${isDay ? `
-            <circle cx="1160" cy="180" r="145" fill="#fbbf24" fill-opacity="0.18" />
-            <circle cx="1160" cy="180" r="64" fill="#fde68a" />
-          ` : `
-            <circle cx="1140" cy="160" r="150" fill="#fef08a" fill-opacity="0.12" />
-            <circle cx="1140" cy="160" r="56" fill="#fef3c7" />
-            <circle cx="1122" cy="145" r="10" fill="#cbd5e1" fill-opacity="0.4" />
-            <circle cx="220" cy="110" r="2" fill="#e2e8f0" />
-            <circle cx="480" cy="80" r="1.8" fill="#fde68a" />
-            <circle cx="720" cy="140" r="2.2" fill="#e2e8f0" />
-            <circle cx="890" cy="95" r="1.6" fill="#bae6fd" />
-          `}
-          <path d="M0 640 L240 430 L520 580 L840 390 L1140 560 L1440 420 L1440 900 L0 900 Z" fill="${isDay ? '#292524' : '#0b1026'}" fill-opacity="0.85" />
-          <path d="M0 700 L310 520 L650 650 L990 480 L1320 620 L1440 560 L1440 900 L0 900 Z" fill="${isDay ? '#1c1917' : '#070b1a'}" />
-          <g fill="${isDay ? '#141210' : '#050814'}">
-            <polygon points="80,760 120,610 160,760" />
-            <polygon points="140,770 175,650 210,770" />
-            <polygon points="1220,760 1265,600 1310,760" />
-            <polygon points="1290,770 1335,630 1380,770" />
-          </g>
-          <g transform="translate(210, 620)">
-            <polygon points="0,48 75,0 150,48" fill="#1c1917" />
-            <rect x="20" y="48" width="110" height="62" fill="#292524" />
-            <rect x="34" y="110" width="10" height="45" fill="#1c1917" />
-            <rect x="106" y="110" width="10" height="45" fill="#1c1917" />
-            <rect x="58" y="64" width="32" height="26" rx="2" fill="${isDay ? '#fde68a' : '#f59e0b'}" fill-opacity="0.85" />
-          </g>
-          <g transform="translate(1060, 635)">
-            <polygon points="0,44 68,0 136,44" fill="#1c1917" />
-            <rect x="18" y="44" width="100" height="56" fill="#292524" />
-            <rect x="30" y="100" width="9" height="42" fill="#1c1917" />
-            <rect x="97" y="100" width="9" height="42" fill="#1c1917" />
-            <rect x="52" y="58" width="28" height="24" rx="2" fill="${isDay ? '#fde68a' : '#f59e0b'}" fill-opacity="0.85" />
-          </g>
-          <ellipse cx="720" cy="860" rx="900" ry="110" fill="${isDay ? '#fed7aa' : '#6366f1'}" class="mist-anim" />
-        </svg>
-      `;
-    }
-
-    function renderAvatarHtml(avatarId = 0, customAvatar = null, size = 48, dead = false) {
-      const c = CHARACTERS[avatarId % CHARACTERS.length] || CHARACTERS[0];
-      if (customAvatar) {
-        return `
-          <div style="width:${size}px;height:${size}px" class="rounded-full overflow-hidden border-2 border-amber-400/60 shrink-0 bg-slate-900 ${dead ? 'grayscale opacity-50' : ''}">
-            <img src="${customAvatar}" alt="${escapeHtml(c.name)}" class="w-full h-full object-cover" />
-          </div>
-        `;
-      }
-      let hatSvg = `<path d="M23 34 C24 18, 56 18, 57 34 C50 25, 30 25, 23 34 Z" fill="${c.hair}" />`;
-      if (c.hat === 'bun') {
-        hatSvg = `<circle cx="40" cy="17" r="8" fill="${c.hair}" /><path d="M23 35 C24 18, 56 18, 57 35 C50 26, 30 26, 23 35 Z" fill="${c.hair}" />`;
-      } else if (c.hat === 'band') {
-        hatSvg = `<path d="M23 33 C24 18, 56 18, 57 33 Z" fill="${c.hair}" /><rect x="23" y="25" width="34" height="6" rx="2" fill="${c.trim}" />`;
-      } else if (c.hat === 'scarf') {
-        hatSvg = `<path d="M21 38 C20 16, 60 16, 59 38 C53 26, 27 26, 21 38 Z" fill="${c.outfit}" stroke="${c.trim}" stroke-width="2" />`;
-      } else if (c.hat === 'hat') {
-        hatSvg = `<ellipse cx="40" cy="24" rx="22" ry="5" fill="${c.outfit}" stroke="${c.trim}" stroke-width="1.5" /><path d="M26 24 C28 13, 52 13, 54 24 Z" fill="${c.outfit}" />`;
-      } else if (c.hat === 'hood') {
-        hatSvg = `<path d="M19 46 C18 14, 62 14, 61 46 C55 24, 25 24, 19 46 Z" fill="${c.outfit}" stroke="${c.trim}" stroke-width="2" />`;
-      }
-
-      return `
-        <svg width="${size}" height="${size}" viewBox="0 0 80 80" class="rounded-full shrink-0 ${dead ? 'grayscale opacity-50' : ''}">
-          <circle cx="40" cy="40" r="39" fill="${c.bg}" />
-          <path d="M12 78 C16 54, 64 54, 68 78 Z" fill="${c.outfit}" />
-          <path d="M28 56 L40 68 L52 56" fill="none" stroke="${c.trim}" stroke-width="3" stroke-linecap="round" />
-          <circle cx="40" cy="36" r="16" fill="${c.skin}" />
-          ${hatSvg}
-          <circle cx="34" cy="36" r="2.1" fill="#0f172a" />
-          <circle cx="46" cy="36" r="2.1" fill="#0f172a" />
-          <path d="M35 43 Q40 46 45 43" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round" />
-          <circle cx="40" cy="40" r="38" fill="none" stroke="${c.trim}" stroke-width="2.5" stroke-opacity="0.7" />
-        </svg>
-      `;
-    }
-
-    function renderRoleCardHtml(roleId = 'villager', className = 'w-full aspect-[3/4]') {
-      const custom = state.customRoleArts[roleId];
-      if (custom) {
-        return `
-          <div class="relative rounded-2xl overflow-hidden border-2 border-amber-400/50 shadow-xl bg-slate-950 ${className}">
-            <img src="${custom}" alt="${escapeHtml(ROLES[roleId]?.name || roleId)}" class="w-full h-full object-cover" />
-          </div>
-        `;
-      }
-      const themes = {
-        villager: { top: '#0f172a', mid: '#1e293b', bot: '#451a03', glow: '#fbbf24' },
-        werewolf: { top: '#1a050b', mid: '#450a0a', bot: '#0b1026', glow: '#ef4444' },
-        seer: { top: '#090d24', mid: '#1e1b4b', bot: '#312e81', glow: '#38bdf8' },
-        herbalist: { top: '#041f1a', mid: '#064e3b', bot: '#0f172a', glow: '#34d399' },
-        lunatic: { top: '#1e1038', mid: '#3b0764', bot: '#451a03', glow: '#c084fc' },
-      };
-      const t = themes[roleId] || themes.villager;
-      const uid = `${roleId}_${Math.random().toString(36).slice(2, 6)}`;
-
-      let art = '';
-      if (roleId === 'villager') {
-        art = `
-          <circle cx="185" cy="52" r="22" fill="#fef3c7" fill-opacity="0.85" />
-          <path d="M0 245 L45 170 L90 245 Z M165 245 L205 160 L240 245 Z" fill="#0f172a" />
-          <g transform="translate(125, 165)" opacity="0.85">
-            <polygon points="0,30 45,0 90,30" fill="#1c1917" />
-            <rect x="12" y="30" width="66" height="38" fill="#292524" />
-            <rect x="36" y="40" width="18" height="16" fill="#f59e0b" fill-opacity="0.85" />
-          </g>
-          <path d="M48 320 C52 215, 162 215, 168 320 Z" fill="#7c2d12" />
-          <path d="M84 222 L108 258 L132 222" fill="none" stroke="#fbbf24" stroke-width="4" />
-          <circle cx="108" cy="168" r="28" fill="#e6be98" />
-          <path d="M78 164 C80 130, 136 130, 138 164 C128 148, 88 148, 78 164 Z" fill="#1c1917" />
-          <circle cx="98" cy="168" r="3" fill="#0f172a" />
-          <circle cx="118" cy="168" r="3" fill="#0f172a" />
-          <path d="M100 180 Q108 186 116 180" fill="none" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round" />
-          <circle cx="168" cy="212" r="36" fill="#fbbf24" fill-opacity="0.25" />
-          <line x1="168" y1="175" x2="168" y2="192" stroke="#d97706" stroke-width="3" />
-          <rect x="150" y="192" width="36" height="44" rx="10" fill="#fef08a" stroke="#d97706" stroke-width="3" />
-          <circle cx="168" cy="214" r="9" fill="#ffffff" />
-        `;
-      } else if (roleId === 'werewolf') {
-        art = `
-          <circle cx="120" cy="78" r="46" fill="#dc2626" />
-          <circle cx="120" cy="78" r="40" fill="#ef4444" fill-opacity="0.7" />
-          <path d="M0 240 L32 135 L64 240 Z M176 240 L208 130 L240 240 Z" fill="#090d1a" />
-          <path d="M54 320 C56 225, 184 225, 186 320 Z" fill="#18181b" />
-          <polygon points="72,155 58,92 104,132" fill="#18181b" stroke="#7f1d1d" stroke-width="2" />
-          <polygon points="168,155 182,92 136,132" fill="#18181b" stroke="#7f1d1d" stroke-width="2" />
-          <path d="M68 165 C68 118, 172 118, 172 165 L154 222 L120 242 L86 222 Z" fill="#27272a" />
-          <polygon points="84,166 108,174 90,180" fill="#ef4444" />
-          <polygon points="156,166 132,174 150,180" fill="#ef4444" />
-          <circle cx="96" cy="173" r="3" fill="#fef08a" />
-          <circle cx="144" cy="173" r="3" fill="#fef08a" />
-          <polygon points="112,196 128,196 120,206" fill="#09090b" />
-          <path d="M94 214 Q120 226 146 214" fill="none" stroke="#991b1b" stroke-width="4" />
-          <polygon points="100,214 106,232 112,216" fill="#f8fafc" />
-          <polygon points="140,214 134,232 128,216" fill="#f8fafc" />
-        `;
-      } else if (roleId === 'seer') {
-        art = `
-          <circle cx="42" cy="48" r="2" fill="#e0f2fe" />
-          <circle cx="198" cy="64" r="2.5" fill="#bae6fd" />
-          <path d="M46 320 C54 218, 186 218, 194 320 Z" fill="#1e1b4b" stroke="#6366f1" stroke-width="2" />
-          <circle cx="120" cy="148" r="28" fill="#e8c4a2" />
-          <path d="M84 146 C84 102, 156 102, 156 146 C140 132, 100 132, 84 146 Z" fill="#312e81" stroke="#818cf8" stroke-width="2" />
-          <path d="M124 114 A9 9 0 1 0 124 130 A6.5 6.5 0 1 1 124 114 Z" fill="#e0f2fe" />
-          <circle cx="110" cy="150" r="3.5" fill="#38bdf8" />
-          <circle cx="130" cy="150" r="3.5" fill="#38bdf8" />
-          <circle cx="120" cy="242" r="44" fill="#0c4a6e" stroke="#7dd3fc" stroke-width="4" />
-          <circle cx="120" cy="242" r="36" fill="#38bdf8" fill-opacity="0.25" />
-          <path d="M104 252 L100 226 L114 238 L126 238 L140 226 L136 252 L120 264 Z" fill="#0f172a" fill-opacity="0.75" />
-          <circle cx="113" cy="246" r="2.2" fill="#f43f5e" />
-          <circle cx="127" cy="246" r="2.2" fill="#f43f5e" />
-        `;
-      } else if (roleId === 'herbalist') {
-        art = `
-          <circle cx="120" cy="185" r="82" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 6" stroke-opacity="0.6" />
-          <path d="M44 320 C52 212, 188 212, 196 320 Z" fill="#065f46" stroke="#34d399" stroke-width="2" />
-          <path d="M80 175 C78 106, 162 106, 160 175 Z" fill="#047857" />
-          <circle cx="120" cy="152" r="26" fill="#ecc6a0" />
-          <circle cx="110" cy="152" r="2.8" fill="#0f172a" />
-          <circle cx="130" cy="152" r="2.8" fill="#0f172a" />
-          <path d="M112 164 Q120 170 128 164" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" />
-          <circle cx="120" cy="236" r="36" fill="#34d399" fill-opacity="0.28" />
-          <path d="M120 268 L120 212" stroke="#a7f3d0" stroke-width="3.5" stroke-linecap="round" />
-          <path d="M120 244 Q92 232 98 210 Q118 220 120 244 Z" fill="#34d399" />
-          <path d="M120 244 Q148 232 142 210 Q122 220 120 244 Z" fill="#10b981" />
-          <path d="M120 226 Q104 206 120 192 Q136 206 120 226 Z" fill="#6ee7b7" />
-          <circle cx="120" cy="212" r="5" fill="#fef08a" />
-        `;
-      } else {
-        art = `
-          <circle cx="88" cy="64" r="26" fill="#fbbf24" fill-opacity="0.85" />
-          <circle cx="148" cy="64" r="26" fill="#c084fc" fill-opacity="0.65" />
-          <path d="M52 320 C58 218, 182 218, 188 320 Z" fill="#4c1d95" stroke="#c084fc" stroke-width="2" />
-          <circle cx="120" cy="162" r="27" fill="#e6be98" />
-          <path d="M90 158 C92 126, 148 126, 150 158 C138 144, 102 144, 90 158 Z" fill="#1e1b4b" />
-          <circle cx="110" cy="163" r="4" fill="#fbbf24" />
-          <circle cx="130" cy="163" r="4" fill="#c084fc" />
-          <rect x="104" y="236" width="32" height="38" rx="8" fill="#fbbf24" stroke="#7c2d12" stroke-width="2.5" />
-          <path d="M114 236 C96 218, 72 218, 62 198" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="4 3" />
-          <ellipse cx="62" cy="192" rx="14" ry="8" fill="#38bdf8" fill-opacity="0.35" stroke="#7dd3fc" stroke-width="2" />
-          <circle cx="62" cy="192" r="3.5" fill="#e0f2fe" />
-          <path d="M126 236 C144 218, 168 218, 178 198" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="4 3" />
-          <path d="M178 202 Q164 184 182 176 Q196 190 178 202 Z" fill="#34d399" fill-opacity="0.7" stroke="#a7f3d0" stroke-width="1.5" />
-        `;
-      }
-
-      return `
-        <div class="relative rounded-2xl overflow-hidden border-2 border-amber-400/40 shadow-xl bg-[#080c1f] ${className}">
-          <svg viewBox="0 0 240 320" class="w-full h-full block">
-            <defs>
-              <linearGradient id="bg-${uid}" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="${t.top}" />
-                <stop offset="55%" stop-color="${t.mid}" />
-                <stop offset="100%" stop-color="${t.bot}" />
-              </linearGradient>
-              <radialGradient id="gl-${uid}" cx="50%" cy="42%" r="50%">
-                <stop offset="0%" stop-color="${t.glow}" stop-opacity="0.45" />
-                <stop offset="100%" stop-color="#000000" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <rect width="240" height="320" fill="url(#bg-${uid})" />
-            <circle cx="120" cy="128" r="102" fill="url(#gl-${uid})" />
-            ${art}
-            <rect x="8" y="8" width="224" height="304" rx="14" fill="none" stroke="#fbbf24" stroke-opacity="0.4" stroke-width="1.5" />
-          </svg>
-        </div>
-      `;
-    }
-
-    /* ========================================================================
-       4. APPLICATION STATE & NETWORKING (PeerJS WebRTC + BroadcastChannel)
-    ======================================================================== */
-    const savedSession = (() => {
-      try { return JSON.parse(localStorage.getItem('kcl_session') || 'null'); } catch { return null; }
-    })();
-
-    const state = {
-      myId: savedSession?.myId || `p_${Math.random().toString(36).slice(2, 10)}`,
-      myToken: savedSession?.myToken || genCode(8),
-      nickname: savedSession?.nickname || 'นักเดินทาง',
-      avatarId: savedSession?.avatarId ?? 0,
-      customAvatar: null,
-      customRoleArts: {},
-      joinCode: '',
-      reconnectToken: '',
-      botSoloCount: 7,
-
-      view: 'home', // 'home' | 'lobby' | 'game'
-      isHost: false,
-      connStatus: 'โหมดในเครื่อง / บอต',
-      hostRoom: null,     // Full authoritative state (ONLY on Host)
-      viewRoom: null,     // Sanitized state for current player
-      lastChatTs: 0,
-      phaseLock: '',
+    // The 5 roles with generated card artwork & fallback metadata
+    const ROLE_META = {
+      villager: { name: 'ชาวบ้าน', faction: 'village', color: '#fbbf24', desc: 'ไม่มีพลังตอนกลางคืน อาศัยการสังเกตและโหวตเพื่อหาหมาป่า', image: '5xjpgxf2d505.jpg', altImg: 'assets/role_villager.jpg' },
+      werewolf: { name: 'หมาป่า', faction: 'werewolf', color: '#ef4444', desc: 'รู้สมาชิกฝูง ร่วมโหวตเลือกเหยื่อ 1 คนต่อคืน', image: '5b887134-5e96-5458-87c6-bbc3878fb565.jpg', altImg: 'assets/role_werewolf.jpg' },
+      seer: { name: 'ผู้หยั่งเงา', faction: 'village', color: '#38bdf8', desc: 'ตรวจดูผู้เล่น 1 คนต่อคืนเพื่อดูฝ่ายจริง', image: '12120128548987172136.jpg', altImg: 'assets/role_seer.jpg' },
+      herbalist: { name: 'หมอยาสมุนไพร', faction: 'village', color: '#34d399', desc: 'ปกป้องผู้เล่น 1 คน ห้ามปกป้องซ้ำสองคืนติดกัน', image: 'my_file_776f12_revised.jpg', altImg: 'assets/role_herbalist.jpg' },
+      lunatic: { name: 'คนหลงจันทร์', faction: 'village', color: '#c084fc', desc: 'เป็นฝ่ายชาวบ้าน แต่คิดว่าตัวเองคือผู้หยั่งเงาหรือหมอยา (ข้อมูลอาจลวงตา)', image: 'e8d00618bc1e.jpg', altImg: 'assets/role_lunatic.jpg' }
     };
 
-    function saveSession() {
-      try {
-        localStorage.setItem('kcl_session', JSON.stringify({
-          myId: state.myId,
-          myToken: state.myToken,
-          nickname: state.nickname,
-          avatarId: state.avatarId,
-        }));
-      } catch { /* ignore */ }
-    }
+    // State
+    let gameState = {
+      me: { id: '', nickname: '', charId: '', role: null, perceivedRole: null, alive: true, ready: false, isHost: false },
+      roomCode: '',
+      isBotMode: false,
+      players: [],
+      phase: 'lobby',
+      round: 1,
+      timer: 0,
+      timerInterval: null,
+      selectedTargetId: null,
+      hasActedThisPhase: false,
+      lastProtectedId: null,
+      privateLogs: [],
+      chatMessages: [],
+      voteTally: {},
+      nightHistory: []
+    };
 
-    // URL ?room=XXXXXX auto-fill
-    try {
-      const urlCode = new URLSearchParams(window.location.search).get('room');
-      if (urlCode) state.joinCode = urlCode.toUpperCase().slice(0, 6);
-    } catch { /* ignore */ }
-
-    let toastTimer = null;
-    function notify(msg) {
-      const box = document.getElementById('toast-box');
-      box.textContent = msg;
-      box.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
-    }
-
-    // Networking handles
-    let peer = null;
-    const hostConns = new Map(); // playerId -> DataConnection
-    let clientConn = null;
-    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kcl_p2p_channel') : null;
-
-    function cleanupNetwork() {
-      hostConns.clear();
-      if (clientConn) { try { clientConn.close(); } catch {} clientConn = null; }
-      if (peer) { try { peer.destroy(); } catch {} peer = null; }
-    }
-
-    function sendToHost(msg) {
-      if (state.isHost) {
-        handleHostMessage(state.myId, msg);
-        return;
-      }
-      if (clientConn && clientConn.open) {
-        clientConn.send(msg);
-      }
-      if (bc && state.viewRoom?.code) {
-        bc.postMessage({ dir: 'c2h', roomCode: state.viewRoom.code, senderId: state.myId, msg });
-      }
-    }
-
-    // Sanitize room state per player (STRICT SECRECY!)
-    function getSanitizedStateFor(room, playerId) {
-      const me = room.players.find((p) => p.id === playerId);
-      const isSummary = room.phase === 'summary';
-      const isWolf = me?.trueRole === 'werewolf';
-
-      // Count-only tallies (NEVER send voter names)
-      const wolfVoteCounts = {};
-      if (room.phase === 'night' && isWolf) {
-        Object.values(room.nightActions.wolfVotes || {}).forEach((tId) => {
-          if (tId) wolfVoteCounts[tId] = (wolfVoteCounts[tId] || 0) + 1;
-        });
-      }
-
-      const dayVoteCounts = {};
-      let abstainCount = 0;
-      if (room.phase === 'vote' || room.phase === 'voteResult') {
-        const src = room.phase === 'vote' ? room.dayVotes : room.lastDayVotes;
-        Object.values(src || {}).forEach((tId) => {
-          if (tId === 'abstain') abstainCount += 1;
-          else if (tId) dayVoteCounts[tId] = (dayVoteCounts[tId] || 0) + 1;
-        });
-      }
-
-      let myNightSelection = null;
-      if (me && room.phase === 'night') {
-        if (me.trueRole === 'werewolf') myNightSelection = room.nightActions.wolfVotes[me.id] || null;
-        else if (me.perceivedRole === 'seer') myNightSelection = room.nightActions.seerTargets[me.id] || null;
-        else if (me.perceivedRole === 'herbalist') myNightSelection = room.nightActions.herbalistTargets[me.id] || null;
-      }
-
-      return {
-        code: room.code,
-        isSoloDemo: room.isSoloDemo,
-        hostId: room.hostId,
-        phase: room.phase,
-        dayNumber: room.dayNumber,
-        phaseEndsAt: room.phaseEndsAt,
-        roleConfigMode: room.roleConfigMode,
-        customRoles: room.customRoles,
-        publicAnnouncement: room.publicAnnouncement,
-        winner: room.winner,
-        nightLogs: isSummary ? room.nightLogs : [],
-        chat: room.chat,
-        wolfVoteCounts,
-        dayVoteCounts,
-        abstainCount,
-        myNightSelection,
-        myDayVote: me ? (room.dayVotes[me.id] || null) : null,
-        me: me ? {
-          id: me.id,
-          token: me.token,
-          alive: me.alive,
-          ready: me.ready,
-          perceivedRole: me.perceivedRole,
-          trueRole: isSummary || isWolf ? me.trueRole : undefined,
-          privateHistory: me.privateHistory,
-          lastProtectedId: me.lastProtectedId,
-        } : null,
-        players: room.players.map((p) => ({
-          id: p.id,
-          name: p.name,
-          avatarId: p.avatarId,
-          customAvatar: p.customAvatar,
-          isBot: p.isBot,
-          ready: p.ready,
-          alive: p.alive,
-          isWolfMate: isWolf && p.trueRole === 'werewolf',
-          trueRole: isSummary ? p.trueRole : undefined,
-          perceivedRole: isSummary ? p.perceivedRole : undefined,
-        })),
-      };
-    }
-
-    function broadcastHostState() {
-      if (!state.isHost || !state.hostRoom) return;
-      state.viewRoom = getSanitizedStateFor(state.hostRoom, state.myId);
-
-      // Push personalized sanitized state to every connected PeerJS client
-      hostConns.forEach((conn, pId) => {
-        if (conn && conn.open) {
-          conn.send({ type: 'STATE', state: getSanitizedStateFor(state.hostRoom, pId) });
-        }
+    // Initialize Home Character Grid
+    window.addEventListener('DOMContentLoaded', () => {
+      const grid = document.getElementById('char-grid');
+      CHARACTERS.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `char-btn-${c.id}`;
+        btn.onclick = () => selectCharacter(c.id);
+        btn.className = 'group relative flex flex-col items-center rounded-xl border border-slate-700 bg-slate-900/60 p-2 text-center transition hover:border-amber-400 hover:bg-slate-800';
+        
+        btn.innerHTML = `
+          <div class="relative h-16 w-16 overflow-hidden rounded-xl border-2 border-slate-600 group-[.selected]:border-amber-400 group-[.selected]:ring-2 group-[.selected]:ring-amber-400/50">
+            <img src="${c.file}" onerror="this.onerror=null; if('${c.altFile}') this.src='${c.altFile}'; else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }" class="h-full w-full object-cover" />
+            <div class="hidden absolute inset-0 flex items-center justify-center font-bold text-xs" style="background: ${c.bg}; color: ${c.accent}">
+              ${c.name.slice(0, 2)}
+            </div>
+          </div>
+          <span class="mt-1.5 text-xs font-bold text-slate-200 line-clamp-1">${c.name}</span>
+          <span class="text-[10px] text-amber-400/80 line-clamp-1">${c.trait} • ${c.desc}</span>
+        `;
+        grid.appendChild(btn);
       });
+      lucide.createIcons();
+    });
 
-      // Mirror over BroadcastChannel for multi-tab testing
-      if (bc && !state.hostRoom.isSoloDemo) {
-        state.hostRoom.players.forEach((p) => {
-          if (!p.isBot && p.id !== state.myId) {
-            bc.postMessage({
-              dir: 'h2c',
-              roomCode: state.hostRoom.code,
-              targetId: p.id,
-              state: getSanitizedStateFor(state.hostRoom, p.id),
-            });
-          }
+    function selectCharacter(id) {
+      sound.playClick();
+      CHARACTERS.forEach(c => {
+        const b = document.getElementById(`char-btn-${c.id}`);
+        if (b) b.classList.remove('selected', 'border-amber-400', 'bg-amber-500/10', 'ring-1', 'ring-amber-400');
+      });
+      const selected = document.getElementById(`char-btn-${id}`);
+      if (selected) selected.classList.add('selected', 'border-amber-400', 'bg-amber-500/10', 'ring-1', 'ring-amber-400');
+      gameState.me.charId = id;
+    }
+
+    function toggleGuide(show) {
+      sound.playClick();
+      document.getElementById('guide-modal').classList.toggle('hidden', !show);
+    }
+
+    function toggleMute() {
+      sound.muted = !sound.muted;
+      const icon = document.getElementById('mute-btn').querySelector('i');
+      if (sound.muted) {
+        icon.setAttribute('data-lucide', 'volume-x');
+        icon.className = 'h-3.5 w-3.5 text-red-400';
+      } else {
+        icon.setAttribute('data-lucide', 'volume-2');
+        icon.className = 'h-3.5 w-3.5 text-amber-300';
+      }
+      lucide.createIcons();
+    }
+
+    function createRoom() {
+      const name = document.getElementById('player-nickname').value.trim();
+      if (!name) return alert('กรุณากรอกชื่อเล่นก่อนสร้างห้อง');
+      if (!gameState.me.charId) return alert('กรุณาเลือกคาแร็กเตอร์ก่อน');
+
+      sound.playClick();
+      gameState.me.nickname = name;
+      gameState.me.id = 'p_host_' + Math.floor(Math.random()*1000);
+      gameState.me.isHost = true;
+      gameState.me.ready = false;
+      gameState.roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+      gameState.isBotMode = false;
+
+      gameState.players = [{ ...gameState.me }];
+      showLobby();
+    }
+
+    function showJoinPrompt() {
+      const name = document.getElementById('player-nickname').value.trim();
+      if (!name) return alert('กรุณากรอกชื่อเล่นก่อนเข้าร่วม');
+      if (!gameState.me.charId) return alert('กรุณาเลือกคาแร็กเตอร์ก่อน');
+
+      const code = prompt('กรอกรหัสห้อง 6 ตัว:');
+      if (!code) return;
+
+      sound.playClick();
+      gameState.me.nickname = name;
+      gameState.me.id = 'p_guest_' + Math.floor(Math.random()*1000);
+      gameState.me.isHost = false;
+      gameState.me.ready = false;
+      gameState.roomCode = code.toUpperCase();
+      gameState.isBotMode = false;
+
+      gameState.players = [
+        { id: 'p_host_1', nickname: 'แม่เฒ่าแสง (Host)', charId: 'saeng', isHost: true, ready: true, alive: true },
+        { id: 'p_bot_2', nickname: 'พรานผา', charId: 'pha', isHost: false, ready: true, alive: true },
+        { id: 'p_bot_3', nickname: 'ช่างโคม', charId: 'maker', isHost: false, ready: true, alive: true },
+        { id: 'p_bot_4', nickname: 'หมอตำแย', charId: 'grandma', isHost: false, ready: true, alive: true },
+        { ...gameState.me }
+      ];
+      showLobby();
+    }
+
+    function startBotMode() {
+      sound.playClick();
+      const name = document.getElementById('player-nickname').value.trim() || 'พรานฝึกหัด';
+      gameState.me.nickname = name;
+      gameState.me.id = 'p_human';
+      gameState.me.charId = gameState.me.charId || 'maker';
+      gameState.me.isHost = true;
+      gameState.me.ready = true;
+      gameState.roomCode = 'BOTPLAY';
+      gameState.isBotMode = true;
+
+      const botPool = CHARACTERS.filter(c => c.id !== gameState.me.charId);
+      gameState.players = [{ ...gameState.me }];
+      for (let i = 0; i < 6; i++) {
+        gameState.players.push({
+          id: `bot_${i}`,
+          nickname: botPool[i].name,
+          charId: botPool[i].id,
+          isHost: false,
+          ready: true,
+          alive: true,
+          isBot: true
         });
       }
-      render();
+      showLobby();
     }
 
-    if (bc) {
-      bc.onmessage = (ev) => {
-        const d = ev.data || {};
-        if (d.dir === 'c2h' && state.isHost && state.hostRoom?.code === d.roomCode) {
-          handleHostMessage(d.senderId, d.msg);
-        } else if (d.dir === 'h2c' && !state.isHost && d.targetId === state.myId) {
-          state.viewRoom = d.state;
-          if (state.view === 'home') state.view = d.state.phase === 'lobby' ? 'lobby' : 'game';
-          else if (d.state.phase === 'lobby') state.view = 'lobby';
-          else state.view = 'game';
-          render();
-        }
-      };
+    function showLobby() {
+      document.getElementById('screen-home').classList.add('hidden');
+      document.getElementById('screen-lobby').classList.remove('hidden');
+      document.getElementById('exit-btn').classList.remove('hidden');
+      document.getElementById('lobby-room-code').innerText = gameState.roomCode;
+      
+      const hostControls = document.getElementById('host-controls');
+      hostControls.style.display = gameState.me.isHost ? 'flex' : 'none';
+
+      const startBtn = document.getElementById('start-game-btn');
+      startBtn.classList.toggle('hidden', !gameState.me.isHost);
+
+      updateLobbyUI();
     }
 
-    /* ========================================================================
-       5. HOST AUTHORITATIVE GAME ENGINE
-    ======================================================================== */
-    function createRoom(isSoloDemo = false) {
-      Sound.play('click');
-      cleanupNetwork();
-      saveSession();
-
-      const code = genCode(6);
-      const cleanName = (state.nickname || 'นักเดินทาง').trim().slice(0, 18);
-      const players = [{
-        id: state.myId,
-        token: state.myToken,
-        name: cleanName,
-        avatarId: state.avatarId,
-        customAvatar: state.customAvatar,
-        isBot: false,
+    function addBot() {
+      if (gameState.players.length >= 12) return alert('ผู้เล่นเต็มแล้ว (สูงสุด 12 คน)');
+      sound.playClick();
+      const usedChars = new Set(gameState.players.map(p => p.charId));
+      const available = CHARACTERS.find(c => !usedChars.has(c.id)) || CHARACTERS[0];
+      gameState.players.push({
+        id: 'bot_' + Math.floor(Math.random()*10000),
+        nickname: available.name,
+        charId: available.id,
+        isHost: false,
         ready: true,
         alive: true,
-        trueRole: 'villager',
-        perceivedRole: 'villager',
-        privateHistory: [],
-        lastProtectedId: null,
-        lunaticCache: {},
-      }];
-
-      if (isSoloDemo) {
-        const total = Math.max(2, Math.min(12, state.botSoloCount));
-        for (let i = 1; i < total; i += 1) {
-          players.push({
-            id: `bot_${i}_${genCode(4)}`,
-            token: `BOT_${i}`,
-            name: `${BOT_NAMES[(i - 1) % BOT_NAMES.length]} (บอต)`,
-            avatarId: (state.avatarId + i) % CHARACTERS.length,
-            customAvatar: null,
-            isBot: true,
-            ready: true,
-            alive: true,
-            trueRole: 'villager',
-            perceivedRole: 'villager',
-            privateHistory: [],
-            lastProtectedId: null,
-            lunaticCache: {},
-          });
-        }
-      }
-
-      state.isHost = true;
-      state.hostRoom = {
-        code,
-        isSoloDemo,
-        hostId: state.myId,
-        phase: 'lobby',
-        dayNumber: 0,
-        phaseEndsAt: 0,
-        roleConfigMode: 'auto',
-        customRoles: getAutoRoleCounts(players.length),
-        players,
-        nightActions: { wolfVotes: {}, seerTargets: {}, herbalistTargets: {} },
-        dayVotes: {},
-        lastDayVotes: {},
-        publicAnnouncement: '',
-        nightLogs: [],
-        chat: [{
-          id: `sys_${Date.now()}`,
-          senderName: 'ระบบ',
-          text: isSoloDemo
-            ? 'ยินดีต้อนรับสู่โหมดฝึกเล่นกับบอตคนเดียว! ปรับจำนวนคนหรือกดเริ่มเกมได้ทันที'
-            : `สร้างห้อง ${code} สำเร็จ! ส่งรหัสหรือลิงก์ให้เพื่อนเข้ามาร่วมวงได้เลย`,
-        }],
-        winner: null,
-      };
-
-      state.view = 'lobby';
-      state.connStatus = isSoloDemo ? 'โหมดฝึกกับบอตคนเดียว' : 'กำลังเชื่อมต่อ WebRTC...';
-      broadcastHostState();
-      notify(isSoloDemo ? 'เปิดห้องฝึกกับบอตแล้ว' : `สร้างห้อง ${code} สำเร็จ!`);
-
-      // Non-blocking PeerJS Host initialization
-      if (!isSoloDemo && typeof window.Peer !== 'undefined') {
-        try {
-          peer = new window.Peer(`kcl-room-${code}`);
-          peer.on('open', () => {
-            state.connStatus = 'ออนไลน์ข้ามเครื่อง (WebRTC)';
-            updateTopBar();
-          });
-          peer.on('connection', (conn) => {
-            conn.on('data', (msg) => {
-              if (msg && msg.type === 'JOIN' && msg.playerId) {
-                hostConns.set(msg.playerId, conn);
-              }
-              handleHostMessage(msg?.playerId || conn.peer, msg);
-            });
-            conn.on('close', () => {
-              hostConns.forEach((c, k) => { if (c === conn) hostConns.delete(k); });
-            });
-          });
-          peer.on('error', () => {
-            state.connStatus = 'โหมดในเครื่อง / ข้ามแท็บ';
-            updateTopBar();
-          });
-        } catch {
-          state.connStatus = 'โหมดในเครื่อง / ข้ามแท็บ';
-          updateTopBar();
-        }
-      } else if (!isSoloDemo) {
-        state.connStatus = 'โหมดในเครื่อง / ข้ามแท็บ';
-        updateTopBar();
-      }
+        isBot: true
+      });
+      updateLobbyUI();
     }
 
-    function joinRoom() {
-      Sound.play('click');
-      const code = (state.joinCode || '').trim().toUpperCase();
-      if (code.length !== 6) {
-        notify('กรุณากรอกรหัสห้อง 6 ตัวอักษร');
-        return;
-      }
-      cleanupNetwork();
-      saveSession();
-      state.isHost = false;
-      state.connStatus = 'กำลังเชื่อมต่อไปยังเจ้าของห้อง...';
-      updateTopBar();
-
-      const joinPayload = {
-        type: 'JOIN',
-        playerId: state.myId,
-        token: state.reconnectToken.trim().toUpperCase() || state.myToken,
-        name: (state.nickname || 'นักเดินทาง').trim().slice(0, 18),
-        avatarId: state.avatarId,
-        customAvatar: state.customAvatar,
-      };
-
-      // Try BroadcastChannel immediately (same browser multi-tab)
-      if (bc) {
-        bc.postMessage({ dir: 'c2h', roomCode: code, senderId: state.myId, msg: joinPayload });
-      }
-
-      // Try PeerJS WebRTC cross-network
-      if (typeof window.Peer !== 'undefined') {
-        try {
-          peer = new window.Peer();
-          peer.on('open', () => {
-            const conn = peer.connect(`kcl-room-${code}`, { reliable: true });
-            clientConn = conn;
-            conn.on('open', () => {
-              state.connStatus = 'ออนไลน์ข้ามเครื่อง (WebRTC)';
-              updateTopBar();
-              conn.send(joinPayload);
-            });
-            conn.on('data', (data) => {
-              if (data?.type === 'STATE') {
-                state.viewRoom = data.state;
-                state.view = data.state.phase === 'lobby' ? 'lobby' : 'game';
-                render();
-              } else if (data?.type === 'ERROR') {
-                notify(data.message);
-              }
-            });
-            conn.on('error', () => notify('ไม่สามารถเชื่อมต่อห้องได้ ตรวจสอบรหัสอีกครั้ง'));
-          });
-          peer.on('error', () => {
-            state.connStatus = 'โหมดในเครื่อง / ข้ามแท็บ';
-            updateTopBar();
-          });
-        } catch {
-          notify('กำลังเชื่อมต่อผ่านโหมดในเครื่อง...');
-        }
-      }
+    function clearBots() {
+      sound.playClick();
+      gameState.players = gameState.players.filter(p => !p.id.startsWith('bot_'));
+      updateLobbyUI();
     }
 
-    function handleHostMessage(senderId, msg) {
-      const room = state.hostRoom;
-      if (!room || !msg) return;
-
-      if (msg.type === 'JOIN') {
-        // Reconnect by Token
-        const existingByToken = room.players.find((p) => p.token === msg.token);
-        if (existingByToken) {
-          existingByToken.id = msg.playerId;
-          broadcastHostState();
-          return;
-        }
-        if (room.phase !== 'lobby') {
-          const c = hostConns.get(msg.playerId);
-          if (c && c.open) c.send({ type: 'ERROR', message: 'เกมเริ่มไปแล้ว กรุณาใช้รหัสกู้ที่นั่งเพื่อกลับเข้าห้อง' });
-          return;
-        }
-        if (!room.players.some((p) => p.id === msg.playerId)) {
-          room.players.push({
-            id: msg.playerId,
-            token: msg.token || genCode(8),
-            name: (msg.name || 'ผู้เล่น').slice(0, 18),
-            avatarId: msg.avatarId ?? 0,
-            customAvatar: msg.customAvatar || null,
-            isBot: false,
-            ready: false,
-            alive: true,
-            trueRole: 'villager',
-            perceivedRole: 'villager',
-            privateHistory: [],
-            lastProtectedId: null,
-            lunaticCache: {},
-          });
-        }
-        broadcastHostState();
-      } else if (msg.type === 'TOGGLE_READY') {
-        const p = room.players.find((x) => x.id === senderId);
-        if (p && room.phase === 'lobby') {
-          p.ready = !p.ready;
-          broadcastHostState();
-        }
-      } else if (msg.type === 'NIGHT_ACTION') {
-        const p = room.players.find((x) => x.id === senderId);
-        if (!p || !p.alive || room.phase !== 'night') return;
-        const target = room.players.find((x) => x.id === msg.targetId && x.alive);
-        if (!target) return;
-
-        if (p.trueRole === 'werewolf') {
-          room.nightActions.wolfVotes[p.id] = target.id;
-        } else if (p.perceivedRole === 'seer') {
-          if (target.id === p.id) return;
-          room.nightActions.seerTargets[p.id] = target.id;
-        } else if (p.perceivedRole === 'herbalist') {
-          if (target.id === p.lastProtectedId) return;
-          room.nightActions.herbalistTargets[p.id] = target.id;
-        }
-        broadcastHostState();
-      } else if (msg.type === 'DAY_VOTE') {
-        const p = room.players.find((x) => x.id === senderId);
-        if (!p || !p.alive || room.phase !== 'vote') return;
-        if (msg.targetId === 'abstain' || room.players.some((x) => x.id === msg.targetId && x.alive && x.id !== p.id)) {
-          room.dayVotes[p.id] = msg.targetId;
-          broadcastHostState();
-        }
-      } else if (msg.type === 'CHAT') {
-        const p = room.players.find((x) => x.id === senderId);
-        if (!p) return;
-        if (room.phase !== 'lobby' && !p.alive) return;
-        const text = String(msg.text || '').trim().slice(0, 160);
-        if (!text) return;
-        room.chat = [...room.chat.slice(-60), { id: `m_${Date.now()}_${Math.random()}`, senderName: p.name, text }];
-        broadcastHostState();
+    function updateLobbyUI() {
+      const list = document.getElementById('lobby-player-list');
+      list.innerHTML = '';
+      gameState.players.forEach(p => {
+        const c = CHARACTERS.find(ch => ch.id === p.charId) || CHARACTERS[0];
+        const item = document.createElement('div');
+        item.className = `flex items-center gap-2.5 rounded-xl border p-2.5 ${p.ready ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-slate-700 bg-slate-900/60'}`;
+        item.innerHTML = `
+          <div class="h-11 w-11 overflow-hidden rounded-lg border-2" style="border-color: ${c.accent}">
+            <img src="${c.file}" onerror="this.onerror=null; if('${c.altFile}') this.src='${c.altFile}'; else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }" class="h-full w-full object-cover" />
+            <div class="hidden absolute inset-0 flex items-center justify-center font-bold text-xs" style="background: ${c.bg}; color: ${c.accent}">${c.name.slice(0, 2)}</div>
+          </div>
+          <div class="min-w-0 flex-1 text-xs">
+            <div class="flex items-center gap-1 font-bold text-white">
+              <span class="truncate">${p.nickname}</span>
+              ${p.isHost ? '<i data-lucide="crown" class="h-3 w-3 text-amber-400"></i>' : ''}
+            </div>
+            <span class="${p.ready ? 'text-emerald-400 font-semibold' : 'text-slate-400'}">
+              ${p.ready ? 'พร้อมแล้ว' : 'ยังไม่พร้อม'}
+            </span>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+      document.getElementById('lobby-count').innerText = gameState.players.length;
+      
+      const desc = document.getElementById('role-setup-desc');
+      if (gameState.players.length <= 6) {
+        desc.innerText = `โหมดเริ่มต้น (5-6 คน): หมาป่า 1 • ผู้หยั่งเงา 1 • ชาวบ้าน`;
+      } else if (gameState.players.length <= 9) {
+        desc.innerText = `โหมดสืบสวน (7-9 คน): หมาป่า 2 • ผู้หยั่งเงา • หมอยา • คนหลงจันทร์ • ชาวบ้าน`;
+      } else {
+        desc.innerText = `โหมดหมู่บ้านใหญ่ (10-12 คน): หมาป่า 3 • ผู้หยั่งเงา • หมอยา • คนหลงจันทร์ • ชาวบ้าน`;
       }
+      lucide.createIcons();
+    }
+
+    function toggleReady() {
+      sound.playClick();
+      gameState.me.ready = !gameState.me.ready;
+      const me = gameState.players.find(p => p.id === gameState.me.id);
+      if (me) me.ready = gameState.me.ready;
+
+      const btn = document.getElementById('ready-btn');
+      if (gameState.me.ready) {
+        btn.innerText = 'พร้อมแล้ว (ยกเลิก)';
+        btn.className = 'flex-1 rounded-xl border border-emerald-500/40 bg-emerald-900/40 px-4 py-3 text-sm font-black text-emerald-200';
+      } else {
+        btn.innerText = 'พร้อมเล่น';
+        btn.className = 'flex-1 rounded-xl bg-amber-500 hover:bg-amber-400 px-4 py-3 text-sm font-black text-slate-950';
+      }
+      updateLobbyUI();
+    }
+
+    function copyRoomLink() {
+      sound.playClick();
+      const url = `${window.location.origin}${window.location.pathname}?room=${gameState.roomCode}`;
+      navigator.clipboard.writeText(url).then(() => alert('คัดลอกลิงก์ชวนเพื่อนแล้ว!'));
     }
 
     function startGame() {
-      const room = state.hostRoom;
-      if (!state.isHost || !room) return;
-      if (room.players.length < 2) {
-        notify('ต้องมีผู้เล่นอย่างน้อย 2 คน (กด + เพิ่มบอต ได้เลย)');
-        return;
+      if (gameState.players.length < 5) return alert('ต้องการผู้เล่นอย่างน้อย 5 คนจึงจะเริ่มเกมได้');
+      const unready = gameState.players.filter(p => !p.ready);
+      if (unready.length > 0 && !gameState.isBotMode) return alert(`ยังมีผู้เล่นไม่พร้อม ${unready.length} คน`);
+
+      sound.playDeal();
+      assignRoles();
+      enterPhase('role_reveal', 8);
+    }
+
+    function assignRoles() {
+      const count = gameState.players.length;
+      let roles = [];
+
+      if (count <= 6) {
+        roles = ['werewolf', 'seer'];
+        while (roles.length < count) roles.push('villager');
+      } else {
+        const wolfCount = count <= 9 ? 2 : 3;
+        for (let i = 0; i < wolfCount; i++) roles.push('werewolf');
+        roles.push('seer', 'herbalist', 'lunatic');
+        while (roles.length < count) roles.push('villager');
       }
 
-      Sound.play('reveal');
-      const n = room.players.length;
-      const counts = room.roleConfigMode === 'custom' ? room.customRoles : getAutoRoleCounts(n);
-      const pool = [];
-      Object.entries(counts).forEach(([rId, qty]) => {
-        for (let i = 0; i < qty; i += 1) pool.push(rId);
-      });
-      while (pool.length < n) pool.push('villager');
-      const assigned = shuffle(pool.slice(0, n));
+      roles.sort(() => Math.random() - 0.5);
 
-      const hasSeer = assigned.includes('seer');
-      const hasHerb = assigned.includes('herbalist');
-
-      room.players.forEach((p, idx) => {
+      gameState.players.forEach((p, idx) => {
         p.alive = true;
-        p.trueRole = assigned[idx];
-        p.perceivedRole = assigned[idx];
-        p.privateHistory = [];
-        p.lastProtectedId = null;
-        p.lunaticCache = {};
+        p.trueRole = roles[idx];
+        p.perceivedRole = roles[idx];
 
         if (p.trueRole === 'lunatic') {
-          if (hasSeer && hasHerb) p.perceivedRole = Math.random() < 0.5 ? 'seer' : 'herbalist';
-          else if (hasSeer) p.perceivedRole = 'seer';
-          else if (hasHerb) p.perceivedRole = 'herbalist';
-          else p.perceivedRole = Math.random() < 0.5 ? 'seer' : 'herbalist';
+          p.perceivedRole = Math.random() < 0.5 ? 'seer' : 'herbalist';
         }
       });
 
-      room.phase = 'reveal';
-      room.dayNumber = 1;
-      room.phaseEndsAt = Date.now() + PHASE_DURATIONS.reveal * 1000;
-      room.nightActions = { wolfVotes: {}, seerTargets: {}, herbalistTargets: {} };
-      room.dayVotes = {};
-      room.lastDayVotes = {};
-      room.nightLogs = [];
-      room.winner = null;
-      room.publicAnnouncement = 'ราตรีกำลังจะเริ่มต้น โปรดจดจำบทบาทของตนเองไว้เป็นความลับ';
-      state.view = 'game';
-      broadcastHostState();
+      const me = gameState.players.find(p => p.id === gameState.me.id);
+      gameState.me.trueRole = me.trueRole;
+      gameState.me.perceivedRole = me.perceivedRole;
+      gameState.me.alive = true;
+
+      gameState.round = 1;
+      gameState.privateLogs = [`คืนที่ 1: ตื่นขึ้นใต้แสงจันทร์ลวง`];
+      gameState.chatMessages = [{ sender: 'ระบบ', text: 'ราตรีแรกเริ่มขึ้นแล้ว ชาวบ้านต่างปิดประตูรับแสงจันทร์...' }];
+    }
+
+    function enterPhase(phase, duration) {
+      clearInterval(gameState.timerInterval);
+      gameState.phase = phase;
+      gameState.timer = duration;
+      gameState.hasActedThisPhase = false;
+      gameState.selectedTargetId = null;
+
+      document.getElementById('screen-lobby').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+
+      const banner = document.getElementById('game-phase-banner');
+      const title = document.getElementById('phase-title');
+      const sub = document.getElementById('phase-subtitle');
+      const roundInd = document.getElementById('round-indicator');
+      const iconBox = document.getElementById('phase-icon-container');
+
+      roundInd.innerText = `รอบที่ ${gameState.round}`;
+
+      if (phase === 'role_reveal') {
+        title.innerText = 'เปิดเผยบทบาทส่วนตัว';
+        sub.innerText = 'จดจำบทบาทของคุณให้ดี ห้ามให้ใครเห็นหน้าจอ!';
+        iconBox.innerHTML = '<i data-lucide="eye" class="h-5 w-5 text-amber-300"></i>';
+        banner.className = 'rounded-2xl border border-amber-400/50 bg-indigo-950/80 p-4 backdrop-blur-md flex flex-wrap items-center justify-between gap-3';
+        sound.playDeal();
+      } else if (phase === 'night') {
+        title.innerText = 'ช่วงกลางคืน (35 วินาที)';
+        sub.innerText = 'ผู้มีพลังเลือกเป้าหมาย หมาป่าโหวตเหยื่อร่วมกัน';
+        iconBox.innerHTML = '<i data-lucide="moon" class="h-5 w-5 text-sky-300"></i>';
+        banner.className = 'rounded-2xl border border-sky-400/50 bg-indigo-950/90 p-4 backdrop-blur-md flex flex-wrap items-center justify-between gap-3';
+        sound.playNight();
+      } else if (phase === 'dawn') {
+        title.innerText = 'รุ่งเช้าวันใหม่';
+        sub.innerText = 'ระฆังลานหมู่บ้านดังขึ้น... ฟังผลเหตุการณ์เมื่อคืน';
+        iconBox.innerHTML = '<i data-lucide="sun" class="h-5 w-5 text-amber-400"></i>';
+        banner.className = 'rounded-2xl border border-amber-500/40 bg-[#251810]/90 p-4 backdrop-blur-md flex flex-wrap items-center justify-between gap-3';
+        sound.playDawn();
+        resolveNightEvents();
+      } else if (phase === 'discussion') {
+        title.innerText = 'ช่วงอภิปราย (120 วินาที)';
+        sub.innerText = 'คุยแชต แย้งคำให้การ แอบอ้าง หรือจับพิรุธผู้ต้องสงสัย';
+        iconBox.innerHTML = '<i data-lucide="message-square" class="h-5 w-5 text-amber-300"></i>';
+        banner.className = 'rounded-2xl border border-amber-500/40 bg-slate-900/90 p-4 backdrop-blur-md flex flex-wrap items-center justify-between gap-3';
+      } else if (phase === 'voting') {
+        title.innerText = 'ช่วงโหวต (25 วินาที)';
+        sub.innerText = 'เลือกโหวตผู้ต้องสงสัย หรือกดงดออกเสียง';
+        iconBox.innerHTML = '<i data-lucide="vote" class="h-5 w-5 text-red-400"></i>';
+        banner.className = 'rounded-2xl border border-red-500/40 bg-red-950/30 p-4 backdrop-blur-md flex flex-wrap items-center justify-between gap-3';
+        sound.playVote();
+      } else if (phase === 'vote_result') {
+        title.innerText = 'ประกาศผลโหวต';
+        sub.innerText = 'สรุปคะแนนรวม (ไม่เปิดเผยตัวตนผู้โหวต)';
+        iconBox.innerHTML = '<i data-lucide="check-square" class="h-5 w-5 text-amber-400"></i>';
+        banner.className = 'rounded-2xl border border-amber-400/40 bg-indigo-950/90 p-4 backdrop-blur-md flex flex-wrap items-center justify-between gap-3';
+        resolveVotes();
+      }
+
+      lucide.createIcons();
+      updateGameUI();
+
+      gameState.timerInterval = setInterval(() => {
+        gameState.timer--;
+        document.getElementById('game-timer').innerText = `${gameState.timer}s`;
+        if (gameState.timer <= 0) {
+          clearInterval(gameState.timerInterval);
+          advancePhase();
+        }
+      }, 1000);
     }
 
     function advancePhase() {
-      const room = state.hostRoom;
-      if (!state.isHost || !room) return;
-
-      if (room.phase === 'reveal') {
-        Sound.play('night');
-        room.phase = 'night';
-        room.phaseEndsAt = Date.now() + PHASE_DURATIONS.night * 1000;
-        room.nightActions = { wolfVotes: {}, seerTargets: {}, herbalistTargets: {} };
-        room.publicAnnouncement = `คืนที่ ${room.dayNumber} — หมู่บ้านหลับใหล ผู้มีพลังจงเลือกเป้าหมาย`;
-
-        // Bot Night AI
-        const alive = room.players.filter((p) => p.alive);
-        alive.forEach((bot) => {
-          if (!bot.isBot) return;
-          const others = alive.filter((o) => o.id !== bot.id);
-          if (!others.length) return;
-          if (bot.trueRole === 'werewolf') {
-            const prey = others.filter((o) => o.trueRole !== 'werewolf');
-            const list = prey.length ? prey : others;
-            room.nightActions.wolfVotes[bot.id] = list[Math.floor(Math.random() * list.length)].id;
-          } else if (bot.perceivedRole === 'seer') {
-            room.nightActions.seerTargets[bot.id] = others[Math.floor(Math.random() * others.length)].id;
-          } else if (bot.perceivedRole === 'herbalist') {
-            const valid = alive.filter((o) => o.id !== bot.lastProtectedId);
-            if (valid.length) room.nightActions.herbalistTargets[bot.id] = valid[Math.floor(Math.random() * valid.length)].id;
-          }
-        });
-        broadcastHostState();
-        return;
-      }
-
-      if (room.phase === 'night') {
-        Sound.play('day');
-        const { wolfVotes, seerTargets, herbalistTargets } = room.nightActions;
-
-        // Resolve Wolf Plurality
-        const tally = {};
-        Object.values(wolfVotes).forEach((tId) => { if (tId) tally[tId] = (tally[tId] || 0) + 1; });
-        let topTarget = null; let maxV = 0; let isTie = false;
-        Object.entries(tally).forEach(([tId, c]) => {
-          if (c > maxV) { maxV = c; topTarget = tId; isTie = false; }
-          else if (c === maxV && c > 0) isTie = true;
-        });
-        if (isTie) topTarget = null;
-
-        // Real Herbalist Protection
-        const protectedSet = new Set();
-        room.players.forEach((p) => {
-          if (p.alive && p.trueRole === 'herbalist') {
-            const tId = herbalistTargets[p.id];
-            if (tId && tId !== p.lastProtectedId) protectedSet.add(tId);
-          }
-        });
-
-        const killedId = topTarget && !protectedSet.has(topTarget) ? topTarget : null;
-
-        // Deliver Private Results
-        room.players.forEach((p) => {
-          if (p.alive && p.perceivedRole === 'seer') {
-            const tId = seerTargets[p.id];
-            const target = room.players.find((x) => x.id === tId);
-            if (target) {
-              const realWolf = target.trueRole === 'werewolf';
-              let shownWolf = realWolf;
-              if (p.trueRole === 'lunatic') {
-                if (typeof p.lunaticCache[tId] === 'undefined') {
-                  p.lunaticCache[tId] = Math.random() < 0.5;
-                }
-                shownWolf = p.lunaticCache[tId];
-              }
-              p.privateHistory.push(`คืนที่ ${room.dayNumber}: ตรวจ ${target.name} → พบเงา “${shownWolf ? 'ฝ่ายหมาป่า' : 'ฝ่ายหมู่บ้าน'}”`);
-            }
-          }
-          if (p.alive && p.perceivedRole === 'herbalist') {
-            const tId = herbalistTargets[p.id];
-            const target = room.players.find((x) => x.id === tId);
-            if (target) {
-              p.lastProtectedId = tId;
-              p.privateHistory.push(`คืนที่ ${room.dayNumber}: ปรุงสมุนไพรคุ้มครอง ${target.name} เรียบร้อย`);
-            }
-          }
-          if (p.id === killedId) p.alive = false;
-        });
-
-        const victim = killedId ? room.players.find((p) => p.id === killedId) : null;
-        room.publicAnnouncement = victim
-          ? `รุ่งเช้าวันที่ ${room.dayNumber}: พบว่า “${victim.name}” ออกจากเกมเมื่อคืนนี้ (ไม่เปิดเผยบทบาท)`
-          : `รุ่งเช้าวันที่ ${room.dayNumber}: เมื่อคืนทุกคนในหมู่บ้านรอดปลอดภัย!`;
-
-        room.nightLogs.push(`คืนที่ ${room.dayNumber}: ${
-          victim ? `หมาป่าโจมตี ${victim.name} สำเร็จ`
-            : topTarget ? 'หมอยาสมุนไพรปกป้องเหยื่อไว้ได้ทัน!'
-              : 'ฝูงหมาป่าไม่ได้โจมตีใคร'
-        }`);
-
-        const winner = checkWinner(room.players);
-        if (winner) {
-          room.phase = 'summary';
-          room.winner = winner;
-          room.phaseEndsAt = 0;
+      if (gameState.phase === 'role_reveal') {
+        enterPhase('night', 35);
+      } else if (gameState.phase === 'night') {
+        enterPhase('dawn', 7);
+      } else if (gameState.phase === 'dawn') {
+        enterPhase('discussion', 120);
+      } else if (gameState.phase === 'discussion') {
+        enterPhase('voting', 25);
+      } else if (gameState.phase === 'voting') {
+        enterPhase('vote_result', 8);
+      } else if (gameState.phase === 'vote_result') {
+        const win = checkWin();
+        if (win) {
+          endGame(win);
         } else {
-          room.phase = 'dawn';
-          room.phaseEndsAt = Date.now() + PHASE_DURATIONS.dawn * 1000;
+          gameState.round++;
+          enterPhase('night', 35);
         }
-        broadcastHostState();
-        return;
-      }
-
-      if (room.phase === 'dawn') {
-        room.phase = 'discussion';
-        room.phaseEndsAt = Date.now() + PHASE_DURATIONS.discussion * 1000;
-        room.publicAnnouncement = `ช่วงอภิปรายวันที่ ${room.dayNumber} — เล่าผลที่เห็น จับพิรุธ และแอบอ้างบทบาทผ่านแชต`;
-        broadcastHostState();
-        return;
-      }
-
-      if (room.phase === 'discussion') {
-        Sound.play('vote');
-        room.phase = 'vote';
-        room.phaseEndsAt = Date.now() + PHASE_DURATIONS.vote * 1000;
-        room.dayVotes = {};
-        room.publicAnnouncement = 'ช่วงโหวต — เลือกผู้ต้องสงสัยหรือกดงดออกเสียง (แสดงเฉพาะจำนวนโหวต ไม่เปิดเผยชื่อคนโหวต)';
-
-        // Bot Day Vote AI
-        const alive = room.players.filter((p) => p.alive);
-        alive.forEach((bot) => {
-          if (!bot.isBot) return;
-          const cands = alive.filter((o) => o.id !== bot.id);
-          if (cands.length && Math.random() > 0.15) {
-            room.dayVotes[bot.id] = cands[Math.floor(Math.random() * cands.length)].id;
-          } else {
-            room.dayVotes[bot.id] = 'abstain';
-          }
-        });
-        broadcastHostState();
-        return;
-      }
-
-      if (room.phase === 'vote') {
-        Sound.play('reveal');
-        room.lastDayVotes = { ...room.dayVotes };
-        const tally = {};
-        Object.values(room.dayVotes).forEach((tId) => {
-          if (tId && tId !== 'abstain') tally[tId] = (tally[tId] || 0) + 1;
-        });
-        let topTarget = null; let maxV = 0; let isTie = false;
-        Object.entries(tally).forEach(([tId, c]) => {
-          if (c > maxV) { maxV = c; topTarget = tId; isTie = false; }
-          else if (c === maxV && c > 0) isTie = true;
-        });
-        if (isTie || maxV === 0) topTarget = null;
-
-        const elim = topTarget ? room.players.find((p) => p.id === topTarget) : null;
-        if (elim) elim.alive = false;
-
-        room.publicAnnouncement = elim
-          ? `ผลโหวต: “${elim.name}” ได้คะแนนสูงสุด (${maxV} เสียง) และต้องออกจากเกม (ไม่เปิดเผยบทบาท)`
-          : 'ผลโหวต: คะแนนเสมอกันหรือไม่มีผู้ถูกโหวต วันนี้ทุกคนอยู่ต่อ';
-
-        room.nightLogs.push(`กลางวันวันที่ ${room.dayNumber}: ${
-          elim ? `หมู่บ้านโหวต ${elim.name} ออกจากเกม (${maxV} เสียง)` : 'โหวตเสมอ ทุกคนอยู่ต่อ'
-        }`);
-
-        const winner = checkWinner(room.players);
-        if (winner) {
-          room.phase = 'summary';
-          room.winner = winner;
-          room.phaseEndsAt = 0;
-        } else {
-          room.phase = 'voteResult';
-          room.phaseEndsAt = Date.now() + PHASE_DURATIONS.voteResult * 1000;
-        }
-        broadcastHostState();
-        return;
-      }
-
-      if (room.phase === 'voteResult') {
-        room.dayNumber += 1;
-        room.phase = 'reveal';
-        advancePhase();
       }
     }
 
-    /* ========================================================================
-       6. UI RENDERING (HOME, LOBBY, GAME, MODALS)
-    ======================================================================== */
-    function updateTopBar() {
-      const statusEl = document.getElementById('top-status-text');
-      const leaveBtn = document.getElementById('btn-leave');
-      if (state.view === 'home') {
-        statusEl.textContent = 'พร้อมเล่นออนไลน์ข้ามเครื่อง & โหมดฝึกกับบอต';
-        leaveBtn.classList.add('hidden');
-      } else {
-        statusEl.textContent = state.viewRoom?.isSoloDemo
-          ? 'โหมดฝึกเล่นกับบอตคนเดียว'
-          : state.connStatus;
-        leaveBtn.classList.remove('hidden');
-      }
-    }
-
-    function updateBackdrop() {
-      const r = state.viewRoom;
-      const isDay = Boolean(r && ['dawn', 'discussion', 'vote', 'voteResult', 'summary'].includes(r.phase));
-      const el = document.getElementById('village-backdrop');
-      if (el.dataset.day !== String(isDay)) {
-        el.dataset.day = String(isDay);
-        el.innerHTML = renderBackdropSvg(isDay);
-      }
-    }
-
-    function render() {
-      updateTopBar();
-      updateBackdrop();
-      const root = document.getElementById('app-root');
-
-      if (state.view === 'home') {
-        root.innerHTML = renderHomeView();
-        bindHomeEvents();
-      } else if (state.view === 'lobby' && state.viewRoom) {
-        root.innerHTML = renderLobbyView(state.viewRoom);
-        bindLobbyEvents();
-      } else if (state.view === 'game' && state.viewRoom) {
-        root.innerHTML = renderGameView(state.viewRoom);
-        bindGameEvents();
-      }
-    }
-
-    function renderHomeView() {
-      return `
-        <div class="flex flex-col gap-6 py-2 sm:py-6">
-          <div class="text-center max-w-2xl mx-auto">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold mb-3">
-              🌙 เกมสืบสวน จับพิรุธ และโหวต กลางหมู่บ้านบนดอย
-            </span>
-            <h2 class="text-3xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-orange-300 to-red-400 mb-3">
-              คืนจันทร์ลวง
-            </h2>
-            <p class="text-sm sm:text-base text-slate-300">
-              ตื่นใช้พลังในความมืด ถกเถียงจากคำให้การที่ขัดแย้ง และระวัง “คนหลงจันทร์” ที่เชื่อมั่นในพลังลวงของตัวเอง เล่นกี่คนก็ได้ผ่านลิงก์เดียวกัน
-            </p>
+    function updateGameUI() {
+      // 1. Private Illustrated Card
+      const roleCard = document.getElementById('private-role-card');
+      const r = ROLE_META[gameState.me.perceivedRole];
+      roleCard.innerHTML = `
+        <div class="card-flip flex flex-col items-center text-center space-y-2">
+          <div class="relative h-32 w-28 overflow-hidden rounded-xl border-2 border-amber-400/60 shadow-lg">
+            <img src="${r.image}" onerror="this.onerror=null; if('${r.altImg}') this.src='${r.altImg}'; else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }" class="h-full w-full object-cover" />
+            <div class="hidden absolute inset-0 bg-slate-900/95 items-center justify-center font-bold text-xs p-1" style="color: ${r.color}">
+              ${r.name}
+            </div>
           </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Profile & Character Picker -->
-            <section class="lg:col-span-7 bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-5 sm:p-6 shadow-2xl">
-              <h3 class="text-base font-bold text-amber-200 mb-4">ตั้งชื่อและเลือกคาแร็กเตอร์ชาวดอย (12 แบบ)</h3>
-              <div class="flex flex-col sm:flex-row items-center gap-4 mb-5">
-                ${renderAvatarHtml(state.avatarId, state.customAvatar, 76)}
-                <div class="flex-1 w-full space-y-2.5">
-                  <input id="inp-nickname" type="text" maxlength="18" value="${escapeHtml(state.nickname)}" placeholder="กรอกชื่อเล่นของคุณ..."
-                    class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-amber-400 outline-none text-white font-semibold" />
-                  <div class="flex items-center gap-3">
-                    <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-amber-200 transition">
-                      <span>📷 อัปโหลดรูปโปรไฟล์เอง</span>
-                      <input id="inp-avatar-file" type="file" accept="image/*" class="hidden" />
-                    </label>
-                    ${state.customAvatar ? `<button id="btn-clear-avatar" type="button" class="text-xs text-slate-400 hover:text-red-300">ใช้รูปชาวดอยเดิม</button>` : ''}
-                  </div>
-                </div>
-              </div>
-              <div class="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
-                ${CHARACTERS.map((ch) => `
-                  <button type="button" data-char="${ch.id}" class="btn-pick-char p-2 rounded-2xl border flex flex-col items-center gap-1 transition ${
-                    state.avatarId === ch.id && !state.customAvatar
-                      ? 'bg-amber-500/20 border-amber-400 scale-105'
-                      : 'bg-slate-900/60 border-slate-800 hover:border-slate-600'
-                  }">
-                    ${renderAvatarHtml(ch.id, null, 44)}
-                    <span class="text-[10px] text-slate-200 truncate w-full text-center">${ch.name}</span>
-                  </button>
-                `).join('')}
-              </div>
-            </section>
-
-            <!-- Create / Join / Solo Bot -->
-            <section class="lg:col-span-5 flex flex-col gap-4">
-              <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-5 shadow-2xl space-y-4">
-                <button id="btn-create-online" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-base shadow-lg transition">
-                  + สร้างห้องออนไลน์ (เล่นกี่คนก็ได้)
-                </button>
-                <div class="border-t border-slate-800 pt-4 space-y-2.5">
-                  <div class="text-xs font-semibold text-slate-400">เข้าห้องด้วยรหัส 6 ตัว</div>
-                  <div class="flex gap-2">
-                    <input id="inp-join-code" type="text" maxlength="6" value="${escapeHtml(state.joinCode)}" placeholder="เช่น AB12CD"
-                      class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 outline-none text-white font-mono tracking-widest uppercase" />
-                    <button id="btn-join-room" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">
-                      เข้าห้อง
-                    </button>
-                  </div>
-                  <input id="inp-reconnect-token" type="text" maxlength="8" value="${escapeHtml(state.reconnectToken)}" placeholder="รหัสกู้ที่นั่ง (เฉพาะกรณีหลุดแล้วกลับเข้าห้อง)"
-                    class="w-full px-3.5 py-2 rounded-xl bg-slate-900/70 border border-slate-800 focus:border-amber-400 outline-none text-xs text-slate-200 font-mono uppercase" />
-                </div>
-              </div>
-
-              <div class="bg-gradient-to-br from-indigo-950/90 to-slate-900/90 backdrop-blur-xl border border-indigo-400/35 rounded-3xl p-5 shadow-2xl space-y-3">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-200">
-                    โหมดฝึกคนเดียว
-                  </span>
-                  <div class="flex items-center gap-2 text-xs text-slate-300">
-                    <span>จำนวนคน:</span>
-                    <button id="btn-bot-minus" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">-</button>
-                    <span class="font-bold text-amber-300 w-5 text-center">${state.botSoloCount}</span>
-                    <button id="btn-bot-plus" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">+</button>
-                  </div>
-                </div>
-                <button id="btn-create-solo" type="button" class="w-full py-3 px-4 rounded-2xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-bold text-sm transition">
-                  🤖 ทดลองเล่นกับบอตทันที
-                </button>
-              </div>
-            </section>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderLobbyView(r) {
-      const counts = r.roleConfigMode === 'custom' ? r.customRoles : getAutoRoleCounts(r.players.length);
-      return `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <section class="lg:col-span-7 flex flex-col gap-4">
-            <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/30 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <div class="text-xs text-slate-400">รหัสห้อง</div>
-                <div class="text-3xl font-extrabold font-mono tracking-widest text-amber-300">${r.code}</div>
-                <div class="text-[11px] text-slate-400 mt-1">
-                  🔑 รหัสกู้ที่นั่งของคุณ: <strong class="text-amber-200 font-mono">${state.myToken}</strong>
-                </div>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button id="btn-copy-code" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold">
-                  📋 คัดลอกรหัส
-                </button>
-                <button id="btn-copy-link" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold">
-                  🔗 คัดลอกลิงก์ชวนเพื่อน
-                </button>
-              </div>
-            </div>
-
-            <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-5 flex-1">
-              <div class="flex items-center justify-between mb-4">
-                <h3 class="font-bold text-amber-200">ผู้เล่นในห้อง (${r.players.length} คน)</h3>
-                ${state.isHost ? `
-                  <button id="btn-add-bot" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold transition">
-                    + เพิ่มบอต
-                  </button>
-                ` : ''}
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                ${r.players.map((p) => `
-                  <div class="p-3 rounded-2xl bg-slate-900/75 border border-slate-800 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-3 min-w-0">
-                      ${renderAvatarHtml(p.avatarId, p.customAvatar, 44)}
-                      <div class="min-w-0">
-                        <div class="text-sm font-bold text-white truncate">
-                          ${escapeHtml(p.name)} ${p.id === r.hostId ? '👑' : ''}
-                        </div>
-                        <div class="text-[11px] ${p.ready ? 'text-emerald-400' : 'text-slate-400'}">
-                          ${p.ready ? 'พร้อมแล้ว' : 'รอความพร้อม...'}
-                        </div>
-                      </div>
-                    </div>
-                    ${state.isHost && p.isBot ? `
-                      <button type="button" data-del-bot="${p.id}" class="btn-del-bot px-2 py-1 rounded-lg bg-red-950/70 hover:bg-red-900 text-red-300 text-xs">✕</button>
-                    ` : ''}
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          </section>
-
-          <section class="lg:col-span-5 flex flex-col gap-4">
-            <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-5 space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="font-bold text-amber-200 text-sm">ชุดบทบาทในรอบนี้</h3>
-                ${state.isHost ? `
-                  <div class="flex rounded-xl bg-slate-900 p-1 border border-slate-800 text-xs">
-                    <button id="btn-mode-auto" type="button" class="px-2.5 py-1 rounded-lg font-bold ${r.roleConfigMode !== 'custom' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">อัตโนมัติ</button>
-                    <button id="btn-mode-custom" type="button" class="px-2.5 py-1 rounded-lg font-bold ${r.roleConfigMode === 'custom' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">กำหนดเอง</button>
-                  </div>
-                ` : ''}
-              </div>
-
-              <div class="space-y-2">
-                ${Object.values(ROLES).map((role) => `
-                  <div class="flex items-center justify-between bg-slate-900/70 px-3 py-2 rounded-xl border border-slate-800">
-                    <button type="button" data-expand-role="${role.id}" class="btn-expand-role flex items-center gap-2.5 text-left hover:opacity-90">
-                      ${renderRoleCardHtml(role.id, 'w-8 h-10 rounded-lg')}
-                      <div>
-                        <div class="text-xs font-bold text-white">${role.name}</div>
-                        <div class="text-[10px] text-slate-400">${role.factionName}</div>
-                      </div>
-                    </button>
-                    ${state.isHost && r.roleConfigMode === 'custom' ? `
-                      <div class="flex items-center gap-2">
-                        <button type="button" data-role-dec="${role.id}" class="btn-role-dec w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">-</button>
-                        <span class="w-5 text-center text-sm font-bold text-amber-300">${counts[role.id] || 0}</span>
-                        <button type="button" data-role-inc="${role.id}" class="btn-role-inc w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">+</button>
-                      </div>
-                    ` : `<span class="text-sm font-bold text-amber-300 px-2">${counts[role.id] || 0}</span>`}
-                  </div>
-                `).join('')}
-              </div>
-
-              ${state.isHost ? `
-                <button id="btn-start-game" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-base shadow-lg transition">
-                  ▶ เริ่มเกมคืนจันทร์ลวง
-                </button>
-              ` : `
-                <button id="btn-toggle-ready" type="button" class="w-full py-3.5 rounded-2xl font-extrabold text-base transition ${
-                  r.me?.ready ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                }">
-                  ${r.me?.ready ? 'พร้อมแล้ว (กดเพื่อยกเลิก)' : 'กดพร้อมเพื่อเริ่มเกม'}
-                </button>
-              `}
-            </div>
-          </section>
-        </div>
-      `;
-    }
-
-    function renderGameView(r) {
-      const me = r.me;
-      const secs = r.phaseEndsAt ? Math.max(0, Math.ceil((r.phaseEndsAt - Date.now()) / 1000)) : 0;
-      const phaseNames = {
-        reveal: 'เปิดการ์ดบทบาท',
-        night: `กลางคืน — คืนที่ ${r.dayNumber}`,
-        dawn: `รุ่งเช้า — วันที่ ${r.dayNumber}`,
-        discussion: `ช่วงอภิปราย — วันที่ ${r.dayNumber}`,
-        vote: `ช่วงโหวต — วันที่ ${r.dayNumber}`,
-        voteResult: `สรุปผลโหวต — วันที่ ${r.dayNumber}`,
-        summary: 'จบเกม — เฉลยความจริงทั้งหมด',
-      };
-
-      const banner = `
-        <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/30 rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="text-xs font-extrabold text-amber-300 uppercase tracking-wider">${phaseNames[r.phase] || r.phase}</div>
-            <div class="text-xs sm:text-sm text-slate-200 mt-0.5">${escapeHtml(r.publicAnnouncement)}</div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">บทบาทส่วนตัวของคุณ</span>
+            <h4 class="text-xl font-black" style="color: ${r.color}">${r.name}</h4>
+            <span class="inline-block rounded-full bg-slate-800/80 px-2.5 py-0.5 text-[10px] font-bold mt-1" style="color: ${r.color}; border: 1px solid ${r.color}44">
+              ${r.faction === 'werewolf' ? 'ฝ่ายหมาป่า' : 'ฝ่ายหมู่บ้าน'}
+            </span>
           </div>
-          <div class="flex items-center gap-2">
-            ${r.phase !== 'summary' ? `<div id="phase-timer" class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-amber-400/40 font-mono text-lg font-extrabold text-amber-300">${secs}s</div>` : ''}
-            ${state.isHost && r.phase !== 'summary' ? `<button id="btn-skip-phase" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-200">⏭ ข้ามเวลา</button>` : ''}
-          </div>
+          <p class="text-[11px] text-slate-300 max-w-xs">${r.desc}</p>
         </div>
       `;
 
-      // PHASE: REVEAL
-      if (r.phase === 'reveal' && me) {
-        const role = ROLES[me.perceivedRole] || ROLES.villager;
-        const wolfMates = r.players.filter((p) => p.isWolfMate).map((p) => p.name);
-        return `
-          ${banner}
-          <div class="flex-1 flex items-center justify-center py-4">
-            <div class="max-w-sm w-full bg-gradient-to-b from-slate-900/95 to-[#0b1026] border-2 border-amber-400/60 rounded-3xl p-6 text-center shadow-2xl animate-card-flip">
-              <div class="text-xs font-bold text-amber-400 tracking-widest mb-3">บทบาทของคุณในรอบนี้</div>
-              <div class="w-44 mx-auto mb-4">${renderRoleCardHtml(me.perceivedRole)}</div>
-              <h2 class="text-2xl font-extrabold text-white mb-1">${role.name}</h2>
-              <span class="inline-block text-xs font-bold px-3 py-1 rounded-full border mb-3 ${role.badge}">${role.factionName}</span>
-              <p class="text-xs text-slate-300 leading-relaxed mb-4">${role.desc}</p>
-              ${me.trueRole === 'werewolf' ? `
-                <div class="p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-xs text-red-200">
-                  <strong>สมาชิกฝูงหมาป่า:</strong> ${escapeHtml(wolfMates.join(', '))}
-                </div>
-              ` : ''}
+      // 2. Private Logs
+      const logs = document.getElementById('private-log-entries');
+      logs.innerHTML = '';
+      gameState.privateLogs.forEach(l => {
+        const d = document.createElement('div');
+        d.className = 'border-l-2 border-indigo-500 pl-2 py-0.5';
+        d.innerText = l;
+        logs.appendChild(d);
+      });
+
+      // 3. Village Grid
+      const grid = document.getElementById('village-grid');
+      grid.innerHTML = '';
+
+      const alivePlayers = gameState.players.filter(p => p.alive);
+      document.getElementById('alive-count').innerText = alivePlayers.length;
+
+      const abstainBtn = document.getElementById('abstain-btn');
+      abstainBtn.style.display = (gameState.phase === 'voting' && gameState.me.alive) ? 'block' : 'none';
+
+      gameState.players.forEach(p => {
+        const c = CHARACTERS.find(ch => ch.id === p.charId) || CHARACTERS[0];
+        const card = document.createElement('div');
+        
+        const isTargetable = p.alive && p.id !== gameState.me.id && (
+          (gameState.phase === 'night' && canActNight() && !gameState.hasActedThisPhase) ||
+          (gameState.phase === 'voting' && gameState.me.alive && !gameState.hasActedThisPhase)
+        );
+
+        const isSelected = gameState.selectedTargetId === p.id;
+
+        card.className = `group relative flex items-center gap-2 rounded-xl border p-2 transition ${
+          !p.alive ? 'border-slate-800 bg-slate-950/60 opacity-50' :
+          isSelected ? 'border-amber-400 bg-amber-500/20 ring-2 ring-amber-400/50' :
+          isTargetable ? 'border-slate-600 bg-slate-900/80 cursor-pointer hover:border-amber-400/70 hover:scale-[1.02]' :
+          'border-slate-700 bg-slate-900/40'
+        }`;
+
+        if (isTargetable) {
+          card.onclick = () => selectTarget(p.id);
+        }
+
+        card.innerHTML = `
+          <div class="relative h-12 w-12 overflow-hidden rounded-lg border-2" style="border-color: ${p.alive ? c.accent : '#64748b'}">
+            <img src="${c.file}" onerror="this.onerror=null; if('${c.altFile}') this.src='${c.altFile}'; else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }" class="h-full w-full object-cover ${p.alive ? '' : 'grayscale'}" />
+            <div class="hidden absolute inset-0 flex items-center justify-center font-bold text-xs" style="background: ${c.bg}; color: ${c.accent}">${c.name.slice(0, 2)}</div>
+            ${!p.alive ? '<div class="absolute inset-0 bg-red-950/75 flex items-center justify-center"><i data-lucide="skull" class="h-4 w-4 text-red-400"></i></div>' : ''}
+          </div>
+          <div class="min-w-0 flex-1 text-[11px]">
+            <div class="flex items-center gap-1 font-bold text-white">
+              <span class="truncate">${p.nickname}</span>
+              ${p.id === gameState.me.id ? '<span class="text-[9px] text-amber-300">(คุณ)</span>' : ''}
+            </div>
+            <div class="text-[9px] flex items-center gap-1 text-slate-400">
+              <span>${p.alive ? 'ยังมีชีวิต' : 'ออกจากเกม'}</span>
+              ${isSelected ? '• <span class="text-amber-400 font-bold">เลือก</span>' : ''}
             </div>
           </div>
         `;
+        grid.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    function canActNight() {
+      if (!gameState.me.alive) return false;
+      const role = gameState.me.perceivedRole;
+      return role === 'werewolf' || role === 'seer' || role === 'herbalist';
+    }
+
+    function selectTarget(id) {
+      if (gameState.hasActedThisPhase) return;
+      sound.playClick();
+      gameState.selectedTargetId = id;
+      gameState.hasActedThisPhase = true;
+
+      const target = gameState.players.find(p => p.id === id);
+
+      if (gameState.phase === 'night') {
+        const role = gameState.me.perceivedRole;
+        if (role === 'werewolf') {
+          gameState.privateLogs.push(`คืนที่ ${gameState.round}: คุณโหวตโจมตี ${target.nickname}`);
+        } else if (role === 'seer') {
+          let faction = target.trueRole === 'werewolf' ? 'ฝ่ายหมาป่า' : 'ฝ่ายหมู่บ้าน';
+          if (gameState.me.trueRole === 'lunatic') {
+            faction = Math.random() < 0.5 ? 'ฝ่ายหมู่บ้าน' : 'ฝ่ายหมาป่า';
+          }
+          gameState.privateLogs.push(`คืนที่ ${gameState.round}: ตรวจสอบ ${target.nickname} -> พบเป็น「${faction}」`);
+        } else if (role === 'herbalist') {
+          gameState.lastProtectedId = target.id;
+          gameState.privateLogs.push(`คืนที่ ${gameState.round}: คุ้มครอง ${target.nickname}`);
+        }
+      } else if (gameState.phase === 'voting') {
+        gameState.privateLogs.push(`วันที่ ${gameState.round}: คุณโหวต ${target.nickname}`);
       }
 
-      // PHASE: SUMMARY
-      if (r.phase === 'summary') {
-        return `
-          ${banner}
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div class="lg:col-span-7 bg-[#0b1026]/90 border border-amber-500/40 rounded-3xl p-6 space-y-4">
-              <div class="text-center pb-4 border-b border-slate-800">
-                <div class="text-xs font-bold text-amber-400 uppercase tracking-widest mb-1">ผลการตัดสิน</div>
-                <h2 class="text-3xl font-extrabold text-white">
-                  ${r.winner === 'village' ? '🎉 ฝ่ายหมู่บ้านเป็นฝ่ายชนะ!' : '🐺 ฝ่ายหมาป่าเป็นฝ่ายชนะ!'}
-                </h2>
-              </div>
-              <div class="space-y-2.5">
-                ${r.players.map((p) => `
-                  <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-900/75 border border-slate-800">
-                    <div class="flex items-center gap-3">
-                      ${renderAvatarHtml(p.avatarId, p.customAvatar, 40, !p.alive)}
-                      <div>
-                        <div class="text-sm font-bold text-white">${escapeHtml(p.name)} ${p.id === state.myId ? '<span class="text-amber-400">(คุณ)</span>' : ''}</div>
-                        <div class="text-[11px] text-slate-400">${p.alive ? 'รอดชีวิต' : 'ออกจากเกมแล้ว'}</div>
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-2.5">
-                      <div class="text-right">
-                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${ROLES[p.trueRole]?.badge || ''}">${ROLES[p.trueRole]?.name || ''}</span>
-                        ${p.trueRole === 'lunatic' ? `<div class="text-[11px] text-purple-300 mt-0.5">(เชื่อว่าเป็น: ${ROLES[p.perceivedRole]?.name || ''})</div>` : ''}
-                      </div>
-                      <button type="button" data-expand-role="${p.trueRole}" class="btn-expand-role shrink-0">
-                        ${renderRoleCardHtml(p.trueRole, 'w-9 h-12 rounded-lg')}
-                      </button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-              ${state.isHost ? `<button id="btn-back-lobby" type="button" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold transition">🔄 กลับล็อบบี้เล่นรอบใหม่</button>` : ''}
-            </div>
-            <div class="lg:col-span-5 bg-[#0b1026]/90 border border-slate-800 rounded-3xl p-5">
-              <h3 class="font-bold text-amber-200 text-sm mb-3">บันทึกเหตุการณ์สำคัญรายคืน</h3>
-              <div class="space-y-2 text-xs text-slate-300 max-h-96 overflow-y-auto">
-                ${(r.nightLogs || []).map((log) => `<div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">${escapeHtml(log)}</div>`).join('')}
-              </div>
-            </div>
-          </div>
-        `;
+      updateGameUI();
+    }
+
+    function submitAbstainVote() {
+      if (gameState.hasActedThisPhase) return;
+      sound.playClick();
+      gameState.selectedTargetId = 'abstain';
+      gameState.hasActedThisPhase = true;
+      gameState.privateLogs.push(`วันที่ ${gameState.round}: คุณงดออกเสียง`);
+      updateGameUI();
+    }
+
+    function resolveNightEvents() {
+      const aliveWolves = gameState.players.filter(p => p.alive && p.trueRole === 'werewolf');
+      const aliveVillagers = gameState.players.filter(p => p.alive && p.trueRole !== 'werewolf');
+
+      let victim = null;
+      if (aliveWolves.length > 0 && aliveVillagers.length > 0) {
+        const candidates = aliveVillagers;
+        victim = candidates[Math.floor(Math.random() * candidates.length)];
       }
 
-      // ACTIVE GAMEPLAY PHASES (NIGHT, DAWN, DISCUSSION, VOTE, VOTE RESULT)
-      const total = r.players.length;
-      const myRole = ROLES[me?.perceivedRole || 'villager'];
+      let protectedId = null;
+      const realHerbalist = gameState.players.find(p => p.alive && p.trueRole === 'herbalist');
+      if (realHerbalist) {
+        const protectedCandidates = gameState.players.filter(p => p.alive && p.id !== realHerbalist.lastProtectedId);
+        if (protectedCandidates.length > 0) {
+          protectedId = protectedCandidates[Math.floor(Math.random() * protectedCandidates.length)].id;
+        }
+      }
 
-      return `
-        ${banner}
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
-          <!-- Village Square -->
-          <section class="lg:col-span-8 bg-[#0b1026]/80 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-amber-200">
-                ลานหมู่บ้าน (${r.players.filter((p) => p.alive).length}/${total} คนที่ยังอยู่)
-              </h3>
-              <div class="flex items-center gap-2">
-                ${(r.phase === 'vote' || r.phase === 'voteResult') && r.abstainCount > 0 ? `
-                  <span class="px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">งดออกเสียง: ${r.abstainCount}</span>
-                ` : ''}
-                ${r.phase === 'vote' && me?.alive ? `
-                  <button id="btn-abstain" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
-                    r.myDayVote === 'abstain' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-400'
-                  }">งดออกเสียง</button>
-                ` : ''}
-              </div>
-            </div>
+      let killed = null;
+      if (victim && victim.id !== protectedId) {
+        victim.alive = false;
+        killed = victim;
+      }
 
-            <!-- Responsive Grid on Mobile / Circle on Desktop -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 lg:block village-circle-container">
-              ${r.players.map((p, idx) => {
-                const angle = (idx / total) * Math.PI * 2 - Math.PI / 2;
-                const leftPct = 50 + 38 * Math.cos(angle);
-                const topPct = 50 + 39 * Math.sin(angle);
-                const isMe = p.id === state.myId;
-                const isSelected = (r.phase === 'night' && r.myNightSelection === p.id) || (r.phase === 'vote' && r.myDayVote === p.id);
+      let msg = '';
+      if (killed) {
+        msg = `รุ่งเช้าวันที่ ${gameState.round}: พบ ${killed.nickname} ถูกหมาป่าโจมตีและออกจากเกม`;
+      } else {
+        msg = `รุ่งเช้าวันที่ ${gameState.round}: เมื่อคืนทุกคนรอดปลอดภัย ไม่มีใครออกจากเกม`;
+      }
 
-                // COUNT ONLY — NO VOTER NAMES
-                const voteCount = r.phase === 'night' ? (r.wolfVoteCounts[p.id] || 0) : (r.dayVoteCounts[p.id] || 0);
-
-                const canClick = me?.alive && p.alive && (
-                  (r.phase === 'vote' && !isMe) ||
-                  (r.phase === 'night' && (
-                    me.trueRole === 'werewolf' ||
-                    (me.perceivedRole === 'seer' && !isMe) ||
-                    (me.perceivedRole === 'herbalist' && p.id !== me.lastProtectedId)
-                  ))
-                );
-
-                return `
-                  <button type="button" data-seat="${p.id}" ${canClick ? '' : 'disabled'}
-                    style="left:${leftPct.toFixed(1)}%;top:${topPct.toFixed(1)}%;"
-                    class="btn-seat village-seat-circle relative p-2.5 rounded-2xl border text-center flex flex-col items-center gap-1.5 transition ${
-                      !p.alive
-                        ? 'bg-slate-950/60 border-slate-800/70 opacity-55 cursor-default'
-                        : isSelected
-                          ? 'bg-amber-500/25 border-amber-400 shadow-lg shadow-amber-900/40'
-                          : canClick
-                            ? 'bg-slate-900/85 border-slate-700 hover:border-amber-400 cursor-pointer'
-                            : 'bg-slate-900/65 border-slate-800 cursor-default'
-                    }">
-                    ${renderAvatarHtml(p.avatarId, p.customAvatar, 46, !p.alive)}
-                    <div class="w-full">
-                      <div class="text-xs font-bold text-white truncate">${escapeHtml(p.name)} ${isMe ? '<span class="text-amber-400">(คุณ)</span>' : ''}</div>
-                      <div class="text-[10px] text-slate-400">${!p.alive ? '💀 ออกจากเกม' : p.isWolfMate && !isMe ? '🐺 ฝูงหมาป่า' : 'ยังมีชีวิต'}</div>
-                    </div>
-                    ${voteCount > 0 ? `<span class="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold shadow">${voteCount} โหวต</span>` : ''}
-                  </button>
-                `;
-              }).join('')}
-            </div>
-
-            <div class="mt-auto p-3 rounded-2xl bg-slate-900/75 border border-slate-800 text-xs text-slate-300">
-              ${!me?.alive
-                ? '👻 คุณออกจากเกมแล้ว (โหมดผู้ชม) สามารถดูเหตุการณ์สาธารณะได้จนจบรอบ'
-                : r.phase === 'night'
-                  ? (me.trueRole === 'werewolf'
-                      ? '🐺 แตะเลือกเหยื่อร่วมกับฝูงหมาป่า (แสดงเฉพาะจำนวนโหวตของฝูง)'
-                      : me.perceivedRole === 'seer'
-                        ? '👁️ แตะเลือกผู้เล่น 1 คนเพื่อตรวจฝ่ายในคืนนี้'
-                        : me.perceivedRole === 'herbalist'
-                          ? '🌿 แตะเลือกผู้เล่น 1 คนเพื่อปกป้องจากการโจมตี (ห้ามซ้ำคนเดิม 2 คืนติดกัน)'
-                          : '🌙 คุณเป็นชาวบ้าน พักผ่อนรอรับฟังข่าวสารในเช้าวันใหม่')
-                  : r.phase === 'vote'
-                    ? '🗳️ แตะเลือกผู้ต้องสงสัยที่ต้องการโหวตออก หรือกด “งดออกเสียง” (แสดงเฉพาะจำนวนโหวต)'
-                    : '💬 ใช้ช่องแชตด้านขวาเพื่ออภิปราย แลกเปลี่ยนข้อมูล และจับพิรุธ'}
-            </div>
-          </section>
-
-          <!-- Private Role & Chat -->
-          <section class="lg:col-span-4 flex flex-col gap-4">
-            <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/30 rounded-2xl p-4">
-              <div class="flex items-start gap-3">
-                <button type="button" data-expand-role="${me?.perceivedRole || 'villager'}" class="btn-expand-role w-16 shrink-0 hover:scale-105 transition" title="คลิกเพื่อขยายดูการ์ดเต็มใบ">
-                  ${renderRoleCardHtml(me?.perceivedRole || 'villager')}
-                </button>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="text-xs text-slate-400">บทบาทของคุณ</span>
-                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${myRole.badge}">${myRole.name}</span>
-                  </div>
-                  <p class="text-xs text-slate-300 leading-relaxed">${myRole.desc}</p>
-                </div>
-              </div>
-              ${(me?.privateHistory || []).length > 0 ? `
-                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1.5">
-                  <div class="text-[11px] font-bold text-amber-300">ผลการใช้พลังส่วนตัว</div>
-                  ${me.privateHistory.map((h) => `<div class="text-xs text-slate-200 bg-slate-900/70 px-2.5 py-1.5 rounded-lg">${escapeHtml(h)}</div>`).join('')}
-                </div>
-              ` : ''}
-            </div>
-
-            <!-- Chat -->
-            <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-slate-800 rounded-2xl p-4 flex-1 flex flex-col min-h-[260px]">
-              <div class="text-xs font-bold text-amber-200 mb-2">แชตลานหมู่บ้าน</div>
-              <div id="chat-messages" class="flex-1 overflow-y-auto space-y-2 max-h-64 pr-1 mb-3"></div>
-              <form id="chat-form" class="flex gap-2">
-                <input id="inp-chat" type="text" maxlength="160" ${me?.alive ? '' : 'disabled'}
-                  placeholder="${me?.alive ? 'พิมพ์ข้อความอภิปราย...' : 'ผู้ที่ออกจากเกมแล้วไม่สามารถแชตได้'}"
-                  class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 outline-none text-xs text-white disabled:opacity-50" />
-                <button type="submit" ${me?.alive ? '' : 'disabled'} class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs disabled:opacity-40">ส่ง</button>
-              </form>
-            </div>
-          </section>
-        </div>
-      `;
+      gameState.chatMessages.push({ sender: 'ระบบ', text: msg });
+      updateChat();
     }
 
-    /* ========================================================================
-       7. EVENT BINDINGS
-    ======================================================================== */
-    function resizeImageFile(file, w, h, cb) {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          canvas.width = w; canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          cb(canvas.toDataURL('image/jpeg', 0.8));
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
+    function resolveVotes() {
+      const alive = gameState.players.filter(p => p.alive);
+      const counts = {};
 
-    function bindHomeEvents() {
-      const nick = document.getElementById('inp-nickname');
-      nick?.addEventListener('input', (e) => { state.nickname = e.target.value; });
+      alive.forEach(p => {
+        let vote = null;
+        if (p.id === gameState.me.id) {
+          vote = gameState.selectedTargetId;
+        } else {
+          const possible = alive.filter(x => x.id !== p.id);
+          vote = Math.random() < 0.2 ? 'abstain' : possible[Math.floor(Math.random() * possible.length)].id;
+        }
 
-      document.getElementById('inp-avatar-file')?.addEventListener('change', (e) => {
-        const f = e.target.files?.[0];
-        if (f) resizeImageFile(f, 160, 160, (url) => { state.customAvatar = url; notify('อัปโหลดรูปโปรไฟล์แล้ว'); render(); });
+        if (vote && vote !== 'abstain') {
+          counts[vote] = (counts[vote] || 0) + 1;
+        }
       });
 
-      document.getElementById('btn-clear-avatar')?.addEventListener('click', () => {
-        state.customAvatar = null; render();
-      });
+      gameState.voteTally = counts;
+      const tallyPanel = document.getElementById('vote-summary-panel');
+      const tallyList = document.getElementById('vote-tally-list');
+      tallyList.innerHTML = '';
+      tallyPanel.classList.remove('hidden');
 
-      document.querySelectorAll('.btn-pick-char').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          Sound.play('click');
-          state.avatarId = Number(btn.dataset.char);
-          state.customAvatar = null;
-          render();
-        });
-      });
-
-      document.getElementById('inp-join-code')?.addEventListener('input', (e) => { state.joinCode = e.target.value.toUpperCase(); });
-      document.getElementById('inp-reconnect-token')?.addEventListener('input', (e) => { state.reconnectToken = e.target.value.toUpperCase(); });
-      document.getElementById('btn-create-online')?.addEventListener('click', () => createRoom(false));
-      document.getElementById('btn-join-room')?.addEventListener('click', joinRoom);
-      document.getElementById('btn-create-solo')?.addEventListener('click', () => createRoom(true));
-      document.getElementById('btn-bot-minus')?.addEventListener('click', () => { state.botSoloCount = Math.max(2, state.botSoloCount - 1); render(); });
-      document.getElementById('btn-bot-plus')?.addEventListener('click', () => { state.botSoloCount = Math.min(12, state.botSoloCount + 1); render(); });
-    }
-
-    function bindLobbyEvents() {
-      const r = state.viewRoom;
-      document.getElementById('btn-copy-code')?.addEventListener('click', () => {
-        navigator.clipboard?.writeText(r.code).catch(() => {});
-        notify(`คัดลอกรหัสห้อง ${r.code} แล้ว`);
-      });
-      document.getElementById('btn-copy-link')?.addEventListener('click', () => {
-        const url = `${window.location.origin}${window.location.pathname}?room=${r.code}`;
-        navigator.clipboard?.writeText(url).catch(() => {});
-        notify('คัดลอกลิงก์ชวนเพื่อนแล้ว');
-      });
-      document.getElementById('btn-add-bot')?.addEventListener('click', () => {
-        if (!state.isHost || !state.hostRoom) return;
-        Sound.play('click');
-        const idx = state.hostRoom.players.length;
-        state.hostRoom.players.push({
-          id: `bot_${Date.now()}_${genCode(3)}`,
-          token: `BOT_${idx}`,
-          name: `${BOT_NAMES[idx % BOT_NAMES.length]} (บอต)`,
-          avatarId: idx % CHARACTERS.length,
-          customAvatar: null,
-          isBot: true,
-          ready: true,
-          alive: true,
-          trueRole: 'villager',
-          perceivedRole: 'villager',
-          privateHistory: [],
-          lastProtectedId: null,
-          lunaticCache: {},
-        });
-        broadcastHostState();
-      });
-      document.querySelectorAll('.btn-del-bot').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (!state.isHost || !state.hostRoom) return;
-          state.hostRoom.players = state.hostRoom.players.filter((p) => p.id !== btn.dataset.delBot);
-          broadcastHostState();
-        });
-      });
-      document.getElementById('btn-mode-auto')?.addEventListener('click', () => {
-        if (!state.isHost || !state.hostRoom) return;
-        state.hostRoom.roleConfigMode = 'auto';
-        broadcastHostState();
-      });
-      document.getElementById('btn-mode-custom')?.addEventListener('click', () => {
-        if (!state.isHost || !state.hostRoom) return;
-        state.hostRoom.roleConfigMode = 'custom';
-        state.hostRoom.customRoles = state.hostRoom.customRoles || getAutoRoleCounts(state.hostRoom.players.length);
-        broadcastHostState();
-      });
-      document.querySelectorAll('.btn-role-dec').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const rId = btn.dataset.roleDec;
-          state.hostRoom.customRoles[rId] = Math.max(0, (state.hostRoom.customRoles[rId] || 0) - 1);
-          broadcastHostState();
-        });
-      });
-      document.querySelectorAll('.btn-role-inc').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const rId = btn.dataset.roleInc;
-          state.hostRoom.customRoles[rId] = (state.hostRoom.customRoles[rId] || 0) + 1;
-          broadcastHostState();
-        });
-      });
-      document.getElementById('btn-start-game')?.addEventListener('click', startGame);
-      document.getElementById('btn-toggle-ready')?.addEventListener('click', () => sendToHost({ type: 'TOGGLE_READY' }));
-      bindExpandRoleButtons();
-    }
-
-    function bindGameEvents() {
-      // Safely render chat messages with textContent (XSS-proof)
-      const chatBox = document.getElementById('chat-messages');
-      if (chatBox && state.viewRoom) {
-        chatBox.innerHTML = '';
-        (state.viewRoom.chat || []).forEach((m) => {
+      Object.entries(counts).forEach(([tid, count]) => {
+        const p = gameState.players.find(x => x.id === tid);
+        if (p) {
           const row = document.createElement('div');
-          row.className = 'text-xs bg-slate-900/75 px-3 py-2 rounded-xl';
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'font-bold text-amber-300 mr-1.5';
-          nameSpan.textContent = `${m.senderName}:`;
-          const textSpan = document.createElement('span');
-          textSpan.className = 'text-slate-200 break-words';
-          textSpan.textContent = m.text;
-          row.appendChild(nameSpan);
-          row.appendChild(textSpan);
-          chatBox.appendChild(row);
-        });
-        chatBox.scrollTop = chatBox.scrollHeight;
+          row.className = 'flex justify-between items-center rounded bg-slate-900/60 px-2 py-1 border border-slate-800';
+          row.innerHTML = `<span>${p.nickname}:</span> <span class="text-amber-400 font-bold">${count} เสียง</span>`;
+          tallyList.appendChild(row);
+        }
+      });
+
+      let topTarget = null, topCount = 0, tie = false;
+      Object.entries(counts).forEach(([tid, count]) => {
+        if (count > topCount) {
+          topCount = count;
+          topTarget = tid;
+          tie = false;
+        } else if (count === topCount) {
+          tie = true;
+        }
+      });
+
+      let eliminated = null;
+      let announcement = '';
+      if (topTarget && !tie && topCount > 0) {
+        const p = gameState.players.find(x => x.id === topTarget);
+        p.alive = false;
+        eliminated = p;
+        announcement = `ผลโหวตวันที่ ${gameState.round}: ${eliminated.nickname} ได้รับคะแนนสูงสุด (${topCount} เสียง) และออกจากเกม`;
+      } else if (tie) {
+        announcement = `ผลโหวตวันที่ ${gameState.round}: คะแนนโหวตเสมอกัน (${topCount} เสียง) วันนี้ไม่มีใครออกจากเกม`;
+      } else {
+        announcement = `ผลโหวตวันที่ ${gameState.round}: ไม่มีใครได้รับโหวต วันนี้ทุกคนอยู่ต่อ`;
       }
 
-      document.getElementById('chat-form')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const inp = document.getElementById('inp-chat');
-        const text = (inp?.value || '').trim();
-        if (!text) return;
-        if (Date.now() - state.lastChatTs < 1200) {
-          notify('กรุณารอสักครู่ก่อนส่งข้อความถัดไป');
-          return;
-        }
-        state.lastChatTs = Date.now();
-        inp.value = '';
-        sendToHost({ type: 'CHAT', text });
-      });
-
-      document.getElementById('btn-skip-phase')?.addEventListener('click', advancePhase);
-      document.getElementById('btn-abstain')?.addEventListener('click', () => {
-        Sound.play('vote');
-        sendToHost({ type: 'DAY_VOTE', targetId: 'abstain' });
-      });
-      document.querySelectorAll('.btn-seat').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const tId = btn.dataset.seat;
-          if (state.viewRoom.phase === 'night') {
-            Sound.play('click');
-            sendToHost({ type: 'NIGHT_ACTION', targetId: tId });
-          } else if (state.viewRoom.phase === 'vote') {
-            Sound.play('vote');
-            sendToHost({ type: 'DAY_VOTE', targetId: tId });
-          }
-        });
-      });
-      document.getElementById('btn-back-lobby')?.addEventListener('click', () => {
-        if (!state.isHost || !state.hostRoom) return;
-        Sound.play('click');
-        state.hostRoom.phase = 'lobby';
-        state.hostRoom.dayNumber = 0;
-        state.hostRoom.phaseEndsAt = 0;
-        state.hostRoom.winner = null;
-        state.hostRoom.players.forEach((p) => {
-          p.alive = true;
-          p.ready = p.isBot || p.id === state.myId;
-        });
-        state.view = 'lobby';
-        broadcastHostState();
-      });
-      bindExpandRoleButtons();
+      gameState.chatMessages.push({ sender: 'ระบบ', text: announcement });
+      updateChat();
     }
 
-    function bindExpandRoleButtons() {
-      document.querySelectorAll('.btn-expand-role').forEach((btn) => {
-        btn.addEventListener('click', () => openRoleCardModal(btn.dataset.expandRole));
-      });
+    function checkWin() {
+      const alive = gameState.players.filter(p => p.alive);
+      const wolves = alive.filter(p => p.trueRole === 'werewolf');
+      const village = alive.filter(p => p.trueRole !== 'werewolf');
+
+      if (wolves.length === 0) return 'village';
+      if (wolves.length >= village.length) return 'werewolf';
+      return null;
     }
 
-    function openRoleCardModal(roleId) {
-      const r = ROLES[roleId];
-      if (!r) return;
-      Sound.play('click');
-      const modal = document.getElementById('modal-card');
-      const content = document.getElementById('modal-card-content');
-      content.innerHTML = `
-        <div class="flex justify-end mb-2">
-          <button id="btn-close-card" type="button" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 text-sm">✕</button>
-        </div>
-        <div class="w-52 mx-auto mb-4">${renderRoleCardHtml(roleId)}</div>
-        <h3 class="text-2xl font-extrabold text-white mb-1">${r.name}</h3>
-        <span class="inline-block text-xs font-bold px-3 py-0.5 rounded-full border mb-3 ${r.badge}">${r.factionName}</span>
-        <p class="text-xs text-slate-300 leading-relaxed">${r.desc}</p>
-      `;
-      modal.classList.remove('hidden');
-      document.getElementById('btn-close-card')?.addEventListener('click', () => modal.classList.add('hidden'));
-    }
+    function endGame(winner) {
+      clearInterval(gameState.timerInterval);
+      gameState.phase = 'gameover';
 
-    function renderHowToModal() {
-      const grid = document.getElementById('howto-roles-grid');
-      grid.innerHTML = Object.values(ROLES).map((r) => `
-        <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col gap-2.5">
-          <button type="button" data-expand-role="${r.id}" class="btn-expand-role w-full hover:scale-[1.02] transition">
-            ${renderRoleCardHtml(r.id)}
-          </button>
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-white text-sm">${r.name}</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full border ${r.badge}">${r.factionName}</span>
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-gameover').classList.remove('hidden');
+
+      const title = document.getElementById('winner-title');
+      const desc = document.getElementById('winner-desc');
+
+      if (winner === 'village') {
+        title.innerText = 'ฝ่ายหมู่บ้านชนะ!';
+        title.className = 'text-3xl font-black text-amber-300';
+        desc.innerText = 'หมาป่าทั้งหมดถูกกำจัดออกจากหมู่บ้านแล้ว ความสงบสุขกลับคืนสู่ดอย!';
+      } else {
+        title.innerText = 'ฝ่ายหมาป่าชนะ!';
+        title.className = 'text-3xl font-black text-red-400';
+        desc.innerText = 'จำนวนหมาป่าเท่ากับหรือมากกว่าชาวบ้านที่เหลือ หมู่บ้านตกอยู่ใต้เงาจันทร์ลวงโดยสมบูรณ์!';
+      }
+
+      const grid = document.getElementById('summary-reveal-grid');
+      grid.innerHTML = '';
+      gameState.players.forEach(p => {
+        const c = CHARACTERS.find(ch => ch.id === p.charId) || CHARACTERS[0];
+        const r = ROLE_META[p.trueRole];
+        const card = document.createElement('div');
+        card.className = 'flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/60 p-2 text-xs';
+        card.innerHTML = `
+          <div class="relative h-10 w-10 overflow-hidden rounded-full border">
+            <img src="${c.file}" onerror="this.onerror=null; if('${c.altFile}') this.src='${c.altFile}'; else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }" class="h-full w-full object-cover" />
+            <div class="hidden absolute inset-0 flex items-center justify-center font-bold text-xs" style="background: ${c.bg}; color: ${c.accent}">${c.name.slice(0, 2)}</div>
           </div>
-          <p class="text-xs text-slate-400 flex-1">${r.desc}</p>
-          <label class="cursor-pointer w-full py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-amber-200 text-center transition">
-            📷 อัปโหลดรูปการ์ดเอง
-            <input type="file" accept="image/*" data-upload-role="${r.id}" class="inp-role-upload hidden" />
-          </label>
-        </div>
-      `).join('');
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-white truncate">${p.nickname}</div>
+            <div class="font-bold truncate" style="color: ${r.color}">${r.name}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
 
-      bindExpandRoleButtons();
-      grid.querySelectorAll('.inp-role-upload').forEach((inp) => {
-        inp.addEventListener('change', (e) => {
-          const f = e.target.files?.[0];
-          const rId = inp.dataset.uploadRole;
-          if (f) {
-            resizeImageFile(f, 240, 320, (url) => {
-              state.customRoleArts[rId] = url;
-              notify(`อัปโหลดรูปการ์ด “${ROLES[rId].name}” เรียบร้อย`);
-              renderHowToModal();
-              render();
-            });
-          }
-        });
+      const timeline = document.getElementById('summary-timeline');
+      timeline.innerHTML = '';
+      gameState.privateLogs.forEach(l => {
+        const row = document.createElement('div');
+        row.className = 'rounded-lg bg-slate-900/50 p-2 border border-slate-800';
+        row.innerText = l;
+        timeline.appendChild(row);
       });
     }
 
-    /* ========================================================================
-       8. GLOBAL CONTROLS & TIMER LOOP
-    ======================================================================== */
-    document.getElementById('btn-howto').addEventListener('click', () => {
-      Sound.play('click');
-      renderHowToModal();
-      document.getElementById('modal-howto').classList.remove('hidden');
-    });
-    document.getElementById('btn-close-howto').addEventListener('click', () => {
-      document.getElementById('modal-howto').classList.add('hidden');
-    });
-    document.getElementById('modal-card').addEventListener('click', (e) => {
-      if (e.target.id === 'modal-card') e.target.classList.add('hidden');
-    });
-    document.getElementById('btn-mute').addEventListener('click', (e) => {
-      Sound.muted = !Sound.muted;
-      e.currentTarget.textContent = Sound.muted ? '🔇' : '🔊';
-    });
-    document.getElementById('btn-motion').addEventListener('click', () => {
-      document.body.classList.toggle('reduce-motion');
-    });
-    document.getElementById('btn-leave').addEventListener('click', () => {
-      Sound.play('click');
-      cleanupNetwork();
-      state.isHost = false;
-      state.hostRoom = null;
-      state.viewRoom = null;
-      state.view = 'home';
-      render();
-    });
+    function returnToLobby() {
+      sound.playClick();
+      document.getElementById('screen-gameover').classList.add('hidden');
+      document.getElementById('screen-lobby').classList.remove('hidden');
 
-    // Countdown & Auto-Advance Loop
-    setInterval(() => {
-      const r = state.viewRoom;
-      if (r && r.phaseEndsAt > 0 && state.view === 'game') {
-        const secs = Math.max(0, Math.ceil((r.phaseEndsAt - Date.now()) / 1000));
-        const timerEl = document.getElementById('phase-timer');
-        if (timerEl) timerEl.textContent = `${secs}s`;
+      gameState.players.forEach(p => {
+        p.alive = true;
+        p.ready = p.isHost ? false : true;
+      });
+      gameState.me.ready = false;
+      updateLobbyUI();
+    }
 
-        if (state.isHost && state.hostRoom && Date.now() >= state.hostRoom.phaseEndsAt) {
-          const lockKey = `${state.hostRoom.code}_${state.hostRoom.dayNumber}_${state.hostRoom.phase}`;
-          if (state.phaseLock !== lockKey) {
-            state.phaseLock = lockKey;
-            advancePhase();
-          }
-        }
-      }
-    }, 500);
+    function exitGame() {
+      sound.playClick();
+      clearInterval(gameState.timerInterval);
+      gameState.phase = 'lobby';
+      document.getElementById('screen-lobby').classList.add('hidden');
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-gameover').classList.add('hidden');
+      document.getElementById('exit-btn').classList.add('hidden');
+      document.getElementById('screen-home').classList.remove('hidden');
+    }
 
-    // Initial Render
-    render();
+    function sendChat(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      gameState.chatMessages.push({
+        sender: gameState.me.nickname,
+        text: text
+      });
+      input.value = '';
+      updateChat();
+    }
+
+    function updateChat() {
+      const container = document.getElementById('chat-messages');
+      container.innerHTML = '';
+      gameState.chatMessages.slice(-50).forEach(m => {
+        const item = document.createElement('div');
+        item.className = 'rounded bg-slate-950/60 p-1.5 text-[11px] leading-snug';
+        item.innerHTML = `<strong class="text-amber-300">${m.sender}:</strong> <span class="text-slate-100">${m.text}</span>`;
+        container.appendChild(item);
+      });
+      container.scrollTop = container.scrollHeight;
+    }
   </script>
 </body>
 </html>
