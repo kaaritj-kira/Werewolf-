@@ -2,27 +2,23 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>คืนจันทร์ลวง — เกมสืบสวน จับพิรุธ และโหวต</title>
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- PeerJS for Zero-Config WebRTC P2P Multiplayer -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-  <!-- Google Fonts: Noto Sans Thai -->
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s);"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
-    :root {
-      --bg-night: #070b1e;
-    }
+    :root { --bg-night: #070b1e; }
     body {
       font-family: 'Noto Sans Thai', sans-serif;
       background-color: var(--bg-night);
       color: #f1f5f9;
       margin: 0;
       overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
 
     @keyframes cardFlipIn {
@@ -30,16 +26,14 @@
       100% { transform: perspective(900px) rotateY(0deg) scale(1); opacity: 1; }
     }
     .animate-card-flip {
-      animation: cardFlipIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: cardFlipIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes mistFloat {
       0%, 100% { transform: translateX(0px); opacity: 0.14; }
-      50% { transform: translateX(28px); opacity: 0.24; }
+      50% { transform: translateX(24px); opacity: 0.22; }
     }
-    .mist-anim {
-      animation: mistFloat 9s ease-in-out infinite;
-    }
+    .mist-anim { animation: mistFloat 9s ease-in-out infinite; }
 
     body.reduce-motion *,
     body.reduce-motion *::before,
@@ -68,10 +62,8 @@
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-amber-500/30">
 
-  <!-- DYNAMIC HIGHLAND VILLAGE BACKDROP (SVG) -->
   <div id="village-backdrop" class="fixed inset-0 -z-10 overflow-hidden pointer-events-none select-none"></div>
 
-  <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-30 bg-[#070b1e]/85 backdrop-blur-md border-b border-amber-500/20 px-4 py-2.5">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
@@ -82,7 +74,7 @@
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-amber-200 leading-none">
             คืนจันทร์ลวง
           </h1>
-          <p id="top-status-text" class="text-[11px] text-slate-400 mt-0.5">
+          <p id="top-status-text" class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
             พร้อมเล่นออนไลน์ข้ามเครื่อง &amp; โหมดฝึกกับบอต
           </p>
         </div>
@@ -105,13 +97,10 @@
     </div>
   </header>
 
-  <!-- TOAST NOTIFICATION -->
   <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-amber-400/60 text-sm font-semibold text-amber-100 shadow-2xl text-center max-w-[90vw]"></div>
 
-  <!-- MAIN DYNAMIC VIEW CONTAINER -->
   <main id="app-root" class="flex-1 w-full max-w-6xl mx-auto px-4 py-5 flex flex-col"></main>
 
-  <!-- MODAL: HOW TO PLAY & ROLE ENCYCLOPEDIA -->
   <div id="modal-howto" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-[#0b1026] border border-amber-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
@@ -131,15 +120,11 @@
     </div>
   </div>
 
-  <!-- MODAL: EXPANDED ROLE CARD VIEWER -->
   <div id="modal-card" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div id="modal-card-content" class="max-w-xs w-full bg-[#0b1026] border-2 border-amber-400/60 rounded-3xl p-5 text-center shadow-2xl animate-card-flip"></div>
   </div>
 
   <script>
-    /* ========================================================================
-       1. CONSTANTS, ROLES & 12 HIGHLAND CHARACTERS
-    ======================================================================== */
     const ROLES = {
       villager: {
         id: 'villager',
@@ -212,24 +197,17 @@
       voteResult: 6,
     };
 
-    // STUN servers for fast cross-network (Wi-Fi / 4G / 5G) NAT traversal
-    const PEER_CONFIG = {
+    const PEER_OPTIONS = {
       debug: 0,
       config: {
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
           { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' },
-          { urls: 'stun:stun3.l.google.com:19302' },
-          { urls: 'stun:stun4.l.google.com:19302' },
-          { urls: 'stun:global.stun.twilio.com:3478' },
+          { urls: 'stun:stun.cloudflare.com:3478' },
         ],
       },
     };
 
-    /* ========================================================================
-       2. WEB AUDIO API SOUND ENGINE
-    ======================================================================== */
     const Sound = {
       ctx: null,
       muted: false,
@@ -251,52 +229,56 @@
           if (type === 'click') {
             osc.type = 'sine';
             osc.frequency.setValueAtTime(520, now);
-            osc.frequency.exponentialRampToValueAtTime(320, now + 0.07);
+            osc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
             gain.gain.setValueAtTime(0.08, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-            osc.start(now); osc.stop(now + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.start(now); osc.stop(now + 0.07);
           } else if (type === 'night') {
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(220, now);
-            osc.frequency.exponentialRampToValueAtTime(110, now + 0.55);
-            gain.gain.setValueAtTime(0.11, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-            osc.start(now); osc.stop(now + 0.62);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.5);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+            osc.start(now); osc.stop(now + 0.57);
           } else if (type === 'day') {
             osc.type = 'sine';
             osc.frequency.setValueAtTime(392, now);
-            osc.frequency.setValueAtTime(523.25, now + 0.14);
-            osc.frequency.setValueAtTime(659.25, now + 0.28);
-            gain.gain.setValueAtTime(0.1, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-            osc.start(now); osc.stop(now + 0.56);
+            osc.frequency.setValueAtTime(523.25, now + 0.12);
+            osc.frequency.setValueAtTime(659.25, now + 0.24);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+            osc.start(now); osc.stop(now + 0.5);
           } else if (type === 'vote') {
             osc.type = 'square';
             osc.frequency.setValueAtTime(300, now);
-            osc.frequency.exponentialRampToValueAtTime(460, now + 0.1);
-            gain.gain.setValueAtTime(0.05, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-            osc.start(now); osc.stop(now + 0.13);
+            osc.frequency.exponentialRampToValueAtTime(460, now + 0.09);
+            gain.gain.setValueAtTime(0.045, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+            osc.start(now); osc.stop(now + 0.12);
           } else if (type === 'reveal') {
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(293.66, now);
-            osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.3);
-            gain.gain.setValueAtTime(0.1, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-            osc.start(now); osc.stop(now + 0.36);
+            osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.28);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.start(now); osc.stop(now + 0.34);
           }
         } catch { /* ignore */ }
       },
     };
 
-    /* ========================================================================
-       3. HELPERS & SVG GENERATORS
-    ======================================================================== */
     function genCode(len = 6) {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let out = '';
       for (let i = 0; i < len; i += 1) out += chars[Math.floor(Math.random() * chars.length)];
       return out;
+    }
+
+    function extractRoomCode(raw) {
+      const s = String(raw || '').trim();
+      const m = s.match(/[?&]room=([A-Za-z0-9]{6})/i);
+      if (m) return m[1].toUpperCase();
+      return s.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
     }
 
     function escapeHtml(str) {
@@ -333,22 +315,6 @@
       if (wolves === 0) return 'village';
       if (wolves >= villagers) return 'wolf';
       return null;
-    }
-
-    function waitForPeerLib(timeoutMs = 5000) {
-      return new Promise((resolve) => {
-        if (typeof window.Peer !== 'undefined') return resolve(true);
-        const start = Date.now();
-        const iv = setInterval(() => {
-          if (typeof window.Peer !== 'undefined') {
-            clearInterval(iv);
-            resolve(true);
-          } else if (Date.now() - start >= timeoutMs) {
-            clearInterval(iv);
-            resolve(false);
-          }
-        }, 100);
-      });
     }
 
     function renderBackdropSvg(isDay) {
@@ -406,16 +372,12 @@
       `;
     }
 
-    function renderAvatarHtml(avatarId = 0, customAvatarOrKey = null, size = 48, dead = false) {
+    function renderAvatarHtml(avatarId = 0, customAvatar = null, size = 48, dead = false) {
       const c = CHARACTERS[avatarId % CHARACTERS.length] || CHARACTERS[0];
-      const imgSrc = customAvatarOrKey
-        ? (customAvatarOrKey.startsWith('data:') ? customAvatarOrKey : state.avatarCache[customAvatarOrKey] || null)
-        : null;
-
-      if (imgSrc) {
+      if (customAvatar) {
         return `
           <div style="width:${size}px;height:${size}px" class="rounded-full overflow-hidden border-2 border-amber-400/60 shrink-0 bg-slate-900 ${dead ? 'grayscale opacity-50' : ''}">
-            <img src="${imgSrc}" alt="${escapeHtml(c.name)}" class="w-full h-full object-cover" />
+            <img src="${customAvatar}" alt="${escapeHtml(c.name)}" class="w-full h-full object-cover" />
           </div>
         `;
       }
@@ -579,59 +541,49 @@
       `;
     }
 
-    /* ========================================================================
-       4. APPLICATION STATE & OPTIMIZED P2P NETWORKING
-    ======================================================================== */
-    // Per-tab identity (sessionStorage) so multi-tab testing won't collide, while page refresh keeps identity!
+    const savedPrefs = (() => {
+      try { return JSON.parse(localStorage.getItem('kcl_prefs') || 'null'); } catch { return null; }
+    })();
     const tabSession = (() => {
       try { return JSON.parse(sessionStorage.getItem('kcl_tab_session') || 'null'); } catch { return null; }
-    })();
-    const savedProfile = (() => {
-      try { return JSON.parse(localStorage.getItem('kcl_profile') || 'null'); } catch { return null; }
     })();
 
     const state = {
       myId: tabSession?.myId || `p_${Math.random().toString(36).slice(2, 10)}`,
       myToken: tabSession?.myToken || genCode(8),
-      nickname: savedProfile?.nickname || 'นักเดินทาง',
-      avatarId: savedProfile?.avatarId ?? 0,
+      nickname: savedPrefs?.nickname || 'นักเดินทาง',
+      avatarId: savedPrefs?.avatarId ?? 0,
       customAvatar: null,
-      avatarCache: {}, // avatarKey -> dataUrl (sent once, never repeated in every state update)
       customRoleArts: {},
+      avatarCache: {},
       joinCode: '',
       reconnectToken: '',
       botSoloCount: 7,
 
-      view: 'home', // 'home' | 'lobby' | 'game'
+      view: 'home',
       isHost: false,
-      hostOnlineReady: false,
+      hostPeerReady: false,
       isJoining: false,
-      transport: null, // 'webrtc' | 'bc' | null
-      pingMs: null,
-      connStatus: 'พร้อมเล่นออนไลน์ข้ามเครื่อง & โหมดฝึกกับบอต',
+      connStatus: 'โหมดในเครื่อง / บอต',
       hostRoom: null,
       viewRoom: null,
+      clockOffsetMs: 0,
       lastChatTs: 0,
       phaseLock: '',
+      lastPhaseSound: '',
     };
 
     function saveSession() {
       try {
-        sessionStorage.setItem('kcl_tab_session', JSON.stringify({
-          myId: state.myId,
-          myToken: state.myToken,
-        }));
-        localStorage.setItem('kcl_profile', JSON.stringify({
-          nickname: state.nickname,
-          avatarId: state.avatarId,
-        }));
+        sessionStorage.setItem('kcl_tab_session', JSON.stringify({ myId: state.myId, myToken: state.myToken }));
+        localStorage.setItem('kcl_prefs', JSON.stringify({ nickname: state.nickname, avatarId: state.avatarId }));
       } catch { /* ignore */ }
     }
     saveSession();
 
     try {
       const urlCode = new URLSearchParams(window.location.search).get('room');
-      if (urlCode) state.joinCode = urlCode.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
+      if (urlCode) state.joinCode = extractRoomCode(urlCode);
     } catch { /* ignore */ }
 
     let toastTimer = null;
@@ -643,94 +595,63 @@
       toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
     }
 
-    // Networking handles
     let peer = null;
-    const hostConns = new Map();     // playerId -> DataConnection
-    const connToPlayer = new Map();  // conn.peer -> playerId
-    const seenMsgIds = [];           // Deduplication buffer
+    const hostConns = new Map();
+    const connToPlayer = new Map();
     let clientConn = null;
-    let pingInterval = null;
-    let joinTimeout = null;
+    let keepAliveTimer = null;
     let joinRetryTimer = null;
-    let joinResendTimer = null;
     const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kcl_p2p_channel_v2') : null;
 
-    function isDuplicateMsg(msgId) {
-      if (!msgId) return false;
-      if (seenMsgIds.includes(msgId)) return true;
-      seenMsgIds.push(msgId);
-      if (seenMsgIds.length > 200) seenMsgIds.shift();
-      return false;
-    }
-
-    function clearJoinTimers() {
-      clearTimeout(joinTimeout); joinTimeout = null;
-      clearTimeout(joinRetryTimer); joinRetryTimer = null;
-      clearTimeout(joinResendTimer); joinResendTimer = null;
+    function waitForPeerLib(maxWaitMs = 4500) {
+      return new Promise((resolve) => {
+        if (typeof window.Peer !== 'undefined') return resolve(true);
+        const start = Date.now();
+        const t = setInterval(() => {
+          if (typeof window.Peer !== 'undefined') { clearInterval(t); resolve(true); }
+          else if (Date.now() - start > maxWaitMs) { clearInterval(t); resolve(false); }
+        }, 120);
+      });
     }
 
     function cleanupNetwork() {
-      clearJoinTimers();
-      clearInterval(pingInterval); pingInterval = null;
+      clearInterval(keepAliveTimer);
+      clearTimeout(joinRetryTimer);
+      keepAliveTimer = null;
+      joinRetryTimer = null;
       hostConns.clear();
       connToPlayer.clear();
+      state.hostPeerReady = false;
+      state.isJoining = false;
       if (clientConn) { try { clientConn.close(); } catch {} clientConn = null; }
       if (peer) { try { peer.destroy(); } catch {} peer = null; }
-      state.transport = null;
-      state.hostOnlineReady = false;
-      state.isJoining = false;
-      state.pingMs = null;
     }
 
     function sendToHost(msg) {
-      const payload = {
-        ...msg,
-        playerId: state.myId,
-        msgId: `${state.myId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      };
-
+      const payload = { ...msg, playerId: state.myId, msgId: `${state.myId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}` };
       if (state.isHost) {
         handleHostMessage(state.myId, payload);
         return;
       }
-
-      // Send over ONLY the active transport (prevents double-send bug!)
-      if (state.transport === 'webrtc' && clientConn && clientConn.open) {
-        clientConn.send(payload);
-      } else if (state.transport === 'bc' && bc && state.viewRoom?.code) {
+      if (clientConn && clientConn.open) {
+        try {
+          clientConn.send(payload);
+          return;
+        } catch { /* fallback below */ }
+      }
+      if (bc && state.viewRoom?.code && state.connStatus.includes('ข้ามแท็บ')) {
         bc.postMessage({ dir: 'c2h', roomCode: state.viewRoom.code, senderId: state.myId, msg: payload });
-      } else if (clientConn && clientConn.open) {
-        clientConn.send(payload);
-      } else if (bc && state.viewRoom?.code) {
-        bc.postMessage({ dir: 'c2h', roomCode: state.viewRoom.code, senderId: state.myId, msg: payload });
-      } else {
-        notify('การเชื่อมต่อขาดหาย กรุณารอสักครู่หรือเข้าห้องใหม่');
+        return;
+      }
+      notify('การเชื่อมต่อขาดหาย กำลังเชื่อมต่อห้องใหม่อัตโนมัติ...');
+      if (state.viewRoom?.code) {
+        state.joinCode = state.viewRoom.code;
+        state.reconnectToken = state.myToken;
+        joinRoom();
       }
     }
 
-    function startClientHeartbeat() {
-      clearInterval(pingInterval);
-      pingInterval = setInterval(() => {
-        if (state.transport === 'webrtc' && clientConn && clientConn.open) {
-          clientConn.send({ type: 'PING', ts: Date.now(), playerId: state.myId });
-        }
-      }, 5000);
-    }
-
-    function collectAvatars(room, keys = null) {
-      const out = {};
-      room.players.forEach((p) => {
-        if (p.avatarKey && state.avatarCache[p.avatarKey]) {
-          if (!keys || keys.includes(p.avatarKey)) {
-            out[p.avatarKey] = state.avatarCache[p.avatarKey];
-          }
-        }
-      });
-      return out;
-    }
-
-    // Sanitize room state per player (LIGHTWEIGHT + STRICT SECRECY!)
-    function getSanitizedStateFor(room, playerId) {
+    function getSanitizedStateFor(room, playerId, includeAvatars = false) {
       const me = room.players.find((p) => p.id === playerId);
       const isSummary = room.phase === 'summary';
       const isWolf = me?.trueRole === 'werewolf';
@@ -765,7 +686,8 @@
         hostId: room.hostId,
         phase: room.phase,
         dayNumber: room.dayNumber,
-        remainingMs: room.phaseEndsAt > 0 ? Math.max(0, room.phaseEndsAt - Date.now()) : 0,
+        phaseEndsAt: room.phaseEndsAt,
+        serverNow: Date.now(),
         roleConfigMode: room.roleConfigMode,
         customRoles: room.customRoles,
         publicAnnouncement: room.publicAnnouncement,
@@ -791,7 +713,8 @@
           id: p.id,
           name: p.name,
           avatarId: p.avatarId,
-          avatarKey: p.avatarKey || null,
+          hasCustomAvatar: Boolean(p.customAvatar),
+          customAvatar: includeAvatars ? p.customAvatar : undefined,
           isBot: p.isBot,
           ready: p.ready,
           alive: p.alive,
@@ -802,149 +725,72 @@
       };
     }
 
-    function broadcastHostState() {
-      if (!state.isHost || !state.hostRoom) return;
-      const hostView = getSanitizedStateFor(state.hostRoom, state.myId);
-      hostView.phaseEndsAt = state.hostRoom.phaseEndsAt;
-      state.viewRoom = hostView;
-
-      // Push personalized state over WebRTC
-      hostConns.forEach((conn, pId) => {
-        if (conn && conn.open) {
-          conn.send({ type: 'STATE', state: getSanitizedStateFor(state.hostRoom, pId) });
-        }
+    function applyIncomingState(incoming) {
+      if (!incoming) return;
+      (incoming.players || []).forEach((p) => {
+        if (p.customAvatar) state.avatarCache[p.id] = p.customAvatar;
       });
-
-      // Push over BroadcastChannel ONLY to same-browser clients not connected via WebRTC
-      if (bc && !state.hostRoom.isSoloDemo) {
-        state.hostRoom.players.forEach((p) => {
-          if (!p.isBot && p.id !== state.myId && !hostConns.has(p.id)) {
-            bc.postMessage({
-              dir: 'h2c',
-              roomCode: state.hostRoom.code,
-              targetId: p.id,
-              payload: { type: 'STATE', state: getSanitizedStateFor(state.hostRoom, p.id) },
-            });
-          }
-        });
+      if (incoming.serverNow) {
+        state.clockOffsetMs = incoming.serverNow - Date.now();
       }
+
+      const prevPhase = state.viewRoom?.phase;
+      state.viewRoom = incoming;
+      state.isJoining = false;
+      state.view = incoming.phase === 'lobby' ? 'lobby' : 'game';
+
+      const soundKey = `${incoming.dayNumber}_${incoming.phase}`;
+      if (prevPhase && prevPhase !== incoming.phase && state.lastPhaseSound !== soundKey) {
+        state.lastPhaseSound = soundKey;
+        if (incoming.phase === 'reveal' || incoming.phase === 'voteResult') Sound.play('reveal');
+        else if (incoming.phase === 'night') Sound.play('night');
+        else if (incoming.phase === 'dawn') Sound.play('day');
+        else if (incoming.phase === 'vote') Sound.play('vote');
+      }
+
       render();
     }
 
-    function broadcastChatMessage(chatItem) {
+    function broadcastChatOnly(chatItem) {
       if (!state.isHost || !state.hostRoom) return;
       if (state.viewRoom) {
         state.viewRoom.chat = state.hostRoom.chat;
+        appendChatToDom(chatItem);
       }
-      appendChatDom(chatItem);
-
       hostConns.forEach((conn) => {
         if (conn && conn.open) {
-          conn.send({ type: 'CHAT_APPEND', message: chatItem });
+          try { conn.send({ type: 'CHAT_PUSH', item: chatItem }); } catch {}
+        }
+      });
+      if (bc && !state.hostRoom.isSoloDemo) {
+        bc.postMessage({ dir: 'h2c_chat', roomCode: state.hostRoom.code, item: chatItem });
+      }
+    }
+
+    function broadcastHostState(includeAvatars = false) {
+      if (!state.isHost || !state.hostRoom) return;
+      const hostSnap = getSanitizedStateFor(state.hostRoom, state.myId, true);
+      applyIncomingState(hostSnap);
+
+      hostConns.forEach((conn, pId) => {
+        if (conn && conn.open) {
+          try {
+            conn.send({ type: 'STATE', state: getSanitizedStateFor(state.hostRoom, pId, includeAvatars) });
+          } catch {}
         }
       });
 
       if (bc && !state.hostRoom.isSoloDemo) {
         state.hostRoom.players.forEach((p) => {
-          if (!p.isBot && p.id !== state.myId && !hostConns.has(p.id)) {
+          if (!p.isBot && p.id !== state.myId) {
             bc.postMessage({
               dir: 'h2c',
               roomCode: state.hostRoom.code,
               targetId: p.id,
-              payload: { type: 'CHAT_APPEND', message: chatItem },
+              state: getSanitizedStateFor(state.hostRoom, p.id, includeAvatars),
             });
           }
         });
-      }
-    }
-
-    function broadcastAvatars(avatarsObj) {
-      if (!avatarsObj || !Object.keys(avatarsObj).length) return;
-      hostConns.forEach((conn) => {
-        if (conn && conn.open) {
-          conn.send({ type: 'AVATARS', avatars: avatarsObj });
-        }
-      });
-      if (bc && state.hostRoom && !state.hostRoom.isSoloDemo) {
-        state.hostRoom.players.forEach((p) => {
-          if (!p.isBot && p.id !== state.myId && !hostConns.has(p.id)) {
-            bc.postMessage({
-              dir: 'h2c',
-              roomCode: state.hostRoom.code,
-              targetId: p.id,
-              payload: { type: 'AVATARS', avatars: avatarsObj },
-            });
-          }
-        });
-      }
-    }
-
-    function handleIncomingClientPacket(data, viaTransport) {
-      if (!data) return;
-
-      if (data.type === 'PONG') {
-        state.pingMs = Math.max(1, Date.now() - (data.ts || Date.now()));
-        state.connStatus = `🟢 ออนไลน์ (${state.pingMs}ms)`;
-        updateTopBar();
-        return;
-      }
-
-      if (data.type === 'AVATARS' && data.avatars) {
-        Object.assign(state.avatarCache, data.avatars);
-        render();
-        return;
-      }
-
-      if (data.type === 'CHAT_APPEND' && data.message) {
-        if (state.viewRoom) {
-          if (!state.viewRoom.chat.some((m) => m.id === data.message.id)) {
-            state.viewRoom.chat.push(data.message);
-            appendChatDom(data.message);
-          }
-        }
-        return;
-      }
-
-      if (data.type === 'ERROR') {
-        clearJoinTimers();
-        state.isJoining = false;
-        notify(data.message || 'เกิดข้อผิดพลาดในการเข้าห้อง');
-        render();
-        return;
-      }
-
-      if (data.type === 'STATE' && data.state) {
-        clearJoinTimers();
-        state.isJoining = false;
-
-        if (!state.transport) {
-          state.transport = viaTransport;
-          if (viaTransport === 'bc') {
-            // Same-browser host found! Close unnecessary WebRTC attempt to avoid double traffic
-            if (clientConn) { try { clientConn.close(); } catch {} clientConn = null; }
-            if (peer) { try { peer.destroy(); } catch {} peer = null; }
-            state.connStatus = '🟢 เชื่อมต่อในเครื่อง (0ms)';
-          } else {
-            state.connStatus = '🟢 ออนไลน์ข้ามเครื่อง (WebRTC)';
-            startClientHeartbeat();
-          }
-        }
-
-        const incoming = data.state;
-        // Convert relative remainingMs into local clock timestamp (zero clock-skew!)
-        incoming.phaseEndsAt = incoming.remainingMs > 0 ? Date.now() + incoming.remainingMs : 0;
-        state.viewRoom = incoming;
-        state.view = incoming.phase === 'lobby' ? 'lobby' : 'game';
-
-        // Request any missing custom avatars once
-        const missingKeys = incoming.players
-          .map((p) => p.avatarKey)
-          .filter((k) => k && !state.avatarCache[k]);
-        if (missingKeys.length > 0) {
-          sendToHost({ type: 'REQ_AVATARS', keys: missingKeys });
-        }
-
-        render();
       }
     }
 
@@ -952,16 +798,19 @@
       bc.onmessage = (ev) => {
         const d = ev.data || {};
         if (d.dir === 'c2h' && state.isHost && state.hostRoom?.code === d.roomCode) {
-          handleHostMessage(d.msg?.playerId || d.senderId, d.msg);
+          handleHostMessage(d.senderId, d.msg);
         } else if (d.dir === 'h2c' && !state.isHost && d.targetId === state.myId) {
-          handleIncomingClientPacket(d.payload, 'bc');
+          clearTimeout(joinRetryTimer);
+          if (peer && !state.isHost) { try { peer.destroy(); } catch {} peer = null; clientConn = null; }
+          state.connStatus = 'เชื่อมต่อในเครื่อง (ข้ามแท็บ)';
+          applyIncomingState(d.state);
+        } else if (d.dir === 'h2c_chat' && !state.isHost && state.viewRoom?.code === d.roomCode) {
+          state.viewRoom.chat = [...(state.viewRoom.chat || []).slice(-60), d.item];
+          appendChatToDom(d.item);
         }
       };
     }
 
-    /* ========================================================================
-       5. HOST AUTHORITATIVE GAME ENGINE
-    ======================================================================== */
     async function createRoom(isSoloDemo = false) {
       Sound.play('click');
       cleanupNetwork();
@@ -969,18 +818,12 @@
 
       const code = genCode(6);
       const cleanName = (state.nickname || 'นักเดินทาง').trim().slice(0, 18) || 'นักเดินทาง';
-      let myAvatarKey = null;
-      if (state.customAvatar) {
-        myAvatarKey = `${state.myId}_1`;
-        state.avatarCache[myAvatarKey] = state.customAvatar;
-      }
-
       const players = [{
         id: state.myId,
         token: state.myToken,
         name: cleanName,
         avatarId: state.avatarId,
-        avatarKey: myAvatarKey,
+        customAvatar: state.customAvatar,
         isBot: false,
         ready: true,
         alive: true,
@@ -999,7 +842,7 @@
             token: `BOT_${i}`,
             name: `${BOT_NAMES[(i - 1) % BOT_NAMES.length]} (บอต)`,
             avatarId: (state.avatarId + i) % CHARACTERS.length,
-            avatarKey: null,
+            customAvatar: null,
             isBot: true,
             ready: true,
             alive: true,
@@ -1013,7 +856,8 @@
       }
 
       state.isHost = true;
-      state.hostOnlineReady = isSoloDemo;
+      state.hostPeerReady = false;
+      state.phaseLock = '';
       state.hostRoom = {
         code,
         isSoloDemo,
@@ -1034,284 +878,276 @@
           senderName: 'ระบบ',
           text: isSoloDemo
             ? 'ยินดีต้อนรับสู่โหมดฝึกเล่นกับบอตคนเดียว! ปรับจำนวนคนหรือกดเริ่มเกมได้ทันที'
-            : `สร้างห้อง ${code} สำเร็จ! ส่งรหัสหรือลิงก์ให้เพื่อนเข้ามาร่วมวงได้เลย`,
+            : `สร้างห้อง ${code} สำเร็จ! รอสัญลักษณ์สีเขียว “ออนไลน์พร้อมรับเพื่อน” แล้วส่งรหัสให้เพื่อนได้เลย`,
         }],
         winner: null,
       };
 
       state.view = 'lobby';
       state.connStatus = isSoloDemo ? 'โหมดฝึกกับบอตคนเดียว' : '🟡 กำลังเปิดห้องออนไลน์...';
-      broadcastHostState();
-      notify(isSoloDemo ? 'เปิดห้องฝึกกับบอตแล้ว' : `สร้างห้อง ${code} สำเร็จ!`);
+      broadcastHostState(true);
 
-      if (!isSoloDemo) {
-        initHostPeer(code);
+      if (isSoloDemo) {
+        notify('เปิดห้องฝึกกับบอตแล้ว');
+        return;
       }
-    }
 
-    async function initHostPeer(code) {
-      const ok = await waitForPeerLib(5000);
-      if (!ok || !state.isHost || state.hostRoom?.code !== code) {
-        state.connStatus = 'โหมดในเครื่อง / ข้ามแท็บ (ไม่สามารถโหลด WebRTC)';
+      const peerLoaded = await waitForPeerLib();
+      if (!peerLoaded || !state.isHost || state.hostRoom?.code !== code) {
+        state.connStatus = '⚠️ โหลด PeerJS ไม่สำเร็จ (เล่นได้เฉพาะแท็บเดียวกัน)';
         updateTopBar();
         return;
       }
 
       try {
-        peer = new window.Peer(`kcl-room-${code}`, PEER_CONFIG);
+        peer = new window.Peer(`kcl-room-${code}`, PEER_OPTIONS);
 
         peer.on('open', () => {
-          state.hostOnlineReady = true;
-          state.connStatus = '🟢 ห้องพร้อมรับเพื่อนแล้ว (WebRTC)';
+          state.hostPeerReady = true;
+          state.connStatus = '🟢 ออนไลน์พร้อมรับเพื่อน (WebRTC)';
+          notify(`ห้อง ${code} ออนไลน์แล้ว! ส่งให้เพื่อนเข้าได้เลย`);
           updateTopBar();
-          const badge = document.getElementById('host-online-badge');
-          if (badge) {
-            badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-1 rounded-full mt-1.5';
-            badge.textContent = '🟢 ห้องออนไลน์พร้อมให้เพื่อนเข้าแล้ว';
-          }
+          render();
         });
 
         peer.on('connection', (conn) => {
           conn.on('data', (msg) => {
-            if (!msg || typeof msg !== 'object') return;
-
-            // Instant lightweight heartbeat reply
+            if (!msg) return;
             if (msg.type === 'PING') {
-              if (conn.open) conn.send({ type: 'PONG', ts: msg.ts });
+              try { conn.send({ type: 'PONG' }); } catch {}
               return;
             }
-
             if (msg.type === 'JOIN' && msg.playerId) {
               hostConns.set(msg.playerId, conn);
-              connToPlayer.set(conn.peer, msg.playerId);
-            }
-
-            const senderId = msg.playerId || connToPlayer.get(conn.peer);
-            if (!senderId) return;
-
-            if (msg.type === 'REQ_AVATARS') {
-              const avatars = collectAvatars(state.hostRoom, msg.keys);
-              if (conn.open && Object.keys(avatars).length) {
-                conn.send({ type: 'AVATARS', avatars });
-              }
+              connToPlayer.set(conn, msg.playerId);
+              handleHostMessage(msg.playerId, msg, conn);
               return;
             }
-
-            handleHostMessage(senderId, msg);
+            const realSenderId = msg.playerId || connToPlayer.get(conn);
+            if (realSenderId) handleHostMessage(realSenderId, msg, conn);
           });
 
           conn.on('close', () => {
-            const pId = connToPlayer.get(conn.peer);
-            if (pId && hostConns.get(pId) === conn) hostConns.delete(pId);
-            connToPlayer.delete(conn.peer);
-          });
-
-          conn.on('error', () => {
-            const pId = connToPlayer.get(conn.peer);
-            if (pId && hostConns.get(pId) === conn) hostConns.delete(pId);
-            connToPlayer.delete(conn.peer);
+            const pid = connToPlayer.get(conn);
+            connToPlayer.delete(conn);
+            if (pid && hostConns.get(pid) === conn) hostConns.delete(pid);
           });
         });
 
         peer.on('disconnected', () => {
-          if (state.isHost && peer && !peer.destroyed) {
-            state.connStatus = '🟡 กำลังเชื่อมต่อเซิร์ฟเวอร์ห้องใหม่...';
-            updateTopBar();
-            try { peer.reconnect(); } catch {}
-          }
+          state.connStatus = '🟡 กำลังเชื่อมต่อเซิร์ฟเวอร์กลางใหม่...';
+          updateTopBar();
+          try { if (peer && !peer.destroyed) peer.reconnect(); } catch {}
         });
 
         peer.on('error', (err) => {
           if (err?.type === 'unavailable-id') {
-            notify('รหัสห้องชนกัน กรุณากดสร้างห้องใหม่อีกครั้ง');
+            notify('รหัสห้องซ้ำ กำลังสุ่มรหัสใหม่...');
+            createRoom(false);
           } else {
-            state.connStatus = '🟠 ออนไลน์ขัดข้อง (ยังเล่นข้ามแท็บได้)';
+            state.connStatus = '🟠 เครือข่ายไม่เสถียร (ยังเล่นข้ามแท็บได้)';
             updateTopBar();
           }
         });
       } catch {
-        state.connStatus = 'โหมดในเครื่อง / ข้ามแท็บ';
+        state.connStatus = '🟠 โหมดในเครื่อง / ข้ามแท็บ';
         updateTopBar();
       }
     }
 
     async function joinRoom() {
-      if (state.isJoining) return;
       Sound.play('click');
+      const inpEl = document.getElementById('inp-join-code');
+      const rawCode = inpEl ? inpEl.value : state.joinCode;
+      const code = extractRoomCode(rawCode);
+      state.joinCode = code;
 
-      const codeInput = document.getElementById('inp-join-code');
-      const tokenInput = document.getElementById('inp-reconnect-token');
-      if (codeInput) state.joinCode = codeInput.value;
-      if (tokenInput) state.reconnectToken = tokenInput.value;
-
-      const code = (state.joinCode || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
       if (code.length !== 6) {
-        notify('กรุณากรอกรหัสห้องให้ครบ 6 ตัวอักษร');
+        notify('กรุณากรอกรหัสห้อง 6 ตัวอักษรให้ครบ');
         return;
       }
 
+      const tokEl = document.getElementById('inp-reconnect-token');
+      if (tokEl) state.reconnectToken = tokEl.value.trim().toUpperCase();
+      const nickEl = document.getElementById('inp-nickname');
+      if (nickEl && nickEl.value.trim()) state.nickname = nickEl.value.trim();
+
       cleanupNetwork();
       saveSession();
-      state.joinCode = code;
       state.isHost = false;
       state.isJoining = true;
-      state.connStatus = `🟡 กำลังเข้าห้อง ${code}...`;
+      state.connStatus = `🟡 กำลังเชื่อมต่อห้อง ${code}...`;
       render();
 
       const joinPayload = {
         type: 'JOIN',
         playerId: state.myId,
-        msgId: `join_${state.myId}_${Date.now()}`,
-        token: state.reconnectToken.trim().toUpperCase() || state.myToken,
+        token: state.reconnectToken || state.myToken,
         name: (state.nickname || 'นักเดินทาง').trim().slice(0, 18) || 'นักเดินทาง',
         avatarId: state.avatarId,
         customAvatar: state.customAvatar,
       };
 
-      // Overall timeout so user never gets stuck waiting forever
-      joinTimeout = setTimeout(() => {
-        if (state.isJoining) {
-          cleanupNetwork();
-          state.connStatus = 'พร้อมเล่นออนไลน์ข้ามเครื่อง & โหมดฝึกกับบอต';
-          notify(`เชื่อมต่อห้อง ${code} ไม่สำเร็จ ตรวจสอบรหัสหรือให้เจ้าของห้องรอขึ้นสีเขียวก่อน`);
-          render();
-        }
-      }, 14000);
-
-      // 1. Try BroadcastChannel first (0ms if same browser)
       if (bc) {
         bc.postMessage({ dir: 'c2h', roomCode: code, senderId: state.myId, msg: joinPayload });
       }
 
-      // 2. Try PeerJS WebRTC cross-device with automatic retry
-      const ok = await waitForPeerLib(5000);
-      if (!ok || !state.isJoining || state.transport === 'bc') return;
-
-      let attempt = 0;
-      const maxAttempts = 3;
-
-      const tryConnect = () => {
-        if (!state.isJoining || state.transport === 'bc') return;
-        attempt += 1;
-
-        if (clientConn) { try { clientConn.close(); } catch {} clientConn = null; }
-        if (peer) { try { peer.destroy(); } catch {} peer = null; }
-
-        try {
-          peer = new window.Peer(PEER_CONFIG);
-
-          peer.on('open', () => {
-            if (!state.isJoining || state.transport === 'bc') return;
-            const conn = peer.connect(`kcl-room-${code}`, { reliable: true, serialization: 'json' });
-            clientConn = conn;
-
-            conn.on('open', () => {
-              if (state.transport === 'bc') {
-                conn.close();
-                return;
-              }
-              state.transport = 'webrtc';
-              conn.send(joinPayload);
-
-              // Fallback resend JOIN once if STATE hasn't arrived within 1.8s
-              clearTimeout(joinResendTimer);
-              joinResendTimer = setTimeout(() => {
-                if (state.isJoining && conn.open) {
-                  conn.send({ ...joinPayload, msgId: `join_retry_${Date.now()}` });
-                }
-              }, 1800);
-            });
-
-            conn.on('data', (data) => handleIncomingClientPacket(data, 'webrtc'));
-
-            conn.on('close', () => {
-              if (!state.isHost && state.view !== 'home' && state.transport === 'webrtc') {
-                clearInterval(pingInterval);
-                state.connStatus = '🔴 การเชื่อมต่อหลุด — กดเข้าห้องใหม่ด้วยรหัสกู้ที่นั่ง';
-                updateTopBar();
-                notify('การเชื่อมต่อกับเจ้าของห้องหลุด');
-              }
-            });
-
-            conn.on('error', () => {
-              if (state.isJoining && attempt < maxAttempts) {
-                joinRetryTimer = setTimeout(tryConnect, 1500);
-              }
-            });
-          });
-
-          peer.on('error', (err) => {
-            if (!state.isJoining) return;
-            if (err?.type === 'peer-unavailable') {
-              if (attempt < maxAttempts) {
-                state.connStatus = `🟡 กำลังค้นหาห้อง ${code} (ครั้งที่ ${attempt + 1}/${maxAttempts})...`;
-                updateTopBar();
-                joinRetryTimer = setTimeout(tryConnect, 1600);
-              } else {
-                cleanupNetwork();
-                notify(`ไม่พบห้อง ${code} ตรวจสอบรหัส 6 ตัวอีกครั้ง`);
-                render();
-              }
-            } else if (attempt < maxAttempts) {
-              joinRetryTimer = setTimeout(tryConnect, 1500);
-            }
-          });
-        } catch {
-          if (attempt < maxAttempts) joinRetryTimer = setTimeout(tryConnect, 1500);
-        }
-      };
-
-      tryConnect();
-    }
-
-    function handleHostMessage(senderId, msg) {
-      const room = state.hostRoom;
-      if (!room || !msg) return;
-      if (isDuplicateMsg(msg.msgId)) return;
-
-      if (msg.type === 'REQ_AVATARS') {
-        const avatars = collectAvatars(room, msg.keys);
-        if (Object.keys(avatars).length) {
-          const c = hostConns.get(senderId);
-          if (c && c.open) c.send({ type: 'AVATARS', avatars });
-          else if (bc) bc.postMessage({ dir: 'h2c', roomCode: room.code, targetId: senderId, payload: { type: 'AVATARS', avatars } });
-        }
+      const peerLoaded = await waitForPeerLib();
+      if (!state.isJoining) return;
+      if (!peerLoaded) {
+        state.isJoining = false;
+        state.connStatus = 'เชื่อมต่อไม่สำเร็จ';
+        notify('ไม่สามารถโหลดระบบเชื่อมต่อออนไลน์ได้ กรุณารีเฟรชหน้าเว็บ');
+        render();
         return;
       }
 
+      let attempt = 0;
+      const maxAttempts = 3;
+      let openGuard = null;
+
+      const tryConnect = () => {
+        if (!state.isJoining) return;
+        clearTimeout(openGuard);
+        clearTimeout(joinRetryTimer);
+        attempt += 1;
+        state.connStatus = attempt === 1
+          ? `🟡 กำลังเชื่อมต่อห้อง ${code}...`
+          : `🟡 กำลังลองเชื่อมต่อใหม่ (${attempt}/${maxAttempts})...`;
+        updateTopBar();
+
+        try {
+          if (clientConn) { try { clientConn.close(); } catch {} }
+          const conn = peer.connect(`kcl-room-${code}`, { reliable: true, serialization: 'json' });
+          clientConn = conn;
+
+          let opened = false;
+          openGuard = setTimeout(() => {
+            if (!opened && state.isJoining) {
+              if (attempt < maxAttempts) {
+                tryConnect();
+              } else {
+                state.isJoining = false;
+                state.connStatus = 'เชื่อมต่อไม่สำเร็จ';
+                notify(`ไม่พบห้อง ${code} — ให้เจ้าของห้องเช็กว่าขึ้น 🟢 ออนไลน์แล้ว และรหัสถูกต้อง`);
+                render();
+              }
+            }
+          }, 4000);
+
+          conn.on('open', () => {
+            opened = true;
+            clearTimeout(openGuard);
+            state.connStatus = '🟢 เชื่อมต่อห้องแล้ว (WebRTC)';
+            updateTopBar();
+            conn.send(joinPayload);
+
+            clearInterval(keepAliveTimer);
+            keepAliveTimer = setInterval(() => {
+              if (clientConn && clientConn.open) {
+                try { clientConn.send({ type: 'PING' }); } catch {}
+              }
+            }, 9000);
+          });
+
+          conn.on('data', (data) => {
+            if (!data) return;
+            if (data.type === 'PONG') return;
+            if (data.type === 'STATE') {
+              clearTimeout(openGuard);
+              applyIncomingState(data.state);
+            } else if (data.type === 'CHAT_PUSH' && state.viewRoom) {
+              state.viewRoom.chat = [...(state.viewRoom.chat || []).slice(-60), data.item];
+              appendChatToDom(data.item);
+            } else if (data.type === 'ERROR') {
+              clearTimeout(openGuard);
+              state.isJoining = false;
+              notify(data.message);
+              render();
+            }
+          });
+
+          conn.on('close', () => {
+            if (state.view !== 'home' && !state.isHost) {
+              state.connStatus = '🟠 สัญญาณหลุด กำลังต่อใหม่...';
+              updateTopBar();
+            }
+          });
+
+          conn.on('error', () => {
+            clearTimeout(openGuard);
+            if (state.isJoining && attempt < maxAttempts) {
+              joinRetryTimer = setTimeout(tryConnect, 1200);
+            }
+          });
+        } catch {
+          if (state.isJoining && attempt < maxAttempts) {
+            joinRetryTimer = setTimeout(tryConnect, 1200);
+          }
+        }
+      };
+
+      try {
+        peer = new window.Peer(PEER_OPTIONS);
+        peer.on('open', () => tryConnect());
+        peer.on('error', (err) => {
+          if (err?.type === 'peer-unavailable' && state.isJoining) {
+            clearTimeout(openGuard);
+            if (attempt < maxAttempts) {
+              joinRetryTimer = setTimeout(tryConnect, 1500);
+            } else {
+              state.isJoining = false;
+              state.connStatus = 'ไม่พบห้อง';
+              notify(`ไม่พบห้องรหัส ${code} (อาจยังเปิดห้องไม่เสร็จหรือพิมพ์รหัสผิด)`);
+              render();
+            }
+          }
+        });
+      } catch {
+        state.isJoining = false;
+        notify('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+        render();
+      }
+    }
+
+    const seenMsgIds = new Set();
+    function handleHostMessage(senderId, msg, directConn = null) {
+      const room = state.hostRoom;
+      if (!room || !msg) return;
+      if (msg.msgId) {
+        if (seenMsgIds.has(msg.msgId)) return;
+        seenMsgIds.add(msg.msgId);
+        if (seenMsgIds.size > 400) {
+          const first = seenMsgIds.values().next().value;
+          seenMsgIds.delete(first);
+        }
+      }
+
       if (msg.type === 'JOIN') {
-        // Reconnect by Token (ignore bots & don't let another tab hijack Host unless same myId)
-        const existingByToken = room.players.find((p) => !p.isBot && p.token === msg.token && (p.id === msg.playerId || p.id !== room.hostId));
+        const existingByToken = room.players.find((p) => p.token === msg.token && p.id !== room.hostId);
         if (existingByToken) {
           existingByToken.id = msg.playerId;
-          broadcastHostState();
-          const allAvatars = collectAvatars(room);
-          if (Object.keys(allAvatars).length) broadcastAvatars(allAvatars);
+          if (msg.name) existingByToken.name = String(msg.name).slice(0, 18);
+          if (directConn) {
+            hostConns.set(msg.playerId, directConn);
+            connToPlayer.set(directConn, msg.playerId);
+          }
+          broadcastHostState(true);
           return;
         }
-
         if (room.phase !== 'lobby') {
-          const errPayload = { type: 'ERROR', message: 'เกมเริ่มไปแล้ว กรุณาใช้รหัสกู้ที่นั่งเพื่อกลับเข้าห้อง' };
-          const c = hostConns.get(msg.playerId);
-          if (c && c.open) c.send(errPayload);
-          else if (bc) bc.postMessage({ dir: 'h2c', roomCode: room.code, targetId: msg.playerId, payload: errPayload });
+          const c = directConn || hostConns.get(msg.playerId);
+          if (c && c.open) c.send({ type: 'ERROR', message: 'เกมเริ่มไปแล้ว กรุณาใช้รหัสกู้ที่นั่งเพื่อกลับเข้าห้อง' });
           return;
         }
-
         const existingById = room.players.find((p) => p.id === msg.playerId);
         if (!existingById) {
-          let avatarKey = null;
-          if (msg.customAvatar) {
-            avatarKey = `${msg.playerId}_1`;
-            state.avatarCache[avatarKey] = msg.customAvatar;
-          }
-
           room.players.push({
             id: msg.playerId,
             token: msg.token || genCode(8),
-            name: (msg.name || 'ผู้เล่น').trim().slice(0, 18) || 'ผู้เล่น',
+            name: (msg.name || 'ผู้เล่น').slice(0, 18),
             avatarId: msg.avatarId ?? 0,
-            avatarKey,
+            customAvatar: msg.customAvatar || null,
             isBot: false,
             ready: false,
             alive: true,
@@ -1322,18 +1158,15 @@
             lunaticCache: {},
           });
         }
-
-        broadcastHostState();
-        const allAvatars = collectAvatars(room);
-        if (Object.keys(allAvatars).length) broadcastAvatars(allAvatars);
+        broadcastHostState(true);
         return;
       }
 
-      if (msg.type === 'SET_READY' || msg.type === 'TOGGLE_READY') {
+      if (msg.type === 'TOGGLE_READY') {
         const p = room.players.find((x) => x.id === senderId);
         if (p && room.phase === 'lobby') {
-          p.ready = typeof msg.ready === 'boolean' ? msg.ready : !p.ready;
-          broadcastHostState();
+          p.ready = !p.ready;
+          broadcastHostState(false);
         }
         return;
       }
@@ -1345,6 +1178,7 @@
         if (!target) return;
 
         if (p.trueRole === 'werewolf') {
+          if (target.trueRole === 'werewolf') return;
           room.nightActions.wolfVotes[p.id] = target.id;
         } else if (p.perceivedRole === 'seer') {
           if (target.id === p.id) return;
@@ -1353,7 +1187,7 @@
           if (target.id === p.lastProtectedId) return;
           room.nightActions.herbalistTargets[p.id] = target.id;
         }
-        broadcastHostState();
+        broadcastHostState(false);
         return;
       }
 
@@ -1362,7 +1196,7 @@
         if (!p || !p.alive || room.phase !== 'vote') return;
         if (msg.targetId === 'abstain' || room.players.some((x) => x.id === msg.targetId && x.alive && x.id !== p.id)) {
           room.dayVotes[p.id] = msg.targetId;
-          broadcastHostState();
+          broadcastHostState(false);
         }
         return;
       }
@@ -1373,9 +1207,9 @@
         if (room.phase !== 'lobby' && !p.alive) return;
         const text = String(msg.text || '').trim().slice(0, 160);
         if (!text) return;
-        const chatItem = { id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, senderName: p.name, text };
-        room.chat = [...room.chat.slice(-60), chatItem];
-        broadcastChatMessage(chatItem);
+        const item = { id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, senderName: p.name, text };
+        room.chat = [...room.chat.slice(-60), item];
+        broadcastChatOnly(item);
       }
     }
 
@@ -1384,6 +1218,11 @@
       if (!state.isHost || !room) return;
       if (room.players.length < 2) {
         notify('ต้องมีผู้เล่นอย่างน้อย 2 คน (กด + เพิ่มบอต ได้เลย)');
+        return;
+      }
+      const unready = room.players.filter((p) => !p.isBot && !p.ready);
+      if (unready.length > 0) {
+        notify(`ยังมีเพื่อนที่ยังไม่กดพร้อม: ${unready.map((u) => u.name).join(', ')}`);
         return;
       }
 
@@ -1425,8 +1264,8 @@
       room.nightLogs = [];
       room.winner = null;
       room.publicAnnouncement = 'ราตรีกำลังจะเริ่มต้น โปรดจดจำบทบาทของตนเองไว้เป็นความลับ';
-      state.view = 'game';
-      broadcastHostState();
+      state.phaseLock = '';
+      broadcastHostState(false);
     }
 
     function advancePhase() {
@@ -1447,8 +1286,7 @@
           if (!others.length) return;
           if (bot.trueRole === 'werewolf') {
             const prey = others.filter((o) => o.trueRole !== 'werewolf');
-            const list = prey.length ? prey : others;
-            room.nightActions.wolfVotes[bot.id] = list[Math.floor(Math.random() * list.length)].id;
+            if (prey.length) room.nightActions.wolfVotes[bot.id] = prey[Math.floor(Math.random() * prey.length)].id;
           } else if (bot.perceivedRole === 'seer') {
             room.nightActions.seerTargets[bot.id] = others[Math.floor(Math.random() * others.length)].id;
           } else if (bot.perceivedRole === 'herbalist') {
@@ -1456,7 +1294,7 @@
             if (valid.length) room.nightActions.herbalistTargets[bot.id] = valid[Math.floor(Math.random() * valid.length)].id;
           }
         });
-        broadcastHostState();
+        broadcastHostState(false);
         return;
       }
 
@@ -1530,7 +1368,7 @@
           room.phase = 'dawn';
           room.phaseEndsAt = Date.now() + PHASE_DURATIONS.dawn * 1000;
         }
-        broadcastHostState();
+        broadcastHostState(false);
         return;
       }
 
@@ -1538,7 +1376,7 @@
         room.phase = 'discussion';
         room.phaseEndsAt = Date.now() + PHASE_DURATIONS.discussion * 1000;
         room.publicAnnouncement = `ช่วงอภิปรายวันที่ ${room.dayNumber} — เล่าผลที่เห็น จับพิรุธ และแอบอ้างบทบาทผ่านแชต`;
-        broadcastHostState();
+        broadcastHostState(false);
         return;
       }
 
@@ -1559,7 +1397,7 @@
             room.dayVotes[bot.id] = 'abstain';
           }
         });
-        broadcastHostState();
+        broadcastHostState(false);
         return;
       }
 
@@ -1597,7 +1435,7 @@
           room.phase = 'voteResult';
           room.phaseEndsAt = Date.now() + PHASE_DURATIONS.voteResult * 1000;
         }
-        broadcastHostState();
+        broadcastHostState(false);
         return;
       }
 
@@ -1608,9 +1446,23 @@
       }
     }
 
-    /* ========================================================================
-       6. UI RENDERING (WITH SMOOTH CHAT & FOCUS PRESERVATION)
-    ======================================================================== */
+    function appendChatToDom(m) {
+      const chatBox = document.getElementById('chat-messages');
+      if (!chatBox || !m) return;
+      const row = document.createElement('div');
+      row.className = 'text-xs bg-slate-900/75 px-3 py-2 rounded-xl';
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'font-bold text-amber-300 mr-1.5';
+      nameSpan.textContent = `${m.senderName}:`;
+      const textSpan = document.createElement('span');
+      textSpan.className = 'text-slate-200 break-words';
+      textSpan.textContent = m.text;
+      row.appendChild(nameSpan);
+      row.appendChild(textSpan);
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
     function updateTopBar() {
       const statusEl = document.getElementById('top-status-text');
       const leaveBtn = document.getElementById('btn-leave');
@@ -1618,9 +1470,7 @@
         statusEl.textContent = state.isJoining ? state.connStatus : 'พร้อมเล่นออนไลน์ข้ามเครื่อง & โหมดฝึกกับบอต';
         leaveBtn.classList.add('hidden');
       } else {
-        statusEl.textContent = state.viewRoom?.isSoloDemo
-          ? 'โหมดฝึกเล่นกับบอตคนเดียว'
-          : state.connStatus;
+        statusEl.textContent = state.viewRoom?.isSoloDemo ? 'โหมดฝึกเล่นกับบอตคนเดียว' : state.connStatus;
         leaveBtn.classList.remove('hidden');
       }
     }
@@ -1635,39 +1485,20 @@
       }
     }
 
-    function createChatRowEl(m) {
-      const row = document.createElement('div');
-      row.className = 'text-xs bg-slate-900/75 px-3 py-2 rounded-xl';
-      const nameSpan = document.createElement('span');
-      nameSpan.className = 'font-bold text-amber-300 mr-1.5';
-      nameSpan.textContent = `${m.senderName}:`;
-      const textSpan = document.createElement('span');
-      textSpan.className = 'text-slate-200 break-words';
-      textSpan.textContent = m.text;
-      row.appendChild(nameSpan);
-      row.appendChild(textSpan);
-      return row;
-    }
-
-    function appendChatDom(m) {
-      const chatBox = document.getElementById('chat-messages');
-      if (!chatBox) return;
-      chatBox.appendChild(createChatRowEl(m));
-      chatBox.scrollTop = chatBox.scrollHeight;
+    function getSyncedSecondsLeft(phaseEndsAt) {
+      if (!phaseEndsAt) return 0;
+      const nowSynced = Date.now() + state.clockOffsetMs;
+      return Math.max(0, Math.ceil((phaseEndsAt - nowSynced) / 1000));
     }
 
     function render() {
       updateTopBar();
       updateBackdrop();
-
-      // Preserve active chat input value & focus so players aren't interrupted during votes/updates
-      const oldChat = document.getElementById('inp-chat');
-      const savedChatDraft = oldChat ? oldChat.value : null;
-      const wasChatFocused = oldChat && document.activeElement === oldChat;
-      const chatSelStart = wasChatFocused ? oldChat.selectionStart : null;
-      const chatSelEnd = wasChatFocused ? oldChat.selectionEnd : null;
-
       const root = document.getElementById('app-root');
+
+      const oldChatEl = document.getElementById('inp-chat');
+      const draftChat = oldChatEl ? oldChatEl.value : '';
+      const hadChatFocus = oldChatEl && document.activeElement === oldChatEl;
 
       if (state.view === 'home') {
         root.innerHTML = renderHomeView();
@@ -1678,17 +1509,9 @@
       } else if (state.view === 'game' && state.viewRoom) {
         root.innerHTML = renderGameView(state.viewRoom);
         bindGameEvents();
-
-        const newChat = document.getElementById('inp-chat');
-        if (newChat && savedChatDraft !== null) {
-          newChat.value = savedChatDraft;
-          if (wasChatFocused && !newChat.disabled) {
-            newChat.focus();
-            if (chatSelStart !== null && chatSelEnd !== null) {
-              try { newChat.setSelectionRange(chatSelStart, chatSelEnd); } catch {}
-            }
-          }
-        }
+        const newChatEl = document.getElementById('inp-chat');
+        if (newChatEl && draftChat) newChatEl.value = draftChat;
+        if (newChatEl && hadChatFocus && !newChatEl.disabled) newChatEl.focus();
       }
     }
 
@@ -1708,7 +1531,6 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Profile & Character Picker -->
             <section class="lg:col-span-7 bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-5 sm:p-6 shadow-2xl">
               <h3 class="text-base font-bold text-amber-200 mb-4">ตั้งชื่อและเลือกคาแร็กเตอร์ชาวดอย (12 แบบ)</h3>
               <div class="flex flex-col sm:flex-row items-center gap-4 mb-5">
@@ -1739,18 +1561,17 @@
               </div>
             </section>
 
-            <!-- Create / Join / Solo Bot -->
             <section class="lg:col-span-5 flex flex-col gap-4">
               <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-5 shadow-2xl space-y-4">
-                <button id="btn-create-online" type="button" ${state.isJoining ? 'disabled' : ''} class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 disabled:opacity-50 text-slate-950 font-extrabold text-base shadow-lg transition">
+                <button id="btn-create-online" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-base shadow-lg transition">
                   + สร้างห้องออนไลน์ (เล่นกี่คนก็ได้)
                 </button>
                 <div class="border-t border-slate-800 pt-4 space-y-2.5">
-                  <div class="text-xs font-semibold text-slate-400">เข้าห้องด้วยรหัส 6 ตัว</div>
+                  <div class="text-xs font-semibold text-slate-400">เข้าห้องด้วยรหัส 6 ตัว (หรือวางลิงก์ห้องได้เลย)</div>
                   <div class="flex gap-2">
-                    <input id="inp-join-code" type="text" maxlength="6" value="${escapeHtml(state.joinCode)}" placeholder="เช่น AB12CD"
+                    <input id="inp-join-code" type="text" value="${escapeHtml(state.joinCode)}" placeholder="เช่น AB12CD"
                       class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 outline-none text-white font-mono tracking-widest uppercase" />
-                    <button id="btn-join-room" type="button" ${state.isJoining ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-bold text-sm transition whitespace-nowrap">
+                    <button id="btn-join-room" type="button" ${state.isJoining ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold text-sm transition whitespace-nowrap">
                       ${state.isJoining ? 'กำลังเข้า...' : 'เข้าห้อง'}
                     </button>
                   </div>
@@ -1788,20 +1609,18 @@
           <section class="lg:col-span-7 flex flex-col gap-4">
             <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/30 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <div class="text-xs text-slate-400">รหัสห้อง</div>
-                <div class="text-3xl font-extrabold font-mono tracking-widest text-amber-300">${r.code}</div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-slate-400">รหัสห้อง</span>
+                  ${!r.isSoloDemo && state.isHost ? `
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${state.hostPeerReady ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">
+                      ${state.hostPeerReady ? '🟢 ออนไลน์พร้อมรับเพื่อน' : '🟡 กำลังเปิดห้อง...'}
+                    </span>
+                  ` : ''}
+                </div>
+                <div class="text-3xl font-extrabold font-mono tracking-widest text-amber-300 mt-0.5">${r.code}</div>
                 <div class="text-[11px] text-slate-400 mt-1">
                   🔑 รหัสกู้ที่นั่งของคุณ: <strong class="text-amber-200 font-mono">${state.myToken}</strong>
                 </div>
-                ${state.isHost && !r.isSoloDemo ? `
-                  <div id="host-online-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full mt-1.5 border ${
-                    state.hostOnlineReady
-                      ? 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30'
-                      : 'text-amber-200 bg-amber-500/15 border-amber-400/30'
-                  }">
-                    ${state.hostOnlineReady ? '🟢 ห้องออนไลน์พร้อมให้เพื่อนเข้าแล้ว' : '🟡 กำลังเปิดห้องออนไลน์ รอสักครู่...'}
-                  </div>
-                ` : ''}
               </div>
               <div class="flex flex-wrap gap-2">
                 <button id="btn-copy-code" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold">
@@ -1823,24 +1642,27 @@
                 ` : ''}
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                ${r.players.map((p) => `
-                  <div class="p-3 rounded-2xl bg-slate-900/75 border ${p.ready ? 'border-emerald-500/40' : 'border-slate-800'} flex items-center justify-between gap-2 transition">
-                    <div class="flex items-center gap-3 min-w-0">
-                      ${renderAvatarHtml(p.avatarId, p.avatarKey, 44)}
-                      <div class="min-w-0">
-                        <div class="text-sm font-bold text-white truncate">
-                          ${escapeHtml(p.name)} ${p.id === r.hostId ? '👑' : ''} ${p.id === state.myId ? '<span class="text-amber-400 text-xs">(คุณ)</span>' : ''}
-                        </div>
-                        <div class="text-[11px] font-semibold ${p.ready ? 'text-emerald-400' : 'text-slate-400'}">
-                          ${p.ready ? '✓ พร้อมแล้ว' : '⏳ รอความพร้อม...'}
+                ${r.players.map((p) => {
+                  const avatarSrc = p.customAvatar || state.avatarCache[p.id] || null;
+                  return `
+                    <div class="p-3 rounded-2xl bg-slate-900/75 border ${p.ready ? 'border-emerald-500/40' : 'border-slate-800'} flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-3 min-w-0">
+                        ${renderAvatarHtml(p.avatarId, avatarSrc, 44)}
+                        <div class="min-w-0">
+                          <div class="text-sm font-bold text-white truncate">
+                            ${escapeHtml(p.name)} ${p.id === r.hostId ? '👑' : ''} ${p.id === state.myId ? '<span class="text-amber-400 text-xs">(คุณ)</span>' : ''}
+                          </div>
+                          <div class="text-[11px] font-semibold ${p.ready ? 'text-emerald-400' : 'text-slate-400'}">
+                            ${p.ready ? '✓ พร้อมแล้ว' : 'รอความพร้อม...'}
+                          </div>
                         </div>
                       </div>
+                      ${state.isHost && p.isBot ? `
+                        <button type="button" data-del-bot="${p.id}" class="btn-del-bot px-2 py-1 rounded-lg bg-red-950/70 hover:bg-red-900 text-red-300 text-xs">✕</button>
+                      ` : ''}
                     </div>
-                    ${state.isHost && p.isBot ? `
-                      <button type="button" data-del-bot="${p.id}" class="btn-del-bot px-2 py-1 rounded-lg bg-red-950/70 hover:bg-red-900 text-red-300 text-xs">✕</button>
-                    ` : ''}
-                  </div>
-                `).join('')}
+                  `;
+                }).join('')}
               </div>
             </div>
           </section>
@@ -1897,7 +1719,7 @@
 
     function renderGameView(r) {
       const me = r.me;
-      const secs = r.phaseEndsAt ? Math.max(0, Math.ceil((r.phaseEndsAt - Date.now()) / 1000)) : 0;
+      const secs = getSyncedSecondsLeft(r.phaseEndsAt);
       const phaseNames = {
         reveal: 'เปิดการ์ดบทบาท',
         night: `กลางคืน — คืนที่ ${r.dayNumber}`,
@@ -1955,26 +1777,29 @@
                 </h2>
               </div>
               <div class="space-y-2.5">
-                ${r.players.map((p) => `
-                  <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-900/75 border border-slate-800">
-                    <div class="flex items-center gap-3">
-                      ${renderAvatarHtml(p.avatarId, p.avatarKey, 40, !p.alive)}
-                      <div>
-                        <div class="text-sm font-bold text-white">${escapeHtml(p.name)} ${p.id === state.myId ? '<span class="text-amber-400">(คุณ)</span>' : ''}</div>
-                        <div class="text-[11px] text-slate-400">${p.alive ? 'รอดชีวิต' : 'ออกจากเกมแล้ว'}</div>
+                ${r.players.map((p) => {
+                  const avatarSrc = p.customAvatar || state.avatarCache[p.id] || null;
+                  return `
+                    <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-900/75 border border-slate-800">
+                      <div class="flex items-center gap-3">
+                        ${renderAvatarHtml(p.avatarId, avatarSrc, 40, !p.alive)}
+                        <div>
+                          <div class="text-sm font-bold text-white">${escapeHtml(p.name)} ${p.id === state.myId ? '<span class="text-amber-400">(คุณ)</span>' : ''}</div>
+                          <div class="text-[11px] text-slate-400">${p.alive ? 'รอดชีวิต' : 'ออกจากเกมแล้ว'}</div>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2.5">
+                        <div class="text-right">
+                          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${ROLES[p.trueRole]?.badge || ''}">${ROLES[p.trueRole]?.name || ''}</span>
+                          ${p.trueRole === 'lunatic' ? `<div class="text-[11px] text-purple-300 mt-0.5">(เชื่อว่าเป็น: ${ROLES[p.perceivedRole]?.name || ''})</div>` : ''}
+                        </div>
+                        <button type="button" data-expand-role="${p.trueRole}" class="btn-expand-role shrink-0">
+                          ${renderRoleCardHtml(p.trueRole, 'w-9 h-12 rounded-lg')}
+                        </button>
                       </div>
                     </div>
-                    <div class="flex items-center gap-2.5">
-                      <div class="text-right">
-                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${ROLES[p.trueRole]?.badge || ''}">${ROLES[p.trueRole]?.name || ''}</span>
-                        ${p.trueRole === 'lunatic' ? `<div class="text-[11px] text-purple-300 mt-0.5">(เชื่อว่าเป็น: ${ROLES[p.perceivedRole]?.name || ''})</div>` : ''}
-                      </div>
-                      <button type="button" data-expand-role="${p.trueRole}" class="btn-expand-role shrink-0">
-                        ${renderRoleCardHtml(p.trueRole, 'w-9 h-12 rounded-lg')}
-                      </button>
-                    </div>
-                  </div>
-                `).join('')}
+                  `;
+                }).join('')}
               </div>
               ${state.isHost ? `<button id="btn-back-lobby" type="button" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold transition">🔄 กลับล็อบบี้เล่นรอบใหม่</button>` : ''}
             </div>
@@ -1994,7 +1819,6 @@
       return `
         ${banner}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
-          <!-- Village Square -->
           <section class="lg:col-span-8 bg-[#0b1026]/80 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-amber-200">
@@ -2020,11 +1844,12 @@
                 const isMe = p.id === state.myId;
                 const isSelected = (r.phase === 'night' && r.myNightSelection === p.id) || (r.phase === 'vote' && r.myDayVote === p.id);
                 const voteCount = r.phase === 'night' ? (r.wolfVoteCounts[p.id] || 0) : (r.dayVoteCounts[p.id] || 0);
+                const avatarSrc = p.customAvatar || state.avatarCache[p.id] || null;
 
                 const canClick = me?.alive && p.alive && (
                   (r.phase === 'vote' && !isMe) ||
                   (r.phase === 'night' && (
-                    me.trueRole === 'werewolf' ||
+                    (me.trueRole === 'werewolf' && !p.isWolfMate) ||
                     (me.perceivedRole === 'seer' && !isMe) ||
                     (me.perceivedRole === 'herbalist' && p.id !== me.lastProtectedId)
                   ))
@@ -2042,7 +1867,7 @@
                             ? 'bg-slate-900/85 border-slate-700 hover:border-amber-400 cursor-pointer active:scale-95'
                             : 'bg-slate-900/65 border-slate-800 cursor-default'
                     }">
-                    ${renderAvatarHtml(p.avatarId, p.avatarKey, 46, !p.alive)}
+                    ${renderAvatarHtml(p.avatarId, avatarSrc, 46, !p.alive)}
                     <div class="w-full">
                       <div class="text-xs font-bold text-white truncate">${escapeHtml(p.name)} ${isMe ? '<span class="text-amber-400">(คุณ)</span>' : ''}</div>
                       <div class="text-[10px] text-slate-400">${!p.alive ? '💀 ออกจากเกม' : p.isWolfMate && !isMe ? '🐺 ฝูงหมาป่า' : 'ยังมีชีวิต'}</div>
@@ -2058,7 +1883,7 @@
                 ? '👻 คุณออกจากเกมแล้ว (โหมดผู้ชม) สามารถดูเหตุการณ์สาธารณะได้จนจบรอบ'
                 : r.phase === 'night'
                   ? (me.trueRole === 'werewolf'
-                      ? '🐺 แตะเลือกเหยื่อร่วมกับฝูงหมาป่า (แสดงเฉพาะจำนวนโหวตของฝูง)'
+                      ? '🐺 แตะเลือกเหยื่อร่วมกับฝูงหมาป่า (แสดงเฉพาะจำนวนโหวตของฝูง ไม่เปิดเผยชื่อคนโหวต)'
                       : me.perceivedRole === 'seer'
                         ? '👁️ แตะเลือกผู้เล่น 1 คนเพื่อตรวจฝ่ายในคืนนี้'
                         : me.perceivedRole === 'herbalist'
@@ -2070,7 +1895,6 @@
             </div>
           </section>
 
-          <!-- Private Role & Chat -->
           <section class="lg:col-span-4 flex flex-col gap-4">
             <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/30 rounded-2xl p-4">
               <div class="flex items-start gap-3">
@@ -2093,7 +1917,6 @@
               ` : ''}
             </div>
 
-            <!-- Chat -->
             <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-slate-800 rounded-2xl p-4 flex-1 flex flex-col min-h-[260px]">
               <div class="text-xs font-bold text-amber-200 mb-2">แชตลานหมู่บ้าน</div>
               <div id="chat-messages" class="flex-1 overflow-y-auto space-y-2 max-h-64 pr-1 mb-3"></div>
@@ -2109,9 +1932,6 @@
       `;
     }
 
-    /* ========================================================================
-       7. EVENT BINDINGS
-    ======================================================================== */
     function resizeImageFile(file, w, h, cb) {
       const reader = new FileReader();
       reader.onload = (ev) => {
@@ -2120,7 +1940,7 @@
           const canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          cb(canvas.toDataURL('image/jpeg', 0.65));
+          cb(canvas.toDataURL('image/jpeg', 0.72));
         };
         img.src = ev.target.result;
       };
@@ -2151,20 +1971,15 @@
 
       const joinInp = document.getElementById('inp-join-code');
       joinInp?.addEventListener('input', (e) => {
-        const cleaned = e.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
-        e.target.value = cleaned;
-        state.joinCode = cleaned;
+        const extracted = extractRoomCode(e.target.value);
+        state.joinCode = extracted;
+        if (e.target.value !== extracted) e.target.value = extracted;
       });
       joinInp?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          joinRoom();
-        }
+        if (e.key === 'Enter') { e.preventDefault(); joinRoom(); }
       });
 
-      document.getElementById('inp-reconnect-token')?.addEventListener('input', (e) => {
-        state.reconnectToken = e.target.value.trim().toUpperCase();
-      });
+      document.getElementById('inp-reconnect-token')?.addEventListener('input', (e) => { state.reconnectToken = e.target.value.toUpperCase(); });
       document.getElementById('btn-create-online')?.addEventListener('click', () => createRoom(false));
       document.getElementById('btn-join-room')?.addEventListener('click', joinRoom);
       document.getElementById('btn-create-solo')?.addEventListener('click', () => createRoom(true));
@@ -2192,7 +2007,7 @@
           token: `BOT_${idx}`,
           name: `${BOT_NAMES[idx % BOT_NAMES.length]} (บอต)`,
           avatarId: idx % CHARACTERS.length,
-          avatarKey: null,
+          customAvatar: null,
           isBot: true,
           ready: true,
           alive: true,
@@ -2202,54 +2017,52 @@
           lastProtectedId: null,
           lunaticCache: {},
         });
-        broadcastHostState();
+        broadcastHostState(false);
       });
       document.querySelectorAll('.btn-del-bot').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (!state.isHost || !state.hostRoom) return;
           state.hostRoom.players = state.hostRoom.players.filter((p) => p.id !== btn.dataset.delBot);
-          broadcastHostState();
+          broadcastHostState(false);
         });
       });
       document.getElementById('btn-mode-auto')?.addEventListener('click', () => {
         if (!state.isHost || !state.hostRoom) return;
         state.hostRoom.roleConfigMode = 'auto';
-        broadcastHostState();
+        broadcastHostState(false);
       });
       document.getElementById('btn-mode-custom')?.addEventListener('click', () => {
         if (!state.isHost || !state.hostRoom) return;
         state.hostRoom.roleConfigMode = 'custom';
         state.hostRoom.customRoles = state.hostRoom.customRoles || getAutoRoleCounts(state.hostRoom.players.length);
-        broadcastHostState();
+        broadcastHostState(false);
       });
       document.querySelectorAll('.btn-role-dec').forEach((btn) => {
         btn.addEventListener('click', () => {
           const rId = btn.dataset.roleDec;
           state.hostRoom.customRoles[rId] = Math.max(0, (state.hostRoom.customRoles[rId] || 0) - 1);
-          broadcastHostState();
+          broadcastHostState(false);
         });
       });
       document.querySelectorAll('.btn-role-inc').forEach((btn) => {
         btn.addEventListener('click', () => {
           const rId = btn.dataset.roleInc;
           state.hostRoom.customRoles[rId] = (state.hostRoom.customRoles[rId] || 0) + 1;
-          broadcastHostState();
+          broadcastHostState(false);
         });
       });
       document.getElementById('btn-start-game')?.addEventListener('click', startGame);
-
-      // Optimistic Ready Button (instant feedback + explicit boolean value)
       document.getElementById('btn-toggle-ready')?.addEventListener('click', () => {
-        if (!state.viewRoom?.me) return;
         Sound.play('click');
-        const nextReady = !state.viewRoom.me.ready;
-        state.viewRoom.me.ready = nextReady;
-        const meInList = state.viewRoom.players.find((p) => p.id === state.myId);
-        if (meInList) meInList.ready = nextReady;
-        render();
-        sendToHost({ type: 'SET_READY', ready: nextReady });
+        if (state.viewRoom?.me) {
+          const nextReady = !state.viewRoom.me.ready;
+          state.viewRoom.me.ready = nextReady;
+          const selfRow = state.viewRoom.players?.find((p) => p.id === state.myId);
+          if (selfRow) selfRow.ready = nextReady;
+          render();
+        }
+        sendToHost({ type: 'TOGGLE_READY' });
       });
-
       bindExpandRoleButtons();
     }
 
@@ -2257,8 +2070,7 @@
       const chatBox = document.getElementById('chat-messages');
       if (chatBox && state.viewRoom) {
         chatBox.innerHTML = '';
-        (state.viewRoom.chat || []).forEach((m) => chatBox.appendChild(createChatRowEl(m)));
-        chatBox.scrollTop = chatBox.scrollHeight;
+        (state.viewRoom.chat || []).forEach((m) => appendChatToDom(m));
       }
 
       document.getElementById('chat-form')?.addEventListener('submit', (e) => {
@@ -2266,7 +2078,7 @@
         const inp = document.getElementById('inp-chat');
         const text = (inp?.value || '').trim();
         if (!text) return;
-        if (Date.now() - state.lastChatTs < 700) {
+        if (Date.now() - state.lastChatTs < 900) {
           notify('กรุณารอสักครู่ก่อนส่งข้อความถัดไป');
           return;
         }
@@ -2276,7 +2088,6 @@
       });
 
       document.getElementById('btn-skip-phase')?.addEventListener('click', advancePhase);
-
       document.getElementById('btn-abstain')?.addEventListener('click', () => {
         Sound.play('vote');
         if (state.viewRoom) {
@@ -2285,7 +2096,6 @@
         }
         sendToHost({ type: 'DAY_VOTE', targetId: 'abstain' });
       });
-
       document.querySelectorAll('.btn-seat').forEach((btn) => {
         btn.addEventListener('click', () => {
           const tId = btn.dataset.seat;
@@ -2302,7 +2112,6 @@
           }
         });
       });
-
       document.getElementById('btn-back-lobby')?.addEventListener('click', () => {
         if (!state.isHost || !state.hostRoom) return;
         Sound.play('click');
@@ -2314,10 +2123,9 @@
           p.alive = true;
           p.ready = p.isBot || p.id === state.myId;
         });
-        state.view = 'lobby';
-        broadcastHostState();
+        state.phaseLock = '';
+        broadcastHostState(false);
       });
-
       bindExpandRoleButtons();
     }
 
@@ -2382,9 +2190,6 @@
       });
     }
 
-    /* ========================================================================
-       8. GLOBAL CONTROLS & TIMER LOOP
-    ======================================================================== */
     document.getElementById('btn-howto').addEventListener('click', () => {
       Sound.play('click');
       renderHowToModal();
@@ -2409,6 +2214,7 @@
       state.isHost = false;
       state.hostRoom = null;
       state.viewRoom = null;
+      state.phaseLock = '';
       state.view = 'home';
       render();
     });
@@ -2416,7 +2222,7 @@
     setInterval(() => {
       const r = state.viewRoom;
       if (r && r.phaseEndsAt > 0 && state.view === 'game') {
-        const secs = Math.max(0, Math.ceil((r.phaseEndsAt - Date.now()) / 1000));
+        const secs = getSyncedSecondsLeft(r.phaseEndsAt);
         const timerEl = document.getElementById('phase-timer');
         if (timerEl) timerEl.textContent = `${secs}s`;
 
@@ -2428,9 +2234,21 @@
           }
         }
       }
-    }, 300);
+    }, 400);
 
-    // Initial Render
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        if (peer && peer.disconnected && !peer.destroyed) {
+          try { peer.reconnect(); } catch {}
+        }
+        if (!state.isHost && state.view !== 'home' && state.viewRoom?.code && (!clientConn || !clientConn.open) && !state.connStatus.includes('ข้ามแท็บ')) {
+          state.joinCode = state.viewRoom.code;
+          state.reconnectToken = state.myToken;
+          joinRoom();
+        }
+      }
+    });
+
     render();
   </script>
 </body>
