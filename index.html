@@ -20,41 +20,19 @@
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
     }
-
     @keyframes cardFlipIn {
       0% { transform: perspective(900px) rotateY(88deg) scale(0.92); opacity: 0; }
       100% { transform: perspective(900px) rotateY(0deg) scale(1); opacity: 1; }
     }
-    .animate-card-flip {
-      animation: cardFlipIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
+    .animate-card-flip { animation: cardFlipIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes mistFloat {
       0%, 100% { transform: translateX(0px); opacity: 0.14; }
       50% { transform: translateX(24px); opacity: 0.22; }
     }
     .mist-anim { animation: mistFloat 9s ease-in-out infinite; }
-
-    body.reduce-motion *,
-    body.reduce-motion *::before,
-    body.reduce-motion *::after {
-      animation: none !important;
-      transition: none !important;
+    body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after {
+      animation: none !important; transition: none !important;
     }
-
-    @media (min-width: 1024px) {
-      .village-circle-container {
-        position: relative;
-        width: 100%;
-        min-height: 440px;
-      }
-      .village-seat-circle {
-        position: absolute;
-        width: 118px;
-        transform: translate(-50%, -50%);
-      }
-    }
-
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
     ::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.35); border-radius: 999px; }
@@ -67,55 +45,40 @@
   <header class="sticky top-0 z-30 bg-[#070b1e]/85 backdrop-blur-md border-b border-amber-500/20 px-4 py-2.5">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-red-700 flex items-center justify-center shadow-lg text-lg">
-          🌙
-        </div>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-red-700 flex items-center justify-center shadow-lg text-lg">🌙</div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-amber-200 leading-none">
-            คืนจันทร์ลวง
-          </h1>
-          <p id="top-status-text" class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
-            พร้อมเล่นออนไลน์ข้ามเครื่อง &amp; โหมดฝึกกับบอต
-          </p>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-amber-200 leading-none">คืนจันทร์ลวง</h1>
+          <p id="top-status-text" class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">พร้อมเล่นออนไลน์ข้ามเครื่อง &amp; โหมดฝึกกับบอต</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <button id="btn-howto" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-amber-200 text-xs font-bold transition" title="วิธีเล่นและสารานุกรมบทบาท">
-          ❓ <span class="hidden sm:inline">วิธีเล่น / การ์ดบทบาท</span>
+        <button id="btn-howto" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-amber-200 text-xs font-bold transition">
+          ❓ <span class="hidden sm:inline">วิธีเล่น / 22 บทบาท</span>
         </button>
-        <button id="btn-mute" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs transition" title="เปิด/ปิดเสียง">
-          🔊
-        </button>
-        <button id="btn-motion" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs transition" title="ลดการเคลื่อนไหว">
-          ✨ <span class="hidden sm:inline">ลดการเคลื่อนไหว</span>
-        </button>
-        <button id="btn-leave" type="button" class="hidden px-2.5 py-2 rounded-xl bg-red-950/75 hover:bg-red-900/75 border border-red-500/40 text-red-200 text-xs font-bold transition" title="ออกจากห้อง">
-          🚪 ออก
-        </button>
+        <button id="btn-mute" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs transition" title="เปิด/ปิดเสียง">🔊</button>
+        <button id="btn-motion" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs transition" title="ลดการเคลื่อนไหว">✨ <span class="hidden sm:inline">ลดการเคลื่อนไหว</span></button>
+        <button id="btn-leave" type="button" class="hidden px-2.5 py-2 rounded-xl bg-red-950/75 hover:bg-red-900/75 border border-red-500/40 text-red-200 text-xs font-bold transition">🚪 ออก</button>
       </div>
     </div>
   </header>
 
   <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-amber-400/60 text-sm font-semibold text-amber-100 shadow-2xl text-center max-w-[90vw]"></div>
 
-  <main id="app-root" class="flex-1 w-full max-w-6xl mx-auto px-4 py-5 flex flex-col"></main>
+  <main id="app-root" class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-5 flex flex-col"></main>
 
   <div id="modal-howto" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-[#0b1026] border border-amber-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
-        <h3 class="text-lg sm:text-xl font-extrabold text-amber-200">วิธีเล่น &amp; สารานุกรมการ์ดบทบาท (ครบ 5 บท)</h3>
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+        <h3 class="text-lg sm:text-xl font-extrabold text-amber-200">วิธีเล่น &amp; สารานุกรมบทบาท (22 บทบาท)</h3>
         <button id="btn-close-howto" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm">✕</button>
       </div>
       <div class="space-y-4 text-sm text-slate-300">
-        <p>
-          <strong class="text-amber-200">คืนจันทร์ลวง</strong> เป็นเกมสืบสวน จับพิรุธ และโหวต เล่นกี่คนก็ได้ (ตั้งแต่ 2 คนขึ้นไป) สลับช่วง
-          <strong>กลางคืน (35 วินาที)</strong> → <strong>รุ่งเช้า (5 วินาที)</strong> → <strong>อภิปราย (120 วินาที)</strong> → <strong>โหวต (25 วินาที)</strong>
-        </p>
         <div class="p-3 rounded-xl bg-red-950/45 border border-red-500/35 text-xs text-red-100 leading-relaxed">
-          <strong>กติกาความลับการโหวต:</strong> ทั้งตอนกลางคืนและหลังโหวตกลางวัน ระบบจะแสดงเฉพาะ <strong>“จำนวนโหวต”</strong> ของแต่ละคน (และจำนวนคนงดออกเสียง) เท่านั้น ไม่เปิดเผยชื่อคนโหวต และไม่เปิดเผยบทบาทหรือความสามารถของผู้ที่ออกจากเกมจนกว่าจะจบเกม!
+          <strong>กติกาความลับการโหวต:</strong> ทั้งตอนกลางคืนและหลังโหวตกลางวัน ระบบแสดงเฉพาะ <strong>“จำนวนโหวต”</strong> ไม่เปิดเผยชื่อคนโหวต และไม่เปิดเผยบทบาทของผู้ที่ออกจากเกมจนกว่าจะจบเกม!
         </div>
-        <div id="howto-roles-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+        <div id="howto-tabs" class="flex flex-wrap gap-2"></div>
+        <div id="howto-roles-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5"></div>
       </div>
     </div>
   </div>
@@ -127,46 +90,140 @@
   <script>
     const ROLES = {
       villager: {
-        id: 'villager',
-        name: 'ชาวบ้าน',
-        faction: 'village',
-        factionName: 'ฝ่ายหมู่บ้าน',
-        desc: 'ไม่มีพลังพิเศษตอนกลางคืน ใช้การอ่านพฤติกรรม จับพิรุธคำให้การ และลงคะแนนโหวตเพื่อขับไล่หมาป่า',
+        id: 'villager', name: 'ชาวบ้าน', en: 'Villager', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
+        icon: '🏮', color: '#fbbf24', hasPower: false,
+        desc: 'ไม่มีพลังพิเศษตอนกลางคืน อาศัยการอ่านพฤติกรรม จับพิรุธคำให้การ และลงคะแนนโหวตเพื่อขับไล่หมาป่า',
         badge: 'bg-amber-500/20 text-amber-200 border-amber-400/40',
       },
-      werewolf: {
-        id: 'werewolf',
-        name: 'หมาป่า',
-        faction: 'wolf',
-        factionName: 'ฝ่ายหมาป่า',
-        desc: 'เห็นสมาชิกฝูงเดียวกันตอนกลางคืน ร่วมกันเลือกเหยื่อ 1 คนต่อคืน (เสียงมากที่สุดชนะ หากเสมอจะไม่โจมตี) และแฝงตัวตอนกลางวัน',
-        badge: 'bg-red-500/20 text-red-200 border-red-400/40',
-      },
       seer: {
-        id: 'seer',
-        name: 'ผู้หยั่งเงา',
-        faction: 'village',
-        factionName: 'ฝ่ายหมู่บ้าน',
-        desc: 'ตื่นตอนกลางคืนเพื่อตรวจผู้เล่น 1 คน และรับรู้ฝ่ายที่แท้จริงของคนนั้น (ฝ่ายหมู่บ้าน หรือ ฝ่ายหมาป่า)',
+        id: 'seer', name: 'ผู้หยั่งเงา', en: 'Seer', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
+        icon: '👁️', color: '#38bdf8', hasPower: true,
+        desc: 'ตื่นตอนกลางคืนตรวจผู้เล่น 1 คน เพื่อรู้ฝ่ายจริง (ฝ่ายหมู่บ้าน หรือ ฝ่ายหมาป่า) ระวัง: จะเห็นลูกครึ่งหมาป่าเป็นฝ่ายหมาป่า',
         badge: 'bg-sky-500/20 text-sky-200 border-sky-400/40',
       },
       herbalist: {
-        id: 'herbalist',
-        name: 'หมอยาสมุนไพร',
-        faction: 'village',
-        factionName: 'ฝ่ายหมู่บ้าน',
-        desc: 'ตื่นตอนกลางคืนเพื่อเลือกปกป้องผู้เล่น 1 คนจากการโจมตีของหมาป่า ห้ามเลือกปกป้องคนเดิมสองคืนติดกัน',
+        id: 'herbalist', name: 'หมอยาสมุนไพร', en: 'Doctor', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
+        icon: '🌿', color: '#34d399', hasPower: true,
+        desc: 'ตื่นตอนกลางคืนเลือกปกป้องผู้เล่น 1 คนจากการโจมตีของหมาป่า ห้ามเลือกปกป้องคนเดิมสองคืนติดกัน',
         badge: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40',
       },
       lunatic: {
-        id: 'lunatic',
-        name: 'คนหลงจันทร์',
-        faction: 'village',
-        factionName: 'ฝ่ายหมู่บ้าน',
-        desc: 'อยู่ฝ่ายหมู่บ้าน แต่ถูกแสงจันทร์ลวงให้เชื่อว่าตนเป็น “ผู้หยั่งเงา” หรือ “หมอยาสมุนไพร” ตลอดทั้งรอบ (ผลตรวจอาจตรงหรือสวนกับความจริง และยาสมุนไพรไม่มีผลปกป้องจริง)',
+        id: 'lunatic', name: 'คนหลงจันทร์', en: 'Lunatic', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
+        icon: '🌗', color: '#c084fc', hasPower: false,
+        desc: 'อยู่ฝ่ายหมู่บ้าน แต่ถูกแสงจันทร์ลวงให้เชื่อว่าตนเป็นผู้หยั่งเงาหรือหมอยาสมุนไพรตลอดทั้งรอบ (ผลที่ได้อาจลวงตาและไม่ปกป้องจริง)',
         badge: 'bg-purple-500/20 text-purple-200 border-purple-400/40',
       },
+      witch: {
+        id: 'witch', name: 'แม่มด', en: 'Witch', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
+        icon: '🧪', color: '#a855f7', hasPower: true,
+        desc: 'มียาคุ้มครอง/ชุบ 1 ขวด และยาพิษสังหาร 1 ขวด ใช้ได้อย่างละ 1 ครั้งต่อเกม สลับเลือกขวดยาได้ตอนกลางคืน',
+        badge: 'bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/40',
+      },
+      hunter: {
+        id: 'hunter', name: 'นายพราน', en: 'Hunter', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
+        icon: '🏹', color: '#f97316', hasPower: true,
+        desc: 'เล็งเป้าหมายแก้แค้นไว้ตอนกลางคืน หากนายพรานถูกฆ่าหรือถูกโหวตออก คนที่เล็งไว้จะถูกยิงตายตามทันที',
+        badge: 'bg-orange-500/20 text-orange-200 border-orange-400/40',
+      },
+      aura_seer: {
+        id: 'aura_seer', name: 'ผู้เห็นออร่า', en: 'Aura Seer', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
+        icon: '✨', color: '#22d3ee', hasPower: true,
+        desc: 'ตื่นตอนกลางคืนตรวจผู้เล่น 1 คน เพื่อรู้ว่าคนนั้น “มีพลังพิเศษ” หรือ “ไม่มีพลังพิเศษ”',
+        badge: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/40',
+      },
+      mason: {
+        id: 'mason', name: 'ภาคีช่างหิน', en: 'Mason', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
+        icon: '🧱', color: '#60a5fa', hasPower: false,
+        desc: 'รู้จักสมาชิกภาคีช่างหินคนอื่นตั้งแต่เริ่มเกม สามารถเชื่อใจกันได้ 100%',
+        badge: 'bg-blue-500/20 text-blue-200 border-blue-400/40',
+      },
+      lawyer: {
+        id: 'lawyer', name: 'ทนายความ', en: 'Lawyer', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
+        icon: '⚖️', color: '#facc15', hasPower: true,
+        desc: 'กลางคืนเลือกลูกความ 1 คน หากลูกความถูกโหวตออกในวันรุ่งขึ้นจะรอดพ้นการประหาร (ห้ามเลือกคนเดิม 2 คืนติด)',
+        badge: 'bg-yellow-500/20 text-yellow-200 border-yellow-400/40',
+      },
+      scapegoat: {
+        id: 'scapegoat', name: 'แพะรับบาป', en: 'Scapegoat', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
+        icon: '🐐', color: '#94a3b8', hasPower: false,
+        desc: 'หากการโหวตตอนกลางวันมีคะแนนเสมอกัน แพะรับบาปจะต้องรับเคราะห์ออกจากเกมแทนทันที!',
+        badge: 'bg-slate-500/25 text-slate-200 border-slate-400/40',
+      },
+      old_crone: {
+        id: 'old_crone', name: 'แม่เฒ่าสาปใบ้', en: 'Old Crone', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
+        icon: '🤐', color: '#818cf8', hasPower: true,
+        desc: 'กลางคืนเลือกสาปผู้เล่น 1 คน ทำให้วันรุ่งขึ้นคนนั้นไม่สามารถพิมพ์แชตในลานหมู่บ้านได้',
+        badge: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/40',
+      },
+      lycan: {
+        id: 'lycan', name: 'ลูกครึ่งหมาป่า', en: 'Lycan', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
+        icon: '🐾', color: '#fb923c', hasPower: false,
+        desc: 'อยู่ฝ่ายหมู่บ้านเต็มตัว แต่มีสายเลือดต้องสาป หากผู้หยั่งเงามาตรวจจะมองเห็นเป็น “ฝ่ายหมาป่า”',
+        badge: 'bg-amber-600/25 text-amber-200 border-amber-500/40',
+      },
+      necromancer: {
+        id: 'necromancer', name: 'หมอผีชุบวิญญาณ', en: 'Necromancer', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
+        icon: '⚰️', color: '#2dd4bf', hasPower: true,
+        desc: 'ใช้ได้ 1 ครั้งต่อเกม ตอนกลางคืนแตะผู้เล่นที่ตายแล้ว 1 คนเพื่อชุบชีวิตให้กลับมาเล่นต่อในเช้าวันใหม่',
+        badge: 'bg-teal-500/20 text-teal-200 border-teal-400/40',
+      },
+      hierophant: {
+        id: 'hierophant', name: 'นักบวชหยั่งรู้', en: 'Hierophant', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
+        icon: '📿', color: '#fcd34d', hasPower: true,
+        desc: 'ทุกเช้าจะได้รับนิมิตส่วนตัวว่าขณะนี้เหลือผู้เล่น “ฝ่ายหมาป่า” ที่ยังมีชีวิตอยู่กี่คน',
+        badge: 'bg-amber-400/20 text-amber-100 border-amber-300/40',
+      },
+      werewolf: {
+        id: 'werewolf', name: 'หมาป่า', en: 'Werewolf', faction: 'wolf', factionName: 'ฝ่ายหมาป่า',
+        icon: '🐺', color: '#ef4444', hasPower: false,
+        desc: 'เห็นสมาชิกฝูงเดียวกันตอนกลางคืน ร่วมกันเลือกเหยื่อ 1 คนต่อคืน (เสียงมากที่สุดชนะ หากเสมอจะไม่โจมตี)',
+        badge: 'bg-red-500/20 text-red-200 border-red-400/40',
+      },
+      alpha_wolf: {
+        id: 'alpha_wolf', name: 'จ่าฝูงหมาป่า', en: 'Alpha Werewolf', faction: 'wolf', factionName: 'ฝ่ายหมาป่า',
+        icon: '👑', color: '#dc2626', hasPower: true,
+        desc: 'ผู้นำฝูงหมาป่า เสียงโหวตเลือกเหยื่อตอนกลางคืนของจ่าฝูงมีน้ำหนักเท่ากับ 2 เสียง',
+        badge: 'bg-red-600/25 text-red-200 border-red-500/50',
+      },
+      mystic_wolf: {
+        id: 'mystic_wolf', name: 'หมาป่าหยั่งรู้', en: 'Mystic Wolf', faction: 'wolf', factionName: 'ฝ่ายหมาป่า',
+        icon: '🔮', color: '#f43f5e', hasPower: true,
+        desc: 'สมาชิกฝูงหมาป่าที่ร่วมล่าเหยื่อ และจะมองเห็นบทบาทที่แท้จริงของเป้าหมายที่ตนเลือกตอนกลางคืน',
+        badge: 'bg-rose-500/20 text-rose-200 border-rose-400/40',
+      },
+      wolf_cub: {
+        id: 'wolf_cub', name: 'ลูกหมาป่า', en: 'Wolf Cub', faction: 'wolf', factionName: 'ฝ่ายหมาป่า',
+        icon: '🦊', color: '#fb7185', hasPower: true,
+        desc: 'สมาชิกฝูงหมาป่า หากลูกหมาป่าถูกฆ่าหรือโหวตออก คืนถัดไปฝูงหมาป่าจะคลั่งและสังหารเหยื่อได้ถึง 2 คน!',
+        badge: 'bg-rose-600/20 text-rose-200 border-rose-400/40',
+      },
+      sorcerer: {
+        id: 'sorcerer', name: 'จอมเวทมืด', en: 'The Sorcerer', faction: 'wolf', factionName: 'ฝ่ายหมาป่า',
+        icon: '🧙', color: '#e11d48', hasPower: true,
+        desc: 'พันธมิตรฝ่ายหมาป่า (ไม่ร่วมกัด แต่ชนะพร้อมหมาป่า) กลางคืนตรวจ 1 คนเพื่อตามหาว่าใช่ “ผู้หยั่งเงา” หรือไม่',
+        badge: 'bg-pink-600/20 text-pink-200 border-pink-400/40',
+      },
+      fool: {
+        id: 'fool', name: 'ตัวตลก', en: 'Fool / Tanner', faction: 'neutral', factionName: 'ฝ่ายกลาง',
+        icon: '🤡', color: '#f59e0b', hasPower: true,
+        desc: 'ฝ่ายกลางสุดปั่น! ชนะเกมทันทีหากสามารถหลอกให้หมู่บ้าน “โหวตตัวเองออกตอนกลางวัน” ได้สำเร็จ',
+        badge: 'bg-amber-500/25 text-amber-200 border-amber-400/50',
+      },
+      murderer: {
+        id: 'murderer', name: 'ฆาตกรเงา', en: 'Murderer', faction: 'neutral', factionName: 'ฝ่ายกลาง',
+        icon: '🗡️', color: '#ec4899', hasPower: true,
+        desc: 'ฝ่ายกลางเล่นเดี่ยว! ตื่นตอนกลางคืนเลือกสังหารผู้เล่น 1 คนได้ทุกคืน ชนะเมื่อกำจัดฝ่ายอื่นจนเหลือรอดเป็นผู้ชนะเดี่ยว',
+        badge: 'bg-pink-500/25 text-pink-200 border-pink-400/50',
+      },
+      arsonist: {
+        id: 'arsonist', name: 'มือวางเพลิง', en: 'Arsonist', faction: 'neutral', factionName: 'ฝ่ายกลาง',
+        icon: '🔥', color: '#ea580c', hasPower: true,
+        desc: 'ฝ่ายกลางเล่นเดี่ยว! กลางคืนเลือก “ราดน้ำมัน” ใส่ผู้เล่น 1 คน หรือกด “จุดไฟเผา” เพื่อกำจัดทุกคนที่ราดน้ำมันไว้พร้อมกัน',
+        badge: 'bg-orange-600/25 text-orange-200 border-orange-500/50',
+      },
     };
+
+    const WOLF_PACK_ROLES = new Set(['werewolf', 'alpha_wolf', 'mystic_wolf', 'wolf_cub']);
 
     const CHARACTERS = [
       { id: 0, name: 'แม่เฒ่าแสง', skin: '#e8c1a0', hair: '#e2e8f0', outfit: '#312e81', trim: '#f59e0b', bg: '#1e1b4b', hat: 'bun' },
@@ -183,20 +240,8 @@
       { id: 11, name: 'ช่างตีเหล็ก', skin: '#d49a6a', hair: '#1e293b', outfit: '#881337', trim: '#fb7185', bg: '#4c0519', hat: 'none' },
     ];
 
-    const BOT_NAMES = [
-      'ต้นน้ำ', 'ใบหม่อน', 'ขุนเขา', 'สายหมอก', 'ดาวเหนือ', 'ก้อนเมฆ',
-      'ธารา', 'ภูผา', 'แสงจันทร์', 'พายุ', 'น้ำค้าง', 'ตะวัน',
-    ];
-
-    const PHASE_DURATIONS = {
-      reveal: 6,
-      night: 35,
-      dawn: 5,
-      discussion: 120,
-      vote: 25,
-      voteResult: 6,
-    };
-
+    const BOT_NAMES = ['ต้นน้ำ', 'ใบหม่อน', 'ขุนเขา', 'สายหมอก', 'ดาวเหนือ', 'ก้อนเมฆ', 'ธารา', 'ภูผา', 'แสงจันทร์', 'พายุ', 'น้ำค้าง', 'ตะวัน'];
+    const PHASE_DURATIONS = { reveal: 6, night: 35, dawn: 5, discussion: 120, vote: 25, voteResult: 6 };
     const PEER_OPTIONS = {
       debug: 0,
       config: {
@@ -209,8 +254,7 @@
     };
 
     const Sound = {
-      ctx: null,
-      muted: false,
+      ctx: null, muted: false,
       play(type) {
         if (this.muted) return;
         try {
@@ -223,47 +267,29 @@
           const now = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-
+          osc.connect(gain); gain.connect(this.ctx.destination);
           if (type === 'click') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(520, now);
-            osc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
-            gain.gain.setValueAtTime(0.08, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.type = 'sine'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
+            gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
             osc.start(now); osc.stop(now + 0.07);
           } else if (type === 'night') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(220, now);
-            osc.frequency.exponentialRampToValueAtTime(110, now + 0.5);
-            gain.gain.setValueAtTime(0.1, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(110, now + 0.5);
+            gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
             osc.start(now); osc.stop(now + 0.57);
           } else if (type === 'day') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(392, now);
-            osc.frequency.setValueAtTime(523.25, now + 0.12);
-            osc.frequency.setValueAtTime(659.25, now + 0.24);
-            gain.gain.setValueAtTime(0.09, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+            osc.type = 'sine'; osc.frequency.setValueAtTime(392, now); osc.frequency.setValueAtTime(523.25, now + 0.12); osc.frequency.setValueAtTime(659.25, now + 0.24);
+            gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
             osc.start(now); osc.stop(now + 0.5);
           } else if (type === 'vote') {
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(300, now);
-            osc.frequency.exponentialRampToValueAtTime(460, now + 0.09);
-            gain.gain.setValueAtTime(0.045, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+            osc.type = 'square'; osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(460, now + 0.09);
+            gain.gain.setValueAtTime(0.045, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
             osc.start(now); osc.stop(now + 0.12);
           } else if (type === 'reveal') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(293.66, now);
-            osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.28);
-            gain.gain.setValueAtTime(0.09, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(293.66, now); osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.28);
+            gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
             osc.start(now); osc.stop(now + 0.34);
           }
-        } catch { /* ignore */ }
+        } catch {}
       },
     };
 
@@ -273,22 +299,15 @@
       for (let i = 0; i < len; i += 1) out += chars[Math.floor(Math.random() * chars.length)];
       return out;
     }
-
     function extractRoomCode(raw) {
       const s = String(raw || '').trim();
       const m = s.match(/[?&]room=([A-Za-z0-9]{6})/i);
       if (m) return m[1].toUpperCase();
       return s.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
     }
-
     function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
-
     function shuffle(arr) {
       const a = [...arr];
       for (let i = a.length - 1; i > 0; i -= 1) {
@@ -298,22 +317,35 @@
       return a;
     }
 
+    function getEmptyRoleCounts() {
+      const base = {};
+      Object.keys(ROLES).forEach((k) => { base[k] = 0; });
+      return base;
+    }
+
     function getAutoRoleCounts(count) {
       const n = Math.max(1, count);
-      if (n <= 2) return { werewolf: 1, seer: 0, herbalist: 0, lunatic: 0, villager: Math.max(0, n - 1) };
-      if (n <= 4) return { werewolf: 1, seer: 1, herbalist: 0, lunatic: 0, villager: Math.max(0, n - 2) };
-      if (n <= 6) return { werewolf: 1, seer: 1, herbalist: 0, lunatic: 0, villager: n - 2 };
-      if (n <= 9) return { werewolf: 2, seer: 1, herbalist: 1, lunatic: 1, villager: Math.max(0, n - 5) };
-      const wolves = Math.min(Math.floor(n / 3), Math.max(3, Math.floor(n / 4)));
-      return { werewolf: wolves, seer: 1, herbalist: 1, lunatic: 1, villager: Math.max(0, n - wolves - 3) };
+      const base = getEmptyRoleCounts();
+      if (n <= 2) { base.werewolf = 1; base.villager = Math.max(0, n - 1); return base; }
+      if (n <= 4) { base.werewolf = 1; base.seer = 1; base.villager = n - 2; return base; }
+      if (n <= 6) { base.werewolf = 1; base.seer = 1; base.herbalist = 1; base.villager = n - 3; return base; }
+      if (n <= 8) { base.alpha_wolf = 1; base.werewolf = 1; base.seer = 1; base.herbalist = 1; base.lunatic = 1; base.hunter = 1; base.villager = Math.max(0, n - 6); return base; }
+      if (n <= 10) { base.alpha_wolf = 1; base.wolf_cub = 1; base.seer = 1; base.herbalist = 1; base.witch = 1; base.lunatic = 1; base.fool = 1; base.villager = Math.max(0, n - 7); return base; }
+      base.alpha_wolf = 1; base.mystic_wolf = 1; base.wolf_cub = 1;
+      base.seer = 1; base.herbalist = 1; base.witch = 1; base.hunter = 1; base.lunatic = 1; base.fool = 1; base.murderer = 1;
+      base.villager = Math.max(0, n - 10);
+      return base;
     }
 
     function checkWinner(players) {
       const alive = players.filter((p) => p.alive);
-      const wolves = alive.filter((p) => p.trueRole === 'werewolf').length;
-      const villagers = alive.length - wolves;
-      if (wolves === 0) return 'village';
-      if (wolves >= villagers) return 'wolf';
+      if (alive.length === 0) return 'draw';
+      const packWolves = alive.filter((p) => WOLF_PACK_ROLES.has(p.trueRole)).length;
+      const wolfTeam = alive.filter((p) => ROLES[p.trueRole]?.faction === 'wolf').length;
+      const killers = alive.filter((p) => p.trueRole === 'murderer' || p.trueRole === 'arsonist');
+      if (packWolves === 0 && killers.length === 0) return 'village';
+      if (packWolves > 0 && killers.length === 0 && wolfTeam >= (alive.length - wolfTeam)) return 'wolf';
+      if (packWolves === 0 && killers.length === 1 && alive.length <= 2) return killers[0].trueRole;
       return null;
     }
 
@@ -321,232 +353,83 @@
       return `
         <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full block transition-all duration-1000">
           <defs>
-            <linearGradient id="sky-night" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#070b1e" />
-              <stop offset="55%" stop-color="#121a3a" />
-              <stop offset="100%" stop-color="#2a1426" />
-            </linearGradient>
-            <linearGradient id="sky-day" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#1e293b" />
-              <stop offset="50%" stop-color="#7c2d12" />
-              <stop offset="100%" stop-color="#d97706" />
-            </linearGradient>
+            <linearGradient id="sky-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#070b1e"/><stop offset="55%" stop-color="#121a3a"/><stop offset="100%" stop-color="#2a1426"/></linearGradient>
+            <linearGradient id="sky-day" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="50%" stop-color="#7c2d12"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
           </defs>
-          <rect width="1440" height="900" fill="${isDay ? 'url(#sky-day)' : 'url(#sky-night)'}" />
-          ${isDay ? `
-            <circle cx="1160" cy="180" r="145" fill="#fbbf24" fill-opacity="0.18" />
-            <circle cx="1160" cy="180" r="64" fill="#fde68a" />
-          ` : `
-            <circle cx="1140" cy="160" r="150" fill="#fef08a" fill-opacity="0.12" />
-            <circle cx="1140" cy="160" r="56" fill="#fef3c7" />
-            <circle cx="1122" cy="145" r="10" fill="#cbd5e1" fill-opacity="0.4" />
-            <circle cx="220" cy="110" r="2" fill="#e2e8f0" />
-            <circle cx="480" cy="80" r="1.8" fill="#fde68a" />
-            <circle cx="720" cy="140" r="2.2" fill="#e2e8f0" />
-            <circle cx="890" cy="95" r="1.6" fill="#bae6fd" />
-          `}
-          <path d="M0 640 L240 430 L520 580 L840 390 L1140 560 L1440 420 L1440 900 L0 900 Z" fill="${isDay ? '#292524' : '#0b1026'}" fill-opacity="0.85" />
-          <path d="M0 700 L310 520 L650 650 L990 480 L1320 620 L1440 560 L1440 900 L0 900 Z" fill="${isDay ? '#1c1917' : '#070b1a'}" />
-          <g fill="${isDay ? '#141210' : '#050814'}">
-            <polygon points="80,760 120,610 160,760" />
-            <polygon points="140,770 175,650 210,770" />
-            <polygon points="1220,760 1265,600 1310,760" />
-            <polygon points="1290,770 1335,630 1380,770" />
-          </g>
-          <g transform="translate(210, 620)">
-            <polygon points="0,48 75,0 150,48" fill="#1c1917" />
-            <rect x="20" y="48" width="110" height="62" fill="#292524" />
-            <rect x="34" y="110" width="10" height="45" fill="#1c1917" />
-            <rect x="106" y="110" width="10" height="45" fill="#1c1917" />
-            <rect x="58" y="64" width="32" height="26" rx="2" fill="${isDay ? '#fde68a' : '#f59e0b'}" fill-opacity="0.85" />
-          </g>
-          <g transform="translate(1060, 635)">
-            <polygon points="0,44 68,0 136,44" fill="#1c1917" />
-            <rect x="18" y="44" width="100" height="56" fill="#292524" />
-            <rect x="30" y="100" width="9" height="42" fill="#1c1917" />
-            <rect x="97" y="100" width="9" height="42" fill="#1c1917" />
-            <rect x="52" y="58" width="28" height="24" rx="2" fill="${isDay ? '#fde68a' : '#f59e0b'}" fill-opacity="0.85" />
-          </g>
-          <ellipse cx="720" cy="860" rx="900" ry="110" fill="${isDay ? '#fed7aa' : '#6366f1'}" class="mist-anim" />
-        </svg>
-      `;
+          <rect width="1440" height="900" fill="${isDay ? 'url(#sky-day)' : 'url(#sky-night)'}"/>
+          ${isDay
+            ? `<circle cx="1160" cy="180" r="145" fill="#fbbf24" fill-opacity="0.18"/><circle cx="1160" cy="180" r="64" fill="#fde68a"/>`
+            : `<circle cx="1140" cy="160" r="150" fill="#fef08a" fill-opacity="0.12"/><circle cx="1140" cy="160" r="56" fill="#fef3c7"/><circle cx="220" cy="110" r="2" fill="#e2e8f0"/><circle cx="480" cy="80" r="1.8" fill="#fde68a"/><circle cx="720" cy="140" r="2.2" fill="#e2e8f0"/>`}
+          <path d="M0 640 L240 430 L520 580 L840 390 L1140 560 L1440 420 L1440 900 L0 900 Z" fill="${isDay ? '#292524' : '#0b1026'}" fill-opacity="0.85"/>
+          <path d="M0 700 L310 520 L650 650 L990 480 L1320 620 L1440 560 L1440 900 L0 900 Z" fill="${isDay ? '#1c1917' : '#070b1a'}"/>
+          <g fill="${isDay ? '#141210' : '#050814'}"><polygon points="80,760 120,610 160,760"/><polygon points="1220,760 1265,600 1310,760"/></g>
+          <ellipse cx="720" cy="860" rx="900" ry="110" fill="${isDay ? '#fed7aa' : '#6366f1'}" class="mist-anim"/>
+        </svg>`;
     }
 
     function renderAvatarHtml(avatarId = 0, customAvatar = null, size = 48, dead = false) {
       const c = CHARACTERS[avatarId % CHARACTERS.length] || CHARACTERS[0];
       if (customAvatar) {
-        return `
-          <div style="width:${size}px;height:${size}px" class="rounded-full overflow-hidden border-2 border-amber-400/60 shrink-0 bg-slate-900 ${dead ? 'grayscale opacity-50' : ''}">
-            <img src="${customAvatar}" alt="${escapeHtml(c.name)}" class="w-full h-full object-cover" />
-          </div>
-        `;
+        return `<div style="width:${size}px;height:${size}px" class="rounded-full overflow-hidden border-2 border-amber-400/60 shrink-0 bg-slate-900 ${dead ? 'grayscale opacity-50' : ''}"><img src="${customAvatar}" alt="${escapeHtml(c.name)}" class="w-full h-full object-cover"/></div>`;
       }
-      let hatSvg = `<path d="M23 34 C24 18, 56 18, 57 34 C50 25, 30 25, 23 34 Z" fill="${c.hair}" />`;
-      if (c.hat === 'bun') {
-        hatSvg = `<circle cx="40" cy="17" r="8" fill="${c.hair}" /><path d="M23 35 C24 18, 56 18, 57 35 C50 26, 30 26, 23 35 Z" fill="${c.hair}" />`;
-      } else if (c.hat === 'band') {
-        hatSvg = `<path d="M23 33 C24 18, 56 18, 57 33 Z" fill="${c.hair}" /><rect x="23" y="25" width="34" height="6" rx="2" fill="${c.trim}" />`;
-      } else if (c.hat === 'scarf') {
-        hatSvg = `<path d="M21 38 C20 16, 60 16, 59 38 C53 26, 27 26, 21 38 Z" fill="${c.outfit}" stroke="${c.trim}" stroke-width="2" />`;
-      } else if (c.hat === 'hat') {
-        hatSvg = `<ellipse cx="40" cy="24" rx="22" ry="5" fill="${c.outfit}" stroke="${c.trim}" stroke-width="1.5" /><path d="M26 24 C28 13, 52 13, 54 24 Z" fill="${c.outfit}" />`;
-      } else if (c.hat === 'hood') {
-        hatSvg = `<path d="M19 46 C18 14, 62 14, 61 46 C55 24, 25 24, 19 46 Z" fill="${c.outfit}" stroke="${c.trim}" stroke-width="2" />`;
-      }
-
+      let hatSvg = `<path d="M23 34 C24 18, 56 18, 57 34 C50 25, 30 25, 23 34 Z" fill="${c.hair}"/>`;
+      if (c.hat === 'bun') hatSvg = `<circle cx="40" cy="17" r="8" fill="${c.hair}"/><path d="M23 35 C24 18, 56 18, 57 35 C50 26, 30 26, 23 35 Z" fill="${c.hair}"/>`;
+      else if (c.hat === 'band') hatSvg = `<path d="M23 33 C24 18, 56 18, 57 33 Z" fill="${c.hair}"/><rect x="23" y="25" width="34" height="6" rx="2" fill="${c.trim}"/>`;
+      else if (c.hat === 'scarf') hatSvg = `<path d="M21 38 C20 16, 60 16, 59 38 C53 26, 27 26, 21 38 Z" fill="${c.outfit}" stroke="${c.trim}" stroke-width="2"/>`;
+      else if (c.hat === 'hat') hatSvg = `<ellipse cx="40" cy="24" rx="22" ry="5" fill="${c.outfit}" stroke="${c.trim}" stroke-width="1.5"/><path d="M26 24 C28 13, 52 13, 54 24 Z" fill="${c.outfit}"/>`;
+      else if (c.hat === 'hood') hatSvg = `<path d="M19 46 C18 14, 62 14, 61 46 C55 24, 25 24, 19 46 Z" fill="${c.outfit}" stroke="${c.trim}" stroke-width="2"/>`;
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 80 80" class="rounded-full shrink-0 ${dead ? 'grayscale opacity-50' : ''}">
-          <circle cx="40" cy="40" r="39" fill="${c.bg}" />
-          <path d="M12 78 C16 54, 64 54, 68 78 Z" fill="${c.outfit}" />
-          <path d="M28 56 L40 68 L52 56" fill="none" stroke="${c.trim}" stroke-width="3" stroke-linecap="round" />
-          <circle cx="40" cy="36" r="16" fill="${c.skin}" />
+          <circle cx="40" cy="40" r="39" fill="${c.bg}"/>
+          <path d="M12 78 C16 54, 64 54, 68 78 Z" fill="${c.outfit}"/>
+          <path d="M28 56 L40 68 L52 56" fill="none" stroke="${c.trim}" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="40" cy="36" r="16" fill="${c.skin}"/>
           ${hatSvg}
-          <circle cx="34" cy="36" r="2.1" fill="#0f172a" />
-          <circle cx="46" cy="36" r="2.1" fill="#0f172a" />
-          <path d="M35 43 Q40 46 45 43" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round" />
-          <circle cx="40" cy="40" r="38" fill="none" stroke="${c.trim}" stroke-width="2.5" stroke-opacity="0.7" />
-        </svg>
-      `;
+          <circle cx="34" cy="36" r="2.1" fill="#0f172a"/><circle cx="46" cy="36" r="2.1" fill="#0f172a"/>
+          <path d="M35 43 Q40 46 45 43" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="40" cy="40" r="38" fill="none" stroke="${c.trim}" stroke-width="2.5" stroke-opacity="0.7"/>
+        </svg>`;
     }
 
     function renderRoleCardHtml(roleId = 'villager', className = 'w-full aspect-[3/4]') {
+      const r = ROLES[roleId] || ROLES.villager;
       const custom = state.customRoleArts[roleId];
       if (custom) {
-        return `
-          <div class="relative rounded-2xl overflow-hidden border-2 border-amber-400/50 shadow-xl bg-slate-950 ${className}">
-            <img src="${custom}" alt="${escapeHtml(ROLES[roleId]?.name || roleId)}" class="w-full h-full object-cover" />
-          </div>
-        `;
+        return `<div class="relative rounded-2xl overflow-hidden border-2 border-amber-400/50 shadow-xl bg-slate-950 ${className}"><img src="${custom}" alt="${escapeHtml(r.name)}" class="w-full h-full object-cover"/></div>`;
       }
-      const themes = {
-        villager: { top: '#0f172a', mid: '#1e293b', bot: '#451a03', glow: '#fbbf24' },
-        werewolf: { top: '#1a050b', mid: '#450a0a', bot: '#0b1026', glow: '#ef4444' },
-        seer: { top: '#090d24', mid: '#1e1b4b', bot: '#312e81', glow: '#38bdf8' },
-        herbalist: { top: '#041f1a', mid: '#064e3b', bot: '#0f172a', glow: '#34d399' },
-        lunatic: { top: '#1e1038', mid: '#3b0764', bot: '#451a03', glow: '#c084fc' },
+      const bgMap = {
+        village: ['#0d1633', '#162447', '#2e1d16'],
+        wolf: ['#1b050b', '#450a0a', '#0c0a1d'],
+        neutral: ['#1e1038', '#421a2a', '#24140a'],
       };
-      const t = themes[roleId] || themes.villager;
+      const [c1, c2, c3] = bgMap[r.faction] || bgMap.village;
       const uid = `${roleId}_${Math.random().toString(36).slice(2, 6)}`;
-
-      let art = '';
-      if (roleId === 'villager') {
-        art = `
-          <circle cx="185" cy="52" r="22" fill="#fef3c7" fill-opacity="0.85" />
-          <path d="M0 245 L45 170 L90 245 Z M165 245 L205 160 L240 245 Z" fill="#0f172a" />
-          <g transform="translate(125, 165)" opacity="0.85">
-            <polygon points="0,30 45,0 90,30" fill="#1c1917" />
-            <rect x="12" y="30" width="66" height="38" fill="#292524" />
-            <rect x="36" y="40" width="18" height="16" fill="#f59e0b" fill-opacity="0.85" />
-          </g>
-          <path d="M48 320 C52 215, 162 215, 168 320 Z" fill="#7c2d12" />
-          <path d="M84 222 L108 258 L132 222" fill="none" stroke="#fbbf24" stroke-width="4" />
-          <circle cx="108" cy="168" r="28" fill="#e6be98" />
-          <path d="M78 164 C80 130, 136 130, 138 164 C128 148, 88 148, 78 164 Z" fill="#1c1917" />
-          <circle cx="98" cy="168" r="3" fill="#0f172a" />
-          <circle cx="118" cy="168" r="3" fill="#0f172a" />
-          <path d="M100 180 Q108 186 116 180" fill="none" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round" />
-          <circle cx="168" cy="212" r="36" fill="#fbbf24" fill-opacity="0.25" />
-          <line x1="168" y1="175" x2="168" y2="192" stroke="#d97706" stroke-width="3" />
-          <rect x="150" y="192" width="36" height="44" rx="10" fill="#fef08a" stroke="#d97706" stroke-width="3" />
-          <circle cx="168" cy="214" r="9" fill="#ffffff" />
-        `;
-      } else if (roleId === 'werewolf') {
-        art = `
-          <circle cx="120" cy="78" r="46" fill="#dc2626" />
-          <circle cx="120" cy="78" r="40" fill="#ef4444" fill-opacity="0.7" />
-          <path d="M0 240 L32 135 L64 240 Z M176 240 L208 130 L240 240 Z" fill="#090d1a" />
-          <path d="M54 320 C56 225, 184 225, 186 320 Z" fill="#18181b" />
-          <polygon points="72,155 58,92 104,132" fill="#18181b" stroke="#7f1d1d" stroke-width="2" />
-          <polygon points="168,155 182,92 136,132" fill="#18181b" stroke="#7f1d1d" stroke-width="2" />
-          <path d="M68 165 C68 118, 172 118, 172 165 L154 222 L120 242 L86 222 Z" fill="#27272a" />
-          <polygon points="84,166 108,174 90,180" fill="#ef4444" />
-          <polygon points="156,166 132,174 150,180" fill="#ef4444" />
-          <circle cx="96" cy="173" r="3" fill="#fef08a" />
-          <circle cx="144" cy="173" r="3" fill="#fef08a" />
-          <polygon points="112,196 128,196 120,206" fill="#09090b" />
-          <path d="M94 214 Q120 226 146 214" fill="none" stroke="#991b1b" stroke-width="4" />
-          <polygon points="100,214 106,232 112,216" fill="#f8fafc" />
-          <polygon points="140,214 134,232 128,216" fill="#f8fafc" />
-        `;
-      } else if (roleId === 'seer') {
-        art = `
-          <circle cx="42" cy="48" r="2" fill="#e0f2fe" />
-          <circle cx="198" cy="64" r="2.5" fill="#bae6fd" />
-          <path d="M46 320 C54 218, 186 218, 194 320 Z" fill="#1e1b4b" stroke="#6366f1" stroke-width="2" />
-          <circle cx="120" cy="148" r="28" fill="#e8c4a2" />
-          <path d="M84 146 C84 102, 156 102, 156 146 C140 132, 100 132, 84 146 Z" fill="#312e81" stroke="#818cf8" stroke-width="2" />
-          <path d="M124 114 A9 9 0 1 0 124 130 A6.5 6.5 0 1 1 124 114 Z" fill="#e0f2fe" />
-          <circle cx="110" cy="150" r="3.5" fill="#38bdf8" />
-          <circle cx="130" cy="150" r="3.5" fill="#38bdf8" />
-          <circle cx="120" cy="242" r="44" fill="#0c4a6e" stroke="#7dd3fc" stroke-width="4" />
-          <circle cx="120" cy="242" r="36" fill="#38bdf8" fill-opacity="0.25" />
-          <path d="M104 252 L100 226 L114 238 L126 238 L140 226 L136 252 L120 264 Z" fill="#0f172a" fill-opacity="0.75" />
-          <circle cx="113" cy="246" r="2.2" fill="#f43f5e" />
-          <circle cx="127" cy="246" r="2.2" fill="#f43f5e" />
-        `;
-      } else if (roleId === 'herbalist') {
-        art = `
-          <circle cx="120" cy="185" r="82" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 6" stroke-opacity="0.6" />
-          <path d="M44 320 C52 212, 188 212, 196 320 Z" fill="#065f46" stroke="#34d399" stroke-width="2" />
-          <path d="M80 175 C78 106, 162 106, 160 175 Z" fill="#047857" />
-          <circle cx="120" cy="152" r="26" fill="#ecc6a0" />
-          <circle cx="110" cy="152" r="2.8" fill="#0f172a" />
-          <circle cx="130" cy="152" r="2.8" fill="#0f172a" />
-          <path d="M112 164 Q120 170 128 164" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round" />
-          <circle cx="120" cy="236" r="36" fill="#34d399" fill-opacity="0.28" />
-          <path d="M120 268 L120 212" stroke="#a7f3d0" stroke-width="3.5" stroke-linecap="round" />
-          <path d="M120 244 Q92 232 98 210 Q118 220 120 244 Z" fill="#34d399" />
-          <path d="M120 244 Q148 232 142 210 Q122 220 120 244 Z" fill="#10b981" />
-          <path d="M120 226 Q104 206 120 192 Q136 206 120 226 Z" fill="#6ee7b7" />
-          <circle cx="120" cy="212" r="5" fill="#fef08a" />
-        `;
-      } else {
-        art = `
-          <circle cx="88" cy="64" r="26" fill="#fbbf24" fill-opacity="0.85" />
-          <circle cx="148" cy="64" r="26" fill="#c084fc" fill-opacity="0.65" />
-          <path d="M52 320 C58 218, 182 218, 188 320 Z" fill="#4c1d95" stroke="#c084fc" stroke-width="2" />
-          <circle cx="120" cy="162" r="27" fill="#e6be98" />
-          <path d="M90 158 C92 126, 148 126, 150 158 C138 144, 102 144, 90 158 Z" fill="#1e1b4b" />
-          <circle cx="110" cy="163" r="4" fill="#fbbf24" />
-          <circle cx="130" cy="163" r="4" fill="#c084fc" />
-          <rect x="104" y="236" width="32" height="38" rx="8" fill="#fbbf24" stroke="#7c2d12" stroke-width="2.5" />
-          <path d="M114 236 C96 218, 72 218, 62 198" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="4 3" />
-          <ellipse cx="62" cy="192" rx="14" ry="8" fill="#38bdf8" fill-opacity="0.35" stroke="#7dd3fc" stroke-width="2" />
-          <circle cx="62" cy="192" r="3.5" fill="#e0f2fe" />
-          <path d="M126 236 C144 218, 168 218, 178 198" fill="none" stroke="#34d399" stroke-width="3" stroke-dasharray="4 3" />
-          <path d="M178 202 Q164 184 182 176 Q196 190 178 202 Z" fill="#34d399" fill-opacity="0.7" stroke="#a7f3d0" stroke-width="1.5" />
-        `;
-      }
-
       return `
         <div class="relative rounded-2xl overflow-hidden border-2 border-amber-400/40 shadow-xl bg-[#080c1f] ${className}">
           <svg viewBox="0 0 240 320" class="w-full h-full block">
             <defs>
               <linearGradient id="bg-${uid}" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="${t.top}" />
-                <stop offset="55%" stop-color="${t.mid}" />
-                <stop offset="100%" stop-color="${t.bot}" />
+                <stop offset="0%" stop-color="${c1}"/><stop offset="55%" stop-color="${c2}"/><stop offset="100%" stop-color="${c3}"/>
               </linearGradient>
               <radialGradient id="gl-${uid}" cx="50%" cy="42%" r="50%">
-                <stop offset="0%" stop-color="${t.glow}" stop-opacity="0.45" />
-                <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+                <stop offset="0%" stop-color="${r.color}" stop-opacity="0.5"/><stop offset="100%" stop-color="#000" stop-opacity="0"/>
               </radialGradient>
             </defs>
-            <rect width="240" height="320" fill="url(#bg-${uid})" />
-            <circle cx="120" cy="128" r="102" fill="url(#gl-${uid})" />
-            ${art}
-            <rect x="8" y="8" width="224" height="304" rx="14" fill="none" stroke="#fbbf24" stroke-opacity="0.4" stroke-width="1.5" />
+            <rect width="240" height="320" fill="url(#bg-${uid})"/>
+            <circle cx="120" cy="132" r="95" fill="url(#gl-${uid})"/>
+            <circle cx="120" cy="132" r="64" fill="#070b1e" fill-opacity="0.55" stroke="${r.color}" stroke-width="2.5" stroke-opacity="0.7"/>
+            <circle cx="120" cy="132" r="54" fill="none" stroke="${r.color}" stroke-width="1" stroke-dasharray="5 5" stroke-opacity="0.5"/>
+            <text x="120" y="152" text-anchor="middle" font-size="60">${r.icon}</text>
+            <path d="M24 236 L216 236" stroke="${r.color}" stroke-opacity="0.45" stroke-width="1.5"/>
+            <text x="120" y="268" text-anchor="middle" fill="#fef3c7" font-size="21" font-weight="800" font-family="Noto Sans Thai, sans-serif">${escapeHtml(r.name)}</text>
+            <text x="120" y="292" text-anchor="middle" fill="${r.color}" font-size="13" font-weight="600" font-family="sans-serif">${escapeHtml(r.en)}</text>
+            <rect x="8" y="8" width="224" height="304" rx="14" fill="none" stroke="${r.color}" stroke-opacity="0.45" stroke-width="2"/>
           </svg>
-        </div>
-      `;
+        </div>`;
     }
 
-    const savedPrefs = (() => {
-      try { return JSON.parse(localStorage.getItem('kcl_prefs') || 'null'); } catch { return null; }
-    })();
-    const tabSession = (() => {
-      try { return JSON.parse(sessionStorage.getItem('kcl_tab_session') || 'null'); } catch { return null; }
-    })();
+    const savedPrefs = (() => { try { return JSON.parse(localStorage.getItem('kcl_prefs') || 'null'); } catch { return null; } })();
+    const tabSession = (() => { try { return JSON.parse(sessionStorage.getItem('kcl_tab_session') || 'null'); } catch { return null; } })();
 
     const state = {
       myId: tabSession?.myId || `p_${Math.random().toString(36).slice(2, 10)}`,
@@ -561,6 +444,9 @@
       botSoloCount: 7,
 
       view: 'home',
+      lobbyRoleTab: 'village',
+      howtoTab: 'all',
+      witchMode: 'heal',
       isHost: false,
       hostPeerReady: false,
       isJoining: false,
@@ -577,14 +463,14 @@
       try {
         sessionStorage.setItem('kcl_tab_session', JSON.stringify({ myId: state.myId, myToken: state.myToken }));
         localStorage.setItem('kcl_prefs', JSON.stringify({ nickname: state.nickname, avatarId: state.avatarId }));
-      } catch { /* ignore */ }
+      } catch {}
     }
     saveSession();
 
     try {
       const urlCode = new URLSearchParams(window.location.search).get('room');
       if (urlCode) state.joinCode = extractRoomCode(urlCode);
-    } catch { /* ignore */ }
+    } catch {}
 
     let toastTimer = null;
     function notify(msg) {
@@ -601,7 +487,7 @@
     let clientConn = null;
     let keepAliveTimer = null;
     let joinRetryTimer = null;
-    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kcl_p2p_channel_v2') : null;
+    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kcl_p2p_channel_v3') : null;
 
     function waitForPeerLib(maxWaitMs = 4500) {
       return new Promise((resolve) => {
@@ -615,29 +501,19 @@
     }
 
     function cleanupNetwork() {
-      clearInterval(keepAliveTimer);
-      clearTimeout(joinRetryTimer);
-      keepAliveTimer = null;
-      joinRetryTimer = null;
-      hostConns.clear();
-      connToPlayer.clear();
-      state.hostPeerReady = false;
-      state.isJoining = false;
+      clearInterval(keepAliveTimer); clearTimeout(joinRetryTimer);
+      keepAliveTimer = null; joinRetryTimer = null;
+      hostConns.clear(); connToPlayer.clear();
+      state.hostPeerReady = false; state.isJoining = false;
       if (clientConn) { try { clientConn.close(); } catch {} clientConn = null; }
       if (peer) { try { peer.destroy(); } catch {} peer = null; }
     }
 
     function sendToHost(msg) {
       const payload = { ...msg, playerId: state.myId, msgId: `${state.myId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}` };
-      if (state.isHost) {
-        handleHostMessage(state.myId, payload);
-        return;
-      }
+      if (state.isHost) { handleHostMessage(state.myId, payload); return; }
       if (clientConn && clientConn.open) {
-        try {
-          clientConn.send(payload);
-          return;
-        } catch { /* fallback below */ }
+        try { clientConn.send(payload); return; } catch {}
       }
       if (bc && state.viewRoom?.code && state.connStatus.includes('ข้ามแท็บ')) {
         bc.postMessage({ dir: 'c2h', roomCode: state.viewRoom.code, senderId: state.myId, msg: payload });
@@ -645,39 +521,53 @@
       }
       notify('การเชื่อมต่อขาดหาย กำลังเชื่อมต่อห้องใหม่อัตโนมัติ...');
       if (state.viewRoom?.code) {
-        state.joinCode = state.viewRoom.code;
-        state.reconnectToken = state.myToken;
-        joinRoom();
+        state.joinCode = state.viewRoom.code; state.reconnectToken = state.myToken; joinRoom();
       }
     }
 
     function getSanitizedStateFor(room, playerId, includeAvatars = false) {
       const me = room.players.find((p) => p.id === playerId);
       const isSummary = room.phase === 'summary';
-      const isWolf = me?.trueRole === 'werewolf';
+      const isWolfPack = me && WOLF_PACK_ROLES.has(me.trueRole);
+      const isMason = me && me.trueRole === 'mason';
 
       const wolfVoteCounts = {};
-      if (room.phase === 'night' && isWolf) {
-        Object.values(room.nightActions.wolfVotes || {}).forEach((tId) => {
-          if (tId) wolfVoteCounts[tId] = (wolfVoteCounts[tId] || 0) + 1;
+      if (room.phase === 'night' && isWolfPack) {
+        Object.entries(room.nightActions.wolfVotes || {}).forEach(([wId, tId]) => {
+          if (!tId) return;
+          const voter = room.players.find((x) => x.id === wId);
+          const weight = voter?.trueRole === 'alpha_wolf' ? 2 : 1;
+          wolfVoteCounts[tId] = (wolfVoteCounts[tId] || 0) + weight;
         });
       }
 
       const dayVoteCounts = {};
       let abstainCount = 0;
+      let totalVotedCount = 0;
       if (room.phase === 'vote' || room.phase === 'voteResult') {
         const src = room.phase === 'vote' ? room.dayVotes : room.lastDayVotes;
         Object.values(src || {}).forEach((tId) => {
+          if (!tId) return;
+          totalVotedCount += 1;
           if (tId === 'abstain') abstainCount += 1;
-          else if (tId) dayVoteCounts[tId] = (dayVoteCounts[tId] || 0) + 1;
+          else dayVoteCounts[tId] = (dayVoteCounts[tId] || 0) + 1;
         });
       }
 
       let myNightSelection = null;
       if (me && room.phase === 'night') {
-        if (me.trueRole === 'werewolf') myNightSelection = room.nightActions.wolfVotes[me.id] || null;
+        if (isWolfPack) myNightSelection = room.nightActions.wolfVotes[me.id] || null;
         else if (me.perceivedRole === 'seer') myNightSelection = room.nightActions.seerTargets[me.id] || null;
         else if (me.perceivedRole === 'herbalist') myNightSelection = room.nightActions.herbalistTargets[me.id] || null;
+        else if (me.trueRole === 'witch') myNightSelection = room.nightActions.witchActions[me.id]?.targetId || null;
+        else if (me.trueRole === 'hunter') myNightSelection = me.hunterTargetId || null;
+        else if (me.trueRole === 'aura_seer') myNightSelection = room.nightActions.auraTargets[me.id] || null;
+        else if (me.trueRole === 'lawyer') myNightSelection = room.nightActions.lawyerTargets[me.id] || null;
+        else if (me.trueRole === 'old_crone') myNightSelection = room.nightActions.croneTargets[me.id] || null;
+        else if (me.trueRole === 'necromancer') myNightSelection = room.nightActions.necroTargets[me.id] || null;
+        else if (me.trueRole === 'sorcerer') myNightSelection = room.nightActions.sorcererTargets[me.id] || null;
+        else if (me.trueRole === 'murderer') myNightSelection = room.nightActions.murdererTargets[me.id] || null;
+        else if (me.trueRole === 'arsonist') myNightSelection = room.nightActions.arsonistActions[me.id]?.targetId || null;
       }
 
       return {
@@ -691,12 +581,14 @@
         roleConfigMode: room.roleConfigMode,
         customRoles: room.customRoles,
         publicAnnouncement: room.publicAnnouncement,
+        wolfFrenzy: room.wolfFrenzy,
         winner: room.winner,
         nightLogs: isSummary ? room.nightLogs : [],
         chat: room.chat,
         wolfVoteCounts,
         dayVoteCounts,
         abstainCount,
+        totalVotedCount,
         myNightSelection,
         myDayVote: me ? (room.dayVotes[me.id] || null) : null,
         me: me ? {
@@ -704,21 +596,30 @@
           token: me.token,
           alive: me.alive,
           ready: me.ready,
+          silenced: Boolean(me.silenced),
           perceivedRole: me.perceivedRole,
-          trueRole: isSummary || isWolf ? me.trueRole : undefined,
+          trueRole: isSummary || isWolfPack ? me.trueRole : undefined,
           privateHistory: me.privateHistory,
           lastProtectedId: me.lastProtectedId,
+          lastLawyerId: me.lastLawyerId,
+          hunterTargetId: me.hunterTargetId,
+          witchHealLeft: me.witchHealLeft,
+          witchKillLeft: me.witchKillLeft,
+          necroUsed: me.necroUsed,
+          dousedIds: me.trueRole === 'arsonist' ? [...(me.dousedIds || [])] : [],
+          arsonIgniting: me.trueRole === 'arsonist' && room.nightActions.arsonistActions[me.id]?.mode === 'ignite',
         } : null,
         players: room.players.map((p) => ({
           id: p.id,
           name: p.name,
           avatarId: p.avatarId,
-          hasCustomAvatar: Boolean(p.customAvatar),
           customAvatar: includeAvatars ? p.customAvatar : undefined,
           isBot: p.isBot,
           ready: p.ready,
           alive: p.alive,
-          isWolfMate: isWolf && p.trueRole === 'werewolf',
+          silenced: Boolean(p.silenced),
+          isWolfMate: isWolfPack && WOLF_PACK_ROLES.has(p.trueRole),
+          isMasonMate: isMason && p.trueRole === 'mason',
           trueRole: isSummary ? p.trueRole : undefined,
           perceivedRole: isSummary ? p.perceivedRole : undefined,
         })),
@@ -727,11 +628,11 @@
 
     function applyIncomingState(incoming) {
       if (!incoming) return;
-      (incoming.players || []).forEach((p) => {
-        if (p.customAvatar) state.avatarCache[p.id] = p.customAvatar;
-      });
-      if (incoming.serverNow) {
-        state.clockOffsetMs = incoming.serverNow - Date.now();
+      (incoming.players || []).forEach((p) => { if (p.customAvatar) state.avatarCache[p.id] = p.customAvatar; });
+      if (incoming.serverNow) state.clockOffsetMs = incoming.serverNow - Date.now();
+      if (incoming.me?.perceivedRole === 'witch') {
+        if (state.witchMode === 'heal' && incoming.me.witchHealLeft <= 0 && incoming.me.witchKillLeft > 0) state.witchMode = 'kill';
+        else if (state.witchMode === 'kill' && incoming.me.witchKillLeft <= 0 && incoming.me.witchHealLeft > 0) state.witchMode = 'heal';
       }
 
       const prevPhase = state.viewRoom?.phase;
@@ -747,48 +648,28 @@
         else if (incoming.phase === 'dawn') Sound.play('day');
         else if (incoming.phase === 'vote') Sound.play('vote');
       }
-
       render();
     }
 
     function broadcastChatOnly(chatItem) {
       if (!state.isHost || !state.hostRoom) return;
-      if (state.viewRoom) {
-        state.viewRoom.chat = state.hostRoom.chat;
-        appendChatToDom(chatItem);
-      }
-      hostConns.forEach((conn) => {
-        if (conn && conn.open) {
-          try { conn.send({ type: 'CHAT_PUSH', item: chatItem }); } catch {}
-        }
-      });
-      if (bc && !state.hostRoom.isSoloDemo) {
-        bc.postMessage({ dir: 'h2c_chat', roomCode: state.hostRoom.code, item: chatItem });
-      }
+      if (state.viewRoom) { state.viewRoom.chat = state.hostRoom.chat; appendChatToDom(chatItem); }
+      hostConns.forEach((conn) => { if (conn && conn.open) { try { conn.send({ type: 'CHAT_PUSH', item: chatItem }); } catch {} } });
+      if (bc && !state.hostRoom.isSoloDemo) bc.postMessage({ dir: 'h2c_chat', roomCode: state.hostRoom.code, item: chatItem });
     }
 
     function broadcastHostState(includeAvatars = false) {
       if (!state.isHost || !state.hostRoom) return;
-      const hostSnap = getSanitizedStateFor(state.hostRoom, state.myId, true);
-      applyIncomingState(hostSnap);
-
+      applyIncomingState(getSanitizedStateFor(state.hostRoom, state.myId, true));
       hostConns.forEach((conn, pId) => {
         if (conn && conn.open) {
-          try {
-            conn.send({ type: 'STATE', state: getSanitizedStateFor(state.hostRoom, pId, includeAvatars) });
-          } catch {}
+          try { conn.send({ type: 'STATE', state: getSanitizedStateFor(state.hostRoom, pId, includeAvatars) }); } catch {}
         }
       });
-
       if (bc && !state.hostRoom.isSoloDemo) {
         state.hostRoom.players.forEach((p) => {
           if (!p.isBot && p.id !== state.myId) {
-            bc.postMessage({
-              dir: 'h2c',
-              roomCode: state.hostRoom.code,
-              targetId: p.id,
-              state: getSanitizedStateFor(state.hostRoom, p.id, includeAvatars),
-            });
+            bc.postMessage({ dir: 'h2c', roomCode: state.hostRoom.code, targetId: p.id, state: getSanitizedStateFor(state.hostRoom, p.id, includeAvatars) });
           }
         });
       }
@@ -811,6 +692,26 @@
       };
     }
 
+    function makeNewPlayer(id, token, name, avatarId, customAvatar, isBot = false) {
+      return {
+        id, token, name, avatarId, customAvatar, isBot,
+        ready: isBot, alive: true, silenced: false,
+        trueRole: 'villager', perceivedRole: 'villager',
+        privateHistory: [], lastProtectedId: null, lastLawyerId: null,
+        hunterTargetId: null, witchHealLeft: 1, witchKillLeft: 1,
+        necroUsed: false, dousedIds: [], lunaticCache: {},
+      };
+    }
+
+    function emptyNightActions() {
+      return {
+        wolfVotes: {}, seerTargets: {}, herbalistTargets: {},
+        witchActions: {}, auraTargets: {}, lawyerTargets: {},
+        croneTargets: {}, necroTargets: {}, sorcererTargets: {},
+        murdererTargets: {}, arsonistActions: {},
+      };
+    }
+
     async function createRoom(isSoloDemo = false) {
       Sound.play('click');
       cleanupNetwork();
@@ -818,273 +719,134 @@
 
       const code = genCode(6);
       const cleanName = (state.nickname || 'นักเดินทาง').trim().slice(0, 18) || 'นักเดินทาง';
-      const players = [{
-        id: state.myId,
-        token: state.myToken,
-        name: cleanName,
-        avatarId: state.avatarId,
-        customAvatar: state.customAvatar,
-        isBot: false,
-        ready: true,
-        alive: true,
-        trueRole: 'villager',
-        perceivedRole: 'villager',
-        privateHistory: [],
-        lastProtectedId: null,
-        lunaticCache: {},
-      }];
+      const hostP = makeNewPlayer(state.myId, state.myToken, cleanName, state.avatarId, state.customAvatar, false);
+      hostP.ready = true;
+      const players = [hostP];
 
       if (isSoloDemo) {
         const total = Math.max(2, Math.min(12, state.botSoloCount));
         for (let i = 1; i < total; i += 1) {
-          players.push({
-            id: `bot_${i}_${genCode(4)}`,
-            token: `BOT_${i}`,
-            name: `${BOT_NAMES[(i - 1) % BOT_NAMES.length]} (บอต)`,
-            avatarId: (state.avatarId + i) % CHARACTERS.length,
-            customAvatar: null,
-            isBot: true,
-            ready: true,
-            alive: true,
-            trueRole: 'villager',
-            perceivedRole: 'villager',
-            privateHistory: [],
-            lastProtectedId: null,
-            lunaticCache: {},
-          });
+          players.push(makeNewPlayer(`bot_${i}_${genCode(4)}`, `BOT_${i}`, `${BOT_NAMES[(i - 1) % BOT_NAMES.length]} (บอต)`, (state.avatarId + i) % CHARACTERS.length, null, true));
         }
       }
 
-      state.isHost = true;
-      state.hostPeerReady = false;
-      state.phaseLock = '';
+      state.isHost = true; state.hostPeerReady = false; state.phaseLock = '';
       state.hostRoom = {
-        code,
-        isSoloDemo,
-        hostId: state.myId,
-        phase: 'lobby',
-        dayNumber: 0,
-        phaseEndsAt: 0,
-        roleConfigMode: 'auto',
-        customRoles: getAutoRoleCounts(players.length),
-        players,
-        nightActions: { wolfVotes: {}, seerTargets: {}, herbalistTargets: {} },
-        dayVotes: {},
-        lastDayVotes: {},
-        publicAnnouncement: '',
-        nightLogs: [],
-        chat: [{
-          id: `sys_${Date.now()}`,
-          senderName: 'ระบบ',
-          text: isSoloDemo
-            ? 'ยินดีต้อนรับสู่โหมดฝึกเล่นกับบอตคนเดียว! ปรับจำนวนคนหรือกดเริ่มเกมได้ทันที'
-            : `สร้างห้อง ${code} สำเร็จ! รอสัญลักษณ์สีเขียว “ออนไลน์พร้อมรับเพื่อน” แล้วส่งรหัสให้เพื่อนได้เลย`,
-        }],
+        code, isSoloDemo, hostId: state.myId, phase: 'lobby', dayNumber: 0, phaseEndsAt: 0,
+        roleConfigMode: 'auto', customRoles: getAutoRoleCounts(players.length), players,
+        nightActions: emptyNightActions(), dayVotes: {}, lastDayVotes: {},
+        lawyerProtectedIds: [], wolfFrenzy: false, publicAnnouncement: '', nightLogs: [],
+        chat: [{ id: `sys_${Date.now()}`, senderName: 'ระบบ', text: isSoloDemo ? 'โหมดฝึกกับบอตพร้อมแล้ว! เลือกชุดบทบาทจาก 22 บทบาทแล้วกดเริ่มเกมได้เลย' : `สร้างห้อง ${code} สำเร็จ! รอขึ้น 🟢 ออนไลน์พร้อมรับเพื่อน แล้วส่งรหัสให้เพื่อนได้เลย` }],
         winner: null,
       };
 
       state.view = 'lobby';
       state.connStatus = isSoloDemo ? 'โหมดฝึกกับบอตคนเดียว' : '🟡 กำลังเปิดห้องออนไลน์...';
       broadcastHostState(true);
-
-      if (isSoloDemo) {
-        notify('เปิดห้องฝึกกับบอตแล้ว');
-        return;
-      }
+      if (isSoloDemo) { notify('เปิดห้องฝึกกับบอตแล้ว'); return; }
 
       const peerLoaded = await waitForPeerLib();
       if (!peerLoaded || !state.isHost || state.hostRoom?.code !== code) {
         state.connStatus = '⚠️ โหลด PeerJS ไม่สำเร็จ (เล่นได้เฉพาะแท็บเดียวกัน)';
-        updateTopBar();
-        return;
+        updateTopBar(); return;
       }
 
       try {
         peer = new window.Peer(`kcl-room-${code}`, PEER_OPTIONS);
-
         peer.on('open', () => {
           state.hostPeerReady = true;
           state.connStatus = '🟢 ออนไลน์พร้อมรับเพื่อน (WebRTC)';
-          notify(`ห้อง ${code} ออนไลน์แล้ว! ส่งให้เพื่อนเข้าได้เลย`);
-          updateTopBar();
-          render();
+          notify(`ห้อง ${code} ออนไลน์แล้ว!`);
+          updateTopBar(); render();
         });
-
         peer.on('connection', (conn) => {
           conn.on('data', (msg) => {
             if (!msg) return;
-            if (msg.type === 'PING') {
-              try { conn.send({ type: 'PONG' }); } catch {}
-              return;
-            }
+            if (msg.type === 'PING') { try { conn.send({ type: 'PONG' }); } catch {} return; }
             if (msg.type === 'JOIN' && msg.playerId) {
-              hostConns.set(msg.playerId, conn);
-              connToPlayer.set(conn, msg.playerId);
-              handleHostMessage(msg.playerId, msg, conn);
-              return;
+              hostConns.set(msg.playerId, conn); connToPlayer.set(conn, msg.playerId);
+              handleHostMessage(msg.playerId, msg, conn); return;
             }
             const realSenderId = msg.playerId || connToPlayer.get(conn);
             if (realSenderId) handleHostMessage(realSenderId, msg, conn);
           });
-
           conn.on('close', () => {
-            const pid = connToPlayer.get(conn);
-            connToPlayer.delete(conn);
+            const pid = connToPlayer.get(conn); connToPlayer.delete(conn);
             if (pid && hostConns.get(pid) === conn) hostConns.delete(pid);
           });
         });
-
         peer.on('disconnected', () => {
-          state.connStatus = '🟡 กำลังเชื่อมต่อเซิร์ฟเวอร์กลางใหม่...';
-          updateTopBar();
+          state.connStatus = '🟡 กำลังเชื่อมต่อเซิร์ฟเวอร์กลางใหม่...'; updateTopBar();
           try { if (peer && !peer.destroyed) peer.reconnect(); } catch {}
         });
-
         peer.on('error', (err) => {
-          if (err?.type === 'unavailable-id') {
-            notify('รหัสห้องซ้ำ กำลังสุ่มรหัสใหม่...');
-            createRoom(false);
-          } else {
-            state.connStatus = '🟠 เครือข่ายไม่เสถียร (ยังเล่นข้ามแท็บได้)';
-            updateTopBar();
-          }
+          if (err?.type === 'unavailable-id') createRoom(false);
+          else { state.connStatus = '🟠 เครือข่ายไม่เสถียร'; updateTopBar(); }
         });
-      } catch {
-        state.connStatus = '🟠 โหมดในเครื่อง / ข้ามแท็บ';
-        updateTopBar();
-      }
+      } catch { state.connStatus = '🟠 โหมดในเครื่อง / ข้ามแท็บ'; updateTopBar(); }
     }
 
     async function joinRoom() {
       Sound.play('click');
       const inpEl = document.getElementById('inp-join-code');
-      const rawCode = inpEl ? inpEl.value : state.joinCode;
-      const code = extractRoomCode(rawCode);
+      const code = extractRoomCode(inpEl ? inpEl.value : state.joinCode);
       state.joinCode = code;
-
-      if (code.length !== 6) {
-        notify('กรุณากรอกรหัสห้อง 6 ตัวอักษรให้ครบ');
-        return;
-      }
+      if (code.length !== 6) { notify('กรุณากรอกรหัสห้อง 6 ตัวอักษรให้ครบ'); return; }
 
       const tokEl = document.getElementById('inp-reconnect-token');
       if (tokEl) state.reconnectToken = tokEl.value.trim().toUpperCase();
       const nickEl = document.getElementById('inp-nickname');
       if (nickEl && nickEl.value.trim()) state.nickname = nickEl.value.trim();
 
-      cleanupNetwork();
-      saveSession();
-      state.isHost = false;
-      state.isJoining = true;
-      state.connStatus = `🟡 กำลังเชื่อมต่อห้อง ${code}...`;
+      cleanupNetwork(); saveSession();
+      state.isHost = false; state.isJoining = true; state.connStatus = `🟡 กำลังเชื่อมต่อห้อง ${code}...`;
       render();
 
       const joinPayload = {
-        type: 'JOIN',
-        playerId: state.myId,
-        token: state.reconnectToken || state.myToken,
+        type: 'JOIN', playerId: state.myId, token: state.reconnectToken || state.myToken,
         name: (state.nickname || 'นักเดินทาง').trim().slice(0, 18) || 'นักเดินทาง',
-        avatarId: state.avatarId,
-        customAvatar: state.customAvatar,
+        avatarId: state.avatarId, customAvatar: state.customAvatar,
       };
-
-      if (bc) {
-        bc.postMessage({ dir: 'c2h', roomCode: code, senderId: state.myId, msg: joinPayload });
-      }
+      if (bc) bc.postMessage({ dir: 'c2h', roomCode: code, senderId: state.myId, msg: joinPayload });
 
       const peerLoaded = await waitForPeerLib();
       if (!state.isJoining) return;
-      if (!peerLoaded) {
-        state.isJoining = false;
-        state.connStatus = 'เชื่อมต่อไม่สำเร็จ';
-        notify('ไม่สามารถโหลดระบบเชื่อมต่อออนไลน์ได้ กรุณารีเฟรชหน้าเว็บ');
-        render();
-        return;
-      }
+      if (!peerLoaded) { state.isJoining = false; notify('โหลดระบบออนไลน์ไม่สำเร็จ กรุณารีเฟรช'); render(); return; }
 
-      let attempt = 0;
-      const maxAttempts = 3;
-      let openGuard = null;
-
+      let attempt = 0; const maxAttempts = 3; let openGuard = null;
       const tryConnect = () => {
         if (!state.isJoining) return;
-        clearTimeout(openGuard);
-        clearTimeout(joinRetryTimer);
+        clearTimeout(openGuard); clearTimeout(joinRetryTimer);
         attempt += 1;
-        state.connStatus = attempt === 1
-          ? `🟡 กำลังเชื่อมต่อห้อง ${code}...`
-          : `🟡 กำลังลองเชื่อมต่อใหม่ (${attempt}/${maxAttempts})...`;
+        state.connStatus = attempt === 1 ? `🟡 กำลังเชื่อมต่อห้อง ${code}...` : `🟡 ลองเชื่อมต่อใหม่ (${attempt}/${maxAttempts})...`;
         updateTopBar();
-
         try {
           if (clientConn) { try { clientConn.close(); } catch {} }
           const conn = peer.connect(`kcl-room-${code}`, { reliable: true, serialization: 'json' });
           clientConn = conn;
-
           let opened = false;
           openGuard = setTimeout(() => {
             if (!opened && state.isJoining) {
-              if (attempt < maxAttempts) {
-                tryConnect();
-              } else {
-                state.isJoining = false;
-                state.connStatus = 'เชื่อมต่อไม่สำเร็จ';
-                notify(`ไม่พบห้อง ${code} — ให้เจ้าของห้องเช็กว่าขึ้น 🟢 ออนไลน์แล้ว และรหัสถูกต้อง`);
-                render();
-              }
+              if (attempt < maxAttempts) tryConnect();
+              else { state.isJoining = false; state.connStatus = 'เชื่อมต่อไม่สำเร็จ'; notify(`ไม่พบห้อง ${code} — ให้เจ้าของห้องเช็กว่าขึ้น 🟢 ออนไลน์แล้ว`); render(); }
             }
           }, 4000);
-
           conn.on('open', () => {
-            opened = true;
-            clearTimeout(openGuard);
-            state.connStatus = '🟢 เชื่อมต่อห้องแล้ว (WebRTC)';
-            updateTopBar();
+            opened = true; clearTimeout(openGuard);
+            state.connStatus = '🟢 เชื่อมต่อห้องแล้ว (WebRTC)'; updateTopBar();
             conn.send(joinPayload);
-
             clearInterval(keepAliveTimer);
-            keepAliveTimer = setInterval(() => {
-              if (clientConn && clientConn.open) {
-                try { clientConn.send({ type: 'PING' }); } catch {}
-              }
-            }, 9000);
+            keepAliveTimer = setInterval(() => { if (clientConn && clientConn.open) { try { clientConn.send({ type: 'PING' }); } catch {} } }, 9000);
           });
-
           conn.on('data', (data) => {
-            if (!data) return;
-            if (data.type === 'PONG') return;
-            if (data.type === 'STATE') {
-              clearTimeout(openGuard);
-              applyIncomingState(data.state);
-            } else if (data.type === 'CHAT_PUSH' && state.viewRoom) {
-              state.viewRoom.chat = [...(state.viewRoom.chat || []).slice(-60), data.item];
-              appendChatToDom(data.item);
-            } else if (data.type === 'ERROR') {
-              clearTimeout(openGuard);
-              state.isJoining = false;
-              notify(data.message);
-              render();
-            }
+            if (!data || data.type === 'PONG') return;
+            if (data.type === 'STATE') { clearTimeout(openGuard); applyIncomingState(data.state); }
+            else if (data.type === 'CHAT_PUSH' && state.viewRoom) { state.viewRoom.chat = [...(state.viewRoom.chat || []).slice(-60), data.item]; appendChatToDom(data.item); }
+            else if (data.type === 'ERROR') { clearTimeout(openGuard); state.isJoining = false; notify(data.message); render(); }
           });
-
-          conn.on('close', () => {
-            if (state.view !== 'home' && !state.isHost) {
-              state.connStatus = '🟠 สัญญาณหลุด กำลังต่อใหม่...';
-              updateTopBar();
-            }
-          });
-
-          conn.on('error', () => {
-            clearTimeout(openGuard);
-            if (state.isJoining && attempt < maxAttempts) {
-              joinRetryTimer = setTimeout(tryConnect, 1200);
-            }
-          });
-        } catch {
-          if (state.isJoining && attempt < maxAttempts) {
-            joinRetryTimer = setTimeout(tryConnect, 1200);
-          }
-        }
+          conn.on('close', () => { if (state.view !== 'home' && !state.isHost) { state.connStatus = '🟠 สัญญาณหลุด กำลังต่อใหม่...'; updateTopBar(); } });
+          conn.on('error', () => { clearTimeout(openGuard); if (state.isJoining && attempt < maxAttempts) joinRetryTimer = setTimeout(tryConnect, 1200); });
+        } catch { if (state.isJoining && attempt < maxAttempts) joinRetryTimer = setTimeout(tryConnect, 1200); }
       };
 
       try {
@@ -1093,21 +855,11 @@
         peer.on('error', (err) => {
           if (err?.type === 'peer-unavailable' && state.isJoining) {
             clearTimeout(openGuard);
-            if (attempt < maxAttempts) {
-              joinRetryTimer = setTimeout(tryConnect, 1500);
-            } else {
-              state.isJoining = false;
-              state.connStatus = 'ไม่พบห้อง';
-              notify(`ไม่พบห้องรหัส ${code} (อาจยังเปิดห้องไม่เสร็จหรือพิมพ์รหัสผิด)`);
-              render();
-            }
+            if (attempt < maxAttempts) joinRetryTimer = setTimeout(tryConnect, 1500);
+            else { state.isJoining = false; state.connStatus = 'ไม่พบห้อง'; notify(`ไม่พบห้องรหัส ${code}`); render(); }
           }
         });
-      } catch {
-        state.isJoining = false;
-        notify('เกิดข้อผิดพลาดในการเชื่อมต่อ');
-        render();
-      }
+      } catch { state.isJoining = false; notify('เกิดข้อผิดพลาดในการเชื่อมต่อ'); render(); }
     }
 
     const seenMsgIds = new Set();
@@ -1117,10 +869,7 @@
       if (msg.msgId) {
         if (seenMsgIds.has(msg.msgId)) return;
         seenMsgIds.add(msg.msgId);
-        if (seenMsgIds.size > 400) {
-          const first = seenMsgIds.values().next().value;
-          seenMsgIds.delete(first);
-        }
+        if (seenMsgIds.size > 400) seenMsgIds.delete(seenMsgIds.values().next().value);
       }
 
       if (msg.type === 'JOIN') {
@@ -1128,57 +877,50 @@
         if (existingByToken) {
           existingByToken.id = msg.playerId;
           if (msg.name) existingByToken.name = String(msg.name).slice(0, 18);
-          if (directConn) {
-            hostConns.set(msg.playerId, directConn);
-            connToPlayer.set(directConn, msg.playerId);
-          }
-          broadcastHostState(true);
-          return;
+          if (directConn) { hostConns.set(msg.playerId, directConn); connToPlayer.set(directConn, msg.playerId); }
+          broadcastHostState(true); return;
         }
         if (room.phase !== 'lobby') {
           const c = directConn || hostConns.get(msg.playerId);
           if (c && c.open) c.send({ type: 'ERROR', message: 'เกมเริ่มไปแล้ว กรุณาใช้รหัสกู้ที่นั่งเพื่อกลับเข้าห้อง' });
           return;
         }
-        const existingById = room.players.find((p) => p.id === msg.playerId);
-        if (!existingById) {
-          room.players.push({
-            id: msg.playerId,
-            token: msg.token || genCode(8),
-            name: (msg.name || 'ผู้เล่น').slice(0, 18),
-            avatarId: msg.avatarId ?? 0,
-            customAvatar: msg.customAvatar || null,
-            isBot: false,
-            ready: false,
-            alive: true,
-            trueRole: 'villager',
-            perceivedRole: 'villager',
-            privateHistory: [],
-            lastProtectedId: null,
-            lunaticCache: {},
-          });
+        if (!room.players.some((p) => p.id === msg.playerId)) {
+          room.players.push(makeNewPlayer(msg.playerId, msg.token || genCode(8), (msg.name || 'ผู้เล่น').slice(0, 18), msg.avatarId ?? 0, msg.customAvatar || null, false));
         }
-        broadcastHostState(true);
-        return;
+        broadcastHostState(true); return;
       }
 
       if (msg.type === 'TOGGLE_READY') {
         const p = room.players.find((x) => x.id === senderId);
-        if (p && room.phase === 'lobby') {
-          p.ready = !p.ready;
-          broadcastHostState(false);
-        }
+        if (p && room.phase === 'lobby') { p.ready = !p.ready; broadcastHostState(false); }
         return;
       }
 
       if (msg.type === 'NIGHT_ACTION') {
         const p = room.players.find((x) => x.id === senderId);
         if (!p || !p.alive || room.phase !== 'night') return;
+
+        if (p.trueRole === 'arsonist' && msg.mode === 'ignite') {
+          if ((p.dousedIds || []).length > 0) {
+            room.nightActions.arsonistActions[p.id] = { mode: 'ignite', targetId: null };
+            broadcastHostState(false);
+          }
+          return;
+        }
+
+        if (p.trueRole === 'necromancer') {
+          if (p.necroUsed) return;
+          const deadTarget = room.players.find((x) => x.id === msg.targetId && !x.alive);
+          if (deadTarget) { room.nightActions.necroTargets[p.id] = deadTarget.id; broadcastHostState(false); }
+          return;
+        }
+
         const target = room.players.find((x) => x.id === msg.targetId && x.alive);
         if (!target) return;
 
-        if (p.trueRole === 'werewolf') {
-          if (target.trueRole === 'werewolf') return;
+        if (WOLF_PACK_ROLES.has(p.trueRole)) {
+          if (WOLF_PACK_ROLES.has(target.trueRole)) return;
           room.nightActions.wolfVotes[p.id] = target.id;
         } else if (p.perceivedRole === 'seer') {
           if (target.id === p.id) return;
@@ -1186,6 +928,32 @@
         } else if (p.perceivedRole === 'herbalist') {
           if (target.id === p.lastProtectedId) return;
           room.nightActions.herbalistTargets[p.id] = target.id;
+        } else if (p.trueRole === 'witch') {
+          const mode = msg.mode === 'kill' ? 'kill' : 'heal';
+          if (mode === 'heal' && p.witchHealLeft <= 0) return;
+          if (mode === 'kill' && (p.witchKillLeft <= 0 || target.id === p.id)) return;
+          room.nightActions.witchActions[p.id] = { mode, targetId: target.id };
+        } else if (p.trueRole === 'hunter') {
+          if (target.id === p.id) return;
+          p.hunterTargetId = target.id;
+        } else if (p.trueRole === 'aura_seer') {
+          if (target.id === p.id) return;
+          room.nightActions.auraTargets[p.id] = target.id;
+        } else if (p.trueRole === 'lawyer') {
+          if (target.id === p.lastLawyerId) return;
+          room.nightActions.lawyerTargets[p.id] = target.id;
+        } else if (p.trueRole === 'old_crone') {
+          if (target.id === p.id) return;
+          room.nightActions.croneTargets[p.id] = target.id;
+        } else if (p.trueRole === 'sorcerer') {
+          if (target.id === p.id) return;
+          room.nightActions.sorcererTargets[p.id] = target.id;
+        } else if (p.trueRole === 'murderer') {
+          if (target.id === p.id) return;
+          room.nightActions.murdererTargets[p.id] = target.id;
+        } else if (p.trueRole === 'arsonist') {
+          if (target.id === p.id) return;
+          room.nightActions.arsonistActions[p.id] = { mode: 'douse', targetId: target.id };
         }
         broadcastHostState(false);
         return;
@@ -1204,7 +972,7 @@
       if (msg.type === 'CHAT') {
         const p = room.players.find((x) => x.id === senderId);
         if (!p) return;
-        if (room.phase !== 'lobby' && !p.alive) return;
+        if (room.phase !== 'lobby' && (!p.alive || p.silenced)) return;
         const text = String(msg.text || '').trim().slice(0, 160);
         if (!text) return;
         const item = { id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, senderName: p.name, text };
@@ -1216,23 +984,15 @@
     function startGame() {
       const room = state.hostRoom;
       if (!state.isHost || !room) return;
-      if (room.players.length < 2) {
-        notify('ต้องมีผู้เล่นอย่างน้อย 2 คน (กด + เพิ่มบอต ได้เลย)');
-        return;
-      }
+      if (room.players.length < 2) { notify('ต้องมีผู้เล่นอย่างน้อย 2 คน (กด + เพิ่มบอต ได้เลย)'); return; }
       const unready = room.players.filter((p) => !p.isBot && !p.ready);
-      if (unready.length > 0) {
-        notify(`ยังมีเพื่อนที่ยังไม่กดพร้อม: ${unready.map((u) => u.name).join(', ')}`);
-        return;
-      }
+      if (unready.length > 0) { notify(`ยังมีเพื่อนที่ยังไม่กดพร้อม: ${unready.map((u) => u.name).join(', ')}`); return; }
 
       Sound.play('reveal');
       const n = room.players.length;
       const counts = room.roleConfigMode === 'custom' ? room.customRoles : getAutoRoleCounts(n);
       const pool = [];
-      Object.entries(counts).forEach(([rId, qty]) => {
-        for (let i = 0; i < qty; i += 1) pool.push(rId);
-      });
+      Object.entries(counts).forEach(([rId, qty]) => { for (let i = 0; i < (qty || 0); i += 1) pool.push(rId); });
       while (pool.length < n) pool.push('villager');
       const assigned = shuffle(pool.slice(0, n));
 
@@ -1240,12 +1000,11 @@
       const hasHerb = assigned.includes('herbalist');
 
       room.players.forEach((p, idx) => {
-        p.alive = true;
-        p.trueRole = assigned[idx];
-        p.perceivedRole = assigned[idx];
-        p.privateHistory = [];
-        p.lastProtectedId = null;
-        p.lunaticCache = {};
+        p.alive = true; p.silenced = false;
+        p.trueRole = assigned[idx]; p.perceivedRole = assigned[idx];
+        p.privateHistory = []; p.lastProtectedId = null; p.lastLawyerId = null;
+        p.hunterTargetId = null; p.witchHealLeft = 1; p.witchKillLeft = 1;
+        p.necroUsed = false; p.dousedIds = []; p.lunaticCache = {};
 
         if (p.trueRole === 'lunatic') {
           if (hasSeer && hasHerb) p.perceivedRole = Math.random() < 0.5 ? 'seer' : 'herbalist';
@@ -1255,17 +1014,43 @@
         }
       });
 
-      room.phase = 'reveal';
-      room.dayNumber = 1;
+      room.phase = 'reveal'; room.dayNumber = 1;
       room.phaseEndsAt = Date.now() + PHASE_DURATIONS.reveal * 1000;
-      room.nightActions = { wolfVotes: {}, seerTargets: {}, herbalistTargets: {} };
-      room.dayVotes = {};
-      room.lastDayVotes = {};
-      room.nightLogs = [];
-      room.winner = null;
+      room.nightActions = emptyNightActions();
+      room.dayVotes = {}; room.lastDayVotes = {}; room.lawyerProtectedIds = [];
+      room.wolfFrenzy = false; room.nightLogs = []; room.winner = null;
       room.publicAnnouncement = 'ราตรีกำลังจะเริ่มต้น โปรดจดจำบทบาทของตนเองไว้เป็นความลับ';
       state.phaseLock = '';
       broadcastHostState(false);
+    }
+
+    function applyDeathChain(room, initialDeadIds, deathReasonMap) {
+      const queue = [...initialDeadIds];
+      const finalDead = new Set(initialDeadIds);
+      const extraMsgs = [];
+
+      while (queue.length > 0) {
+        const dId = queue.shift();
+        const deadP = room.players.find((x) => x.id === dId);
+        if (!deadP) continue;
+        deadP.alive = false;
+
+        if (deadP.trueRole === 'wolf_cub') {
+          room.wolfFrenzy = true;
+          room.nightLogs.push('🦊 ลูกหมาป่าถูกกำจัด! คืนถัดไปฝูงหมาป่าจะคลั่งและโจมตีได้ 2 คน');
+        }
+
+        if (deadP.trueRole === 'hunter' && deadP.hunterTargetId) {
+          const shot = room.players.find((x) => x.id === deadP.hunterTargetId && x.alive && !finalDead.has(x.id));
+          if (shot) {
+            finalDead.add(shot.id);
+            queue.push(shot.id);
+            deathReasonMap[shot.id] = 'ถูกนายพรานยิงแก้แค้นก่อนสิ้นใจ';
+            extraMsgs.push(`🏹 “${shot.name}” ถูกยิงล้มตามไปด้วย!`);
+          }
+        }
+      }
+      return { finalDead: [...finalDead], extraMsgs };
     }
 
     function advancePhase() {
@@ -1276,22 +1061,42 @@
         Sound.play('night');
         room.phase = 'night';
         room.phaseEndsAt = Date.now() + PHASE_DURATIONS.night * 1000;
-        room.nightActions = { wolfVotes: {}, seerTargets: {}, herbalistTargets: {} };
-        room.publicAnnouncement = `คืนที่ ${room.dayNumber} — หมู่บ้านหลับใหล ผู้มีพลังจงเลือกเป้าหมาย`;
+        room.nightActions = emptyNightActions();
+        room.players.forEach((p) => { p.silenced = false; });
+        room.publicAnnouncement = room.wolfFrenzy
+          ? `คืนที่ ${room.dayNumber} (คืนหมาป่าคลั่ง!) — ผู้มีพลังจงเลือกเป้าหมาย`
+          : `คืนที่ ${room.dayNumber} — หมู่บ้านหลับใหล ผู้มีพลังจงเลือกเป้าหมาย`;
 
         const alive = room.players.filter((p) => p.alive);
+        const dead = room.players.filter((p) => !p.alive);
         alive.forEach((bot) => {
           if (!bot.isBot) return;
           const others = alive.filter((o) => o.id !== bot.id);
           if (!others.length) return;
-          if (bot.trueRole === 'werewolf') {
-            const prey = others.filter((o) => o.trueRole !== 'werewolf');
-            if (prey.length) room.nightActions.wolfVotes[bot.id] = prey[Math.floor(Math.random() * prey.length)].id;
-          } else if (bot.perceivedRole === 'seer') {
-            room.nightActions.seerTargets[bot.id] = others[Math.floor(Math.random() * others.length)].id;
-          } else if (bot.perceivedRole === 'herbalist') {
+          const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+          if (WOLF_PACK_ROLES.has(bot.trueRole)) {
+            const prey = others.filter((o) => !WOLF_PACK_ROLES.has(o.trueRole));
+            if (prey.length) room.nightActions.wolfVotes[bot.id] = pick(prey).id;
+          } else if (bot.perceivedRole === 'seer') room.nightActions.seerTargets[bot.id] = pick(others).id;
+          else if (bot.perceivedRole === 'herbalist') {
             const valid = alive.filter((o) => o.id !== bot.lastProtectedId);
-            if (valid.length) room.nightActions.herbalistTargets[bot.id] = valid[Math.floor(Math.random() * valid.length)].id;
+            if (valid.length) room.nightActions.herbalistTargets[bot.id] = pick(valid).id;
+          } else if (bot.trueRole === 'witch') {
+            if (bot.witchHealLeft > 0 && Math.random() < 0.45) room.nightActions.witchActions[bot.id] = { mode: 'heal', targetId: pick(alive).id };
+            else if (bot.witchKillLeft > 0 && Math.random() < 0.35) room.nightActions.witchActions[bot.id] = { mode: 'kill', targetId: pick(others).id };
+          } else if (bot.trueRole === 'hunter') bot.hunterTargetId = pick(others).id;
+          else if (bot.trueRole === 'aura_seer') room.nightActions.auraTargets[bot.id] = pick(others).id;
+          else if (bot.trueRole === 'lawyer') {
+            const valid = alive.filter((o) => o.id !== bot.lastLawyerId);
+            if (valid.length) room.nightActions.lawyerTargets[bot.id] = pick(valid).id;
+          } else if (bot.trueRole === 'old_crone') room.nightActions.croneTargets[bot.id] = pick(others).id;
+          else if (bot.trueRole === 'necromancer' && !bot.necroUsed && dead.length) room.nightActions.necroTargets[bot.id] = pick(dead).id;
+          else if (bot.trueRole === 'sorcerer') room.nightActions.sorcererTargets[bot.id] = pick(others).id;
+          else if (bot.trueRole === 'murderer') room.nightActions.murdererTargets[bot.id] = pick(others).id;
+          else if (bot.trueRole === 'arsonist') {
+            const undoused = others.filter((o) => !bot.dousedIds.includes(o.id));
+            if (bot.dousedIds.length >= 2 && Math.random() < 0.5) room.nightActions.arsonistActions[bot.id] = { mode: 'ignite', targetId: null };
+            else if (undoused.length) room.nightActions.arsonistActions[bot.id] = { mode: 'douse', targetId: pick(undoused).id };
           }
         });
         broadcastHostState(false);
@@ -1300,74 +1105,199 @@
 
       if (room.phase === 'night') {
         Sound.play('day');
-        const { wolfVotes, seerTargets, herbalistTargets } = room.nightActions;
-
-        const tally = {};
-        Object.values(wolfVotes).forEach((tId) => { if (tId) tally[tId] = (tally[tId] || 0) + 1; });
-        let topTarget = null; let maxV = 0; let isTie = false;
-        Object.entries(tally).forEach(([tId, c]) => {
-          if (c > maxV) { maxV = c; topTarget = tId; isTie = false; }
-          else if (c === maxV && c > 0) isTie = true;
-        });
-        if (isTie) topTarget = null;
+        const na = room.nightActions;
 
         const protectedSet = new Set();
         room.players.forEach((p) => {
           if (p.alive && p.trueRole === 'herbalist') {
-            const tId = herbalistTargets[p.id];
+            const tId = na.herbalistTargets[p.id];
             if (tId && tId !== p.lastProtectedId) protectedSet.add(tId);
+          }
+          if (p.alive && p.trueRole === 'witch') {
+            const act = na.witchActions[p.id];
+            if (act?.mode === 'heal' && p.witchHealLeft > 0 && act.targetId) {
+              protectedSet.add(act.targetId);
+              p.witchHealLeft -= 1;
+              const t = room.players.find((x) => x.id === act.targetId);
+              if (t) p.privateHistory.push(`คืนที่ ${room.dayNumber}: ใช้ยาคุ้มครองให้ ${t.name} (เหลือ 0 ขวด)`);
+            }
           }
         });
 
-        const killedId = topTarget && !protectedSet.has(topTarget) ? topTarget : null;
+        const wolfTally = {};
+        Object.entries(na.wolfVotes).forEach(([wId, tId]) => {
+          if (!tId) return;
+          const w = room.players.find((x) => x.id === wId && x.alive);
+          if (!w) return;
+          const weight = w.trueRole === 'alpha_wolf' ? 2 : 1;
+          wolfTally[tId] = (wolfTally[tId] || 0) + weight;
+        });
+        const sortedWolfTargets = Object.entries(wolfTally).sort((a, b) => b[1] - a[1]);
+        const wolfVictims = [];
+        if (sortedWolfTargets.length > 0) {
+          const isTie = sortedWolfTargets.length > 1 && sortedWolfTargets[0][1] === sortedWolfTargets[1][1];
+          if (room.wolfFrenzy) {
+            wolfVictims.push(sortedWolfTargets[0][0]);
+            if (sortedWolfTargets[1]) wolfVictims.push(sortedWolfTargets[1][0]);
+            else {
+              const extra = room.players.filter((x) => x.alive && !WOLF_PACK_ROLES.has(x.trueRole) && x.id !== sortedWolfTargets[0][0]);
+              if (extra.length) wolfVictims.push(extra[Math.floor(Math.random() * extra.length)].id);
+            }
+          } else if (!isTie) {
+            wolfVictims.push(sortedWolfTargets[0][0]);
+          }
+        }
+        room.wolfFrenzy = false;
+
+        const kills = new Set();
+        const reasons = {};
+        let savedByHeal = false;
+        wolfVictims.forEach((vId) => {
+          if (protectedSet.has(vId)) savedByHeal = true;
+          else { kills.add(vId); reasons[vId] = 'ถูกหมาป่าโจมตี'; }
+        });
 
         room.players.forEach((p) => {
-          if (p.alive && p.perceivedRole === 'seer') {
-            const tId = seerTargets[p.id];
+          if (!p.alive) return;
+          if (p.trueRole === 'witch') {
+            const act = na.witchActions[p.id];
+            if (act?.mode === 'kill' && p.witchKillLeft > 0 && act.targetId) {
+              p.witchKillLeft -= 1;
+              kills.add(act.targetId);
+              reasons[act.targetId] = 'ถูกยาพิษแม่มด';
+              const t = room.players.find((x) => x.id === act.targetId);
+              if (t) p.privateHistory.push(`คืนที่ ${room.dayNumber}: สาดยาพิษใส่ ${t.name} (เหลือ 0 ขวด)`);
+            }
+          }
+          if (p.trueRole === 'murderer') {
+            const tId = na.murdererTargets[p.id];
+            if (tId && !protectedSet.has(tId)) { kills.add(tId); reasons[tId] = 'ถูกฆาตกรเงาสังหาร'; }
+          }
+          if (p.trueRole === 'arsonist') {
+            const act = na.arsonistActions[p.id];
+            if (act?.mode === 'douse' && act.targetId) {
+              if (!p.dousedIds.includes(act.targetId)) p.dousedIds.push(act.targetId);
+              const t = room.players.find((x) => x.id === act.targetId);
+              if (t) p.privateHistory.push(`คืนที่ ${room.dayNumber}: แอบราดน้ำมันใส่ ${t.name}`);
+            } else if (act?.mode === 'ignite') {
+              p.dousedIds.forEach((dId) => {
+                const t = room.players.find((x) => x.id === dId && x.alive);
+                if (t) { kills.add(t.id); reasons[t.id] = 'ถูกมือวางเพลิงเผา'; }
+              });
+              p.dousedIds = [];
+              p.privateHistory.push(`คืนที่ ${room.dayNumber}: จุดไฟเผาเป้าหมายทั้งหมดแล้ว!`);
+            }
+          }
+        });
+
+        const revivedNames = [];
+        room.players.forEach((p) => {
+          if (p.alive && p.trueRole === 'necromancer' && !p.necroUsed) {
+            const tId = na.necroTargets[p.id];
+            const deadT = room.players.find((x) => x.id === tId && !x.alive);
+            if (deadT) {
+              deadT.alive = true; p.necroUsed = true;
+              revivedNames.push(deadT.name);
+              p.privateHistory.push(`คืนที่ ${room.dayNumber}: ชุบชีวิต ${deadT.name} สำเร็จ!`);
+            }
+          }
+        });
+
+        room.lawyerProtectedIds = [];
+        room.players.forEach((p) => {
+          if (!p.alive) return;
+          if (p.trueRole === 'lawyer') {
+            const tId = na.lawyerTargets[p.id];
+            if (tId && tId !== p.lastLawyerId) {
+              p.lastLawyerId = tId;
+              room.lawyerProtectedIds.push(tId);
+              const t = room.players.find((x) => x.id === tId);
+              if (t) p.privateHistory.push(`คืนที่ ${room.dayNumber}: รับว่าความคุ้มครอง ${t.name} จากการโหวตวันนี้`);
+            }
+          }
+          if (p.trueRole === 'old_crone') {
+            const tId = na.croneTargets[p.id];
+            const t = room.players.find((x) => x.id === tId && x.alive);
+            if (t) {
+              t.silenced = true;
+              p.privateHistory.push(`คืนที่ ${room.dayNumber}: สาปใบ้ ${t.name} ในวันนี้`);
+            }
+          }
+        });
+
+        room.players.forEach((p) => {
+          if (!p.alive) return;
+          if (p.perceivedRole === 'seer') {
+            const tId = na.seerTargets[p.id];
             const target = room.players.find((x) => x.id === tId);
             if (target) {
-              const realWolf = target.trueRole === 'werewolf';
-              let shownWolf = realWolf;
+              const realWolfLook = ROLES[target.trueRole]?.faction === 'wolf' || target.trueRole === 'lycan';
+              let shownWolf = realWolfLook;
               if (p.trueRole === 'lunatic') {
-                if (typeof p.lunaticCache[tId] === 'undefined') {
-                  p.lunaticCache[tId] = Math.random() < 0.5;
-                }
+                if (typeof p.lunaticCache[tId] === 'undefined') p.lunaticCache[tId] = Math.random() < 0.5;
                 shownWolf = p.lunaticCache[tId];
               }
               p.privateHistory.push(`คืนที่ ${room.dayNumber}: ตรวจ ${target.name} → พบเงา “${shownWolf ? 'ฝ่ายหมาป่า' : 'ฝ่ายหมู่บ้าน'}”`);
             }
           }
-          if (p.alive && p.perceivedRole === 'herbalist') {
-            const tId = herbalistTargets[p.id];
+          if (p.perceivedRole === 'herbalist') {
+            const tId = na.herbalistTargets[p.id];
             const target = room.players.find((x) => x.id === tId);
             if (target) {
               p.lastProtectedId = tId;
               p.privateHistory.push(`คืนที่ ${room.dayNumber}: ปรุงสมุนไพรคุ้มครอง ${target.name} เรียบร้อย`);
             }
           }
-          if (p.id === killedId) p.alive = false;
+          if (p.trueRole === 'aura_seer') {
+            const tId = na.auraTargets[p.id];
+            const target = room.players.find((x) => x.id === tId);
+            if (target) {
+              const hasP = Boolean(ROLES[target.trueRole]?.hasPower);
+              p.privateHistory.push(`คืนที่ ${room.dayNumber}: ออร่าของ ${target.name} → “${hasP ? 'มีพลังพิเศษ' : 'ไม่มีพลังพิเศษ'}”`);
+            }
+          }
+          if (p.trueRole === 'mystic_wolf') {
+            const tId = na.wolfVotes[p.id];
+            const target = room.players.find((x) => x.id === tId);
+            if (target) {
+              p.privateHistory.push(`คืนที่ ${room.dayNumber}: หยั่งรู้บทของ ${target.name} → “${ROLES[target.trueRole]?.name}”`);
+            }
+          }
+          if (p.trueRole === 'sorcerer') {
+            const tId = na.sorcererTargets[p.id];
+            const target = room.players.find((x) => x.id === tId);
+            if (target) {
+              const isSeer = target.trueRole === 'seer';
+              p.privateHistory.push(`คืนที่ ${room.dayNumber}: ตรวจ ${target.name} → ${isSeer ? 'ใช่ “ผู้หยั่งเงา”!' : 'ไม่ใช่ผู้หยั่งเงา'}`);
+            }
+          }
         });
 
-        const victim = killedId ? room.players.find((p) => p.id === killedId) : null;
-        room.publicAnnouncement = victim
-          ? `รุ่งเช้าวันที่ ${room.dayNumber}: พบว่า “${victim.name}” ออกจากเกมเมื่อคืนนี้ (ไม่เปิดเผยบทบาท)`
-          : `รุ่งเช้าวันที่ ${room.dayNumber}: เมื่อคืนทุกคนในหมู่บ้านรอดปลอดภัย!`;
+        const { finalDead, extraMsgs } = applyDeathChain(room, [...kills], reasons);
 
+        const wolvesLeft = room.players.filter((x) => x.alive && ROLES[x.trueRole]?.faction === 'wolf').length;
+        room.players.forEach((p) => {
+          if (p.alive && p.trueRole === 'hierophant') {
+            p.privateHistory.push(`เช้าวันที่ ${room.dayNumber}: สัมผัสได้ว่าเหลือฝ่ายหมาป่า ${wolvesLeft} คนในหมู่บ้าน`);
+          }
+        });
+
+        const deadNames = finalDead.map((id) => room.players.find((x) => x.id === id)?.name).filter(Boolean);
+        let msg = deadNames.length
+          ? `รุ่งเช้าวันที่ ${room.dayNumber}: ${deadNames.map((n) => `“${n}”`).join(', ')} ออกจากเกมเมื่อคืน (ไม่เปิดเผยบทบาท)`
+          : `รุ่งเช้าวันที่ ${room.dayNumber}: เมื่อคืนทุกคนในหมู่บ้านรอดปลอดภัย!`;
+        if (revivedNames.length) msg += ` ✨ ${revivedNames.join(', ')} ฟื้นคืนชีพกลับมา!`;
+        if (extraMsgs.length) msg += ` ${extraMsgs.join(' ')}`;
+
+        room.publicAnnouncement = msg;
         room.nightLogs.push(`คืนที่ ${room.dayNumber}: ${
-          victim ? `หมาป่าโจมตี ${victim.name} สำเร็จ`
-            : topTarget ? 'หมอยาสมุนไพรปกป้องเหยื่อไว้ได้ทัน!'
-              : 'ฝูงหมาป่าไม่ได้โจมตีใคร'
+          deadNames.length ? deadNames.map((n, i) => `${n} (${reasons[finalDead[i]] || 'ถูกสังหาร'})`).join(', ')
+            : savedByHeal ? 'หมอยา/แม่มดปกป้องเหยื่อไว้ได้ทัน!' : 'คืนนี้ไม่มีใครเสียชีวิต'
         }`);
 
         const winner = checkWinner(room.players);
-        if (winner) {
-          room.phase = 'summary';
-          room.winner = winner;
-          room.phaseEndsAt = 0;
-        } else {
-          room.phase = 'dawn';
-          room.phaseEndsAt = Date.now() + PHASE_DURATIONS.dawn * 1000;
-        }
+        if (winner) { room.phase = 'summary'; room.winner = winner; room.phaseEndsAt = 0; }
+        else { room.phase = 'dawn'; room.phaseEndsAt = Date.now() + PHASE_DURATIONS.dawn * 1000; }
         broadcastHostState(false);
         return;
       }
@@ -1375,7 +1305,7 @@
       if (room.phase === 'dawn') {
         room.phase = 'discussion';
         room.phaseEndsAt = Date.now() + PHASE_DURATIONS.discussion * 1000;
-        room.publicAnnouncement = `ช่วงอภิปรายวันที่ ${room.dayNumber} — เล่าผลที่เห็น จับพิรุธ และแอบอ้างบทบาทผ่านแชต`;
+        room.publicAnnouncement = `ช่วงอภิปรายวันที่ ${room.dayNumber} — เล่าเบาะแส แย้งคำให้การ และจับพิรุธผ่านแชต`;
         broadcastHostState(false);
         return;
       }
@@ -1385,17 +1315,15 @@
         room.phase = 'vote';
         room.phaseEndsAt = Date.now() + PHASE_DURATIONS.vote * 1000;
         room.dayVotes = {};
-        room.publicAnnouncement = 'ช่วงโหวต — เลือกผู้ต้องสงสัยหรือกดงดออกเสียง (แสดงเฉพาะจำนวนโหวต ไม่เปิดเผยชื่อคนโหวต)';
+        room.publicAnnouncement = 'ช่วงโหวต — แตะเลือกผู้ต้องสงสัยหรือกดงดออกเสียง (แสดงเฉพาะจำนวนโหวต ไม่เปิดเผยชื่อคนโหวต)';
 
         const alive = room.players.filter((p) => p.alive);
         alive.forEach((bot) => {
           if (!bot.isBot) return;
           const cands = alive.filter((o) => o.id !== bot.id);
-          if (cands.length && Math.random() > 0.15) {
-            room.dayVotes[bot.id] = cands[Math.floor(Math.random() * cands.length)].id;
-          } else {
-            room.dayVotes[bot.id] = 'abstain';
-          }
+          room.dayVotes[bot.id] = cands.length && Math.random() > 0.15
+            ? cands[Math.floor(Math.random() * cands.length)].id
+            : 'abstain';
         });
         broadcastHostState(false);
         return;
@@ -1413,28 +1341,50 @@
           if (c > maxV) { maxV = c; topTarget = tId; isTie = false; }
           else if (c === maxV && c > 0) isTie = true;
         });
-        if (isTie || maxV === 0) topTarget = null;
 
-        const elim = topTarget ? room.players.find((p) => p.id === topTarget) : null;
-        if (elim) elim.alive = false;
+        let elim = null;
+        let specialMsg = '';
 
-        room.publicAnnouncement = elim
-          ? `ผลโหวต: “${elim.name}” ได้คะแนนสูงสุด (${maxV} เสียง) และต้องออกจากเกม (ไม่เปิดเผยบทบาท)`
-          : 'ผลโหวต: คะแนนเสมอกันหรือไม่มีผู้ถูกโหวต วันนี้ทุกคนอยู่ต่อ';
+        if (isTie && maxV > 0) {
+          const goat = room.players.find((p) => p.alive && p.trueRole === 'scapegoat');
+          if (goat) {
+            elim = goat;
+            specialMsg = `คะแนนโหวตเสมอกัน (${maxV} เสียง) แต่ “${goat.name}” รับเคราะห์แพะรับบาปออกจากเกมแทน!`;
+          } else {
+            specialMsg = `ผลโหวต: คะแนนเสมอกัน (${maxV} เสียง) วันนี้ทุกคนอยู่ต่อ`;
+          }
+        } else if (topTarget && maxV > 0) {
+          const cand = room.players.find((p) => p.id === topTarget && p.alive);
+          if (cand && room.lawyerProtectedIds.includes(cand.id)) {
+            specialMsg = `ผลโหวต: “${cand.name}” ได้คะแนนสูงสุด (${maxV} เสียง) แต่ได้รับการคุ้มครองจากทนายความ จึงรอดพ้นการประหาร!`;
+          } else if (cand) {
+            elim = cand;
+            specialMsg = `ผลโหวต: “${cand.name}” ได้คะแนนสูงสุด (${maxV} เสียง) และต้องออกจากเกม (ไม่เปิดเผยบทบาท)`;
+          }
+        } else {
+          specialMsg = 'ผลโหวต: ไม่มีผู้ได้รับคะแนนโหวต วันนี้ทุกคนอยู่ต่อ';
+        }
 
-        room.nightLogs.push(`กลางวันวันที่ ${room.dayNumber}: ${
-          elim ? `หมู่บ้านโหวต ${elim.name} ออกจากเกม (${maxV} เสียง)` : 'โหวตเสมอ ทุกคนอยู่ต่อ'
-        }`);
+        if (elim) {
+          if (elim.trueRole === 'fool') {
+            elim.alive = false;
+            room.publicAnnouncement = `🤡 “${elim.name}” คือตัวตลก! หลอกให้หมู่บ้านโหวตตัวเองออกได้สำเร็จ!`;
+            room.nightLogs.push(`กลางวันวันที่ ${room.dayNumber}: หมู่บ้านโหวต ${elim.name} (ตัวตลก) ออก → ตัวตลกชนะ!`);
+            room.phase = 'summary'; room.winner = 'fool'; room.phaseEndsAt = 0;
+            broadcastHostState(false);
+            return;
+          }
+          const reasons = { [elim.id]: 'ถูกโหวตออก' };
+          const { extraMsgs } = applyDeathChain(room, [elim.id], reasons);
+          if (extraMsgs.length) specialMsg += ` ${extraMsgs.join(' ')}`;
+        }
+
+        room.publicAnnouncement = specialMsg;
+        room.nightLogs.push(`กลางวันวันที่ ${room.dayNumber}: ${elim ? `โหวต ${elim.name} ออกจากเกม` : 'ไม่มีใครถูกประหาร'}`);
 
         const winner = checkWinner(room.players);
-        if (winner) {
-          room.phase = 'summary';
-          room.winner = winner;
-          room.phaseEndsAt = 0;
-        } else {
-          room.phase = 'voteResult';
-          room.phaseEndsAt = Date.now() + PHASE_DURATIONS.voteResult * 1000;
-        }
+        if (winner) { room.phase = 'summary'; room.winner = winner; room.phaseEndsAt = 0; }
+        else { room.phase = 'voteResult'; room.phaseEndsAt = Date.now() + PHASE_DURATIONS.voteResult * 1000; }
         broadcastHostState(false);
         return;
       }
@@ -1457,8 +1407,7 @@
       const textSpan = document.createElement('span');
       textSpan.className = 'text-slate-200 break-words';
       textSpan.textContent = m.text;
-      row.appendChild(nameSpan);
-      row.appendChild(textSpan);
+      row.appendChild(nameSpan); row.appendChild(textSpan);
       chatBox.appendChild(row);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
@@ -1479,34 +1428,25 @@
       const r = state.viewRoom;
       const isDay = Boolean(r && ['dawn', 'discussion', 'vote', 'voteResult', 'summary'].includes(r.phase));
       const el = document.getElementById('village-backdrop');
-      if (el.dataset.day !== String(isDay)) {
-        el.dataset.day = String(isDay);
-        el.innerHTML = renderBackdropSvg(isDay);
-      }
+      if (el.dataset.day !== String(isDay)) { el.dataset.day = String(isDay); el.innerHTML = renderBackdropSvg(isDay); }
     }
 
     function getSyncedSecondsLeft(phaseEndsAt) {
       if (!phaseEndsAt) return 0;
-      const nowSynced = Date.now() + state.clockOffsetMs;
-      return Math.max(0, Math.ceil((phaseEndsAt - nowSynced) / 1000));
+      return Math.max(0, Math.ceil((phaseEndsAt - (Date.now() + state.clockOffsetMs)) / 1000));
     }
 
     function render() {
       updateTopBar();
       updateBackdrop();
       const root = document.getElementById('app-root');
-
       const oldChatEl = document.getElementById('inp-chat');
       const draftChat = oldChatEl ? oldChatEl.value : '';
       const hadChatFocus = oldChatEl && document.activeElement === oldChatEl;
 
-      if (state.view === 'home') {
-        root.innerHTML = renderHomeView();
-        bindHomeEvents();
-      } else if (state.view === 'lobby' && state.viewRoom) {
-        root.innerHTML = renderLobbyView(state.viewRoom);
-        bindLobbyEvents();
-      } else if (state.view === 'game' && state.viewRoom) {
+      if (state.view === 'home') { root.innerHTML = renderHomeView(); bindHomeEvents(); }
+      else if (state.view === 'lobby' && state.viewRoom) { root.innerHTML = renderLobbyView(state.viewRoom); bindLobbyEvents(); }
+      else if (state.view === 'game' && state.viewRoom) {
         root.innerHTML = renderGameView(state.viewRoom);
         bindGameEvents();
         const newChatEl = document.getElementById('inp-chat');
@@ -1517,24 +1457,20 @@
 
     function renderHomeView() {
       return `
-        <div class="flex flex-col gap-6 py-2 sm:py-6">
+        <div class="flex flex-col gap-6 py-2 sm:py-5">
           <div class="text-center max-w-2xl mx-auto">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold mb-3">
-              🌙 เกมสืบสวน จับพิรุธ และโหวต กลางหมู่บ้านบนดอย
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold mb-2">
+              🌙 อัปเดตใหญ่ 22 บทบาท (หมู่บ้าน • หมาป่า • ฝ่ายกลาง)
             </span>
-            <h2 class="text-3xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-orange-300 to-red-400 mb-3">
-              คืนจันทร์ลวง
-            </h2>
-            <p class="text-sm sm:text-base text-slate-300">
-              ตื่นใช้พลังในความมืด ถกเถียงจากคำให้การที่ขัดแย้ง และระวัง “คนหลงจันทร์” ที่เชื่อมั่นในพลังลวงของตัวเอง เล่นกี่คนก็ได้ผ่านลิงก์เดียวกัน
-            </p>
+            <h2 class="text-3xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-orange-300 to-red-400 mb-2">คืนจันทร์ลวง</h2>
+            <p class="text-sm text-slate-300">สืบสวน จับพิรุธ และโหวต กลางหมู่บ้านบนดอย เล่นกี่คนก็ได้ผ่านลิงก์เดียวกัน</p>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <section class="lg:col-span-7 bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-5 sm:p-6 shadow-2xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <section class="lg:col-span-7 bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-5 shadow-2xl">
               <h3 class="text-base font-bold text-amber-200 mb-4">ตั้งชื่อและเลือกคาแร็กเตอร์ชาวดอย (12 แบบ)</h3>
               <div class="flex flex-col sm:flex-row items-center gap-4 mb-5">
-                ${renderAvatarHtml(state.avatarId, state.customAvatar, 76)}
+                ${renderAvatarHtml(state.avatarId, state.customAvatar, 72)}
                 <div class="flex-1 w-full space-y-2.5">
                   <input id="inp-nickname" type="text" maxlength="18" value="${escapeHtml(state.nickname)}" placeholder="กรอกชื่อเล่นของคุณ..."
                     class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-amber-400 outline-none text-white font-semibold" />
@@ -1550,14 +1486,11 @@
               <div class="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
                 ${CHARACTERS.map((ch) => `
                   <button type="button" data-char="${ch.id}" class="btn-pick-char p-2 rounded-2xl border flex flex-col items-center gap-1 transition ${
-                    state.avatarId === ch.id && !state.customAvatar
-                      ? 'bg-amber-500/20 border-amber-400 scale-105'
-                      : 'bg-slate-900/60 border-slate-800 hover:border-slate-600'
+                    state.avatarId === ch.id && !state.customAvatar ? 'bg-amber-500/20 border-amber-400 scale-105' : 'bg-slate-900/60 border-slate-800 hover:border-slate-600'
                   }">
-                    ${renderAvatarHtml(ch.id, null, 44)}
+                    ${renderAvatarHtml(ch.id, null, 42)}
                     <span class="text-[10px] text-slate-200 truncate w-full text-center">${ch.name}</span>
-                  </button>
-                `).join('')}
+                  </button>`).join('')}
               </div>
             </section>
 
@@ -1582,9 +1515,7 @@
 
               <div class="bg-gradient-to-br from-indigo-950/90 to-slate-900/90 backdrop-blur-xl border border-indigo-400/35 rounded-3xl p-5 shadow-2xl space-y-3">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-200">
-                    โหมดฝึกคนเดียว
-                  </span>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-200">โหมดฝึกคนเดียว</span>
                   <div class="flex items-center gap-2 text-xs text-slate-300">
                     <span>จำนวนคน:</span>
                     <button id="btn-bot-minus" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">-</button>
@@ -1592,129 +1523,118 @@
                     <button id="btn-bot-plus" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">+</button>
                   </div>
                 </div>
-                <button id="btn-create-solo" type="button" class="w-full py-3 px-4 rounded-2xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-bold text-sm transition">
-                  🤖 ทดลองเล่นกับบอตทันที
-                </button>
+                <button id="btn-create-solo" type="button" class="w-full py-3 px-4 rounded-2xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-bold text-sm transition">🤖 ทดลองเล่นกับบอตทันที</button>
               </div>
             </section>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     function renderLobbyView(r) {
       const counts = r.roleConfigMode === 'custom' ? r.customRoles : getAutoRoleCounts(r.players.length);
+      const totalSelected = Object.values(counts).reduce((a, b) => a + (b || 0), 0);
+      const filteredRoles = Object.values(ROLES).filter((role) => role.faction === state.lobbyRoleTab);
+
       return `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <section class="lg:col-span-7 flex flex-col gap-4">
-            <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/30 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <section class="lg:col-span-6 flex flex-col gap-4">
+            <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/30 rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div class="flex items-center gap-2">
                   <span class="text-xs text-slate-400">รหัสห้อง</span>
                   ${!r.isSoloDemo && state.isHost ? `
                     <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${state.hostPeerReady ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'}">
                       ${state.hostPeerReady ? '🟢 ออนไลน์พร้อมรับเพื่อน' : '🟡 กำลังเปิดห้อง...'}
-                    </span>
-                  ` : ''}
+                    </span>` : ''}
                 </div>
                 <div class="text-3xl font-extrabold font-mono tracking-widest text-amber-300 mt-0.5">${r.code}</div>
-                <div class="text-[11px] text-slate-400 mt-1">
-                  🔑 รหัสกู้ที่นั่งของคุณ: <strong class="text-amber-200 font-mono">${state.myToken}</strong>
-                </div>
+                <div class="text-[11px] text-slate-400 mt-1">🔑 รหัสกู้ที่นั่งของคุณ: <strong class="text-amber-200 font-mono">${state.myToken}</strong></div>
               </div>
               <div class="flex flex-wrap gap-2">
-                <button id="btn-copy-code" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold">
-                  📋 คัดลอกรหัส
-                </button>
-                <button id="btn-copy-link" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold">
-                  🔗 คัดลอกลิงก์ชวนเพื่อน
-                </button>
+                <button id="btn-copy-code" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold">📋 คัดลอกรหัส</button>
+                <button id="btn-copy-link" type="button" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold">🔗 คัดลอกลิงก์</button>
               </div>
             </div>
 
             <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-5 flex-1">
-              <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center justify-between mb-3">
                 <h3 class="font-bold text-amber-200">ผู้เล่นในห้อง (${r.players.length} คน)</h3>
-                ${state.isHost ? `
-                  <button id="btn-add-bot" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold transition">
-                    + เพิ่มบอต
-                  </button>
-                ` : ''}
+                ${state.isHost ? `<button id="btn-add-bot" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold transition">+ เพิ่มบอต</button>` : ''}
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 ${r.players.map((p) => {
                   const avatarSrc = p.customAvatar || state.avatarCache[p.id] || null;
                   return `
-                    <div class="p-3 rounded-2xl bg-slate-900/75 border ${p.ready ? 'border-emerald-500/40' : 'border-slate-800'} flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-3 min-w-0">
-                        ${renderAvatarHtml(p.avatarId, avatarSrc, 44)}
+                    <div class="p-2.5 rounded-2xl bg-slate-900/75 border ${p.ready ? 'border-emerald-500/40' : 'border-slate-800'} flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        ${renderAvatarHtml(p.avatarId, avatarSrc, 42)}
                         <div class="min-w-0">
-                          <div class="text-sm font-bold text-white truncate">
-                            ${escapeHtml(p.name)} ${p.id === r.hostId ? '👑' : ''} ${p.id === state.myId ? '<span class="text-amber-400 text-xs">(คุณ)</span>' : ''}
-                          </div>
-                          <div class="text-[11px] font-semibold ${p.ready ? 'text-emerald-400' : 'text-slate-400'}">
-                            ${p.ready ? '✓ พร้อมแล้ว' : 'รอความพร้อม...'}
-                          </div>
+                          <div class="text-sm font-bold text-white truncate">${escapeHtml(p.name)} ${p.id === r.hostId ? '👑' : ''} ${p.id === state.myId ? '<span class="text-amber-400 text-xs">(คุณ)</span>' : ''}</div>
+                          <div class="text-[11px] font-semibold ${p.ready ? 'text-emerald-400' : 'text-slate-400'}">${p.ready ? '✓ พร้อมแล้ว' : 'รอความพร้อม...'}</div>
                         </div>
                       </div>
-                      ${state.isHost && p.isBot ? `
-                        <button type="button" data-del-bot="${p.id}" class="btn-del-bot px-2 py-1 rounded-lg bg-red-950/70 hover:bg-red-900 text-red-300 text-xs">✕</button>
-                      ` : ''}
-                    </div>
-                  `;
+                      ${state.isHost && p.isBot ? `<button type="button" data-del-bot="${p.id}" class="btn-del-bot px-2 py-1 rounded-lg bg-red-950/70 hover:bg-red-900 text-red-300 text-xs">✕</button>` : ''}
+                    </div>`;
                 }).join('')}
               </div>
             </div>
           </section>
 
-          <section class="lg:col-span-5 flex flex-col gap-4">
-            <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-5 space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="font-bold text-amber-200 text-sm">ชุดบทบาทในรอบนี้</h3>
+          <section class="lg:col-span-6 flex flex-col gap-4">
+            <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-5 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-bold text-amber-200 text-sm">ชุดบทบาท (เลือกได้ 22 บทบาท)</h3>
+                  <div class="text-[11px] text-slate-400">จัดไว้แล้ว <strong class="text-amber-300">${totalSelected}</strong> / ${r.players.length} คน (ที่เหลือเติมชาวบ้านอัตโนมัติ)</div>
+                </div>
                 ${state.isHost ? `
-                  <div class="flex rounded-xl bg-slate-900 p-1 border border-slate-800 text-xs">
-                    <button id="btn-mode-auto" type="button" class="px-2.5 py-1 rounded-lg font-bold ${r.roleConfigMode !== 'custom' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">อัตโนมัติ</button>
-                    <button id="btn-mode-custom" type="button" class="px-2.5 py-1 rounded-lg font-bold ${r.roleConfigMode === 'custom' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">กำหนดเอง</button>
-                  </div>
-                ` : ''}
+                  <div class="flex items-center gap-1.5">
+                    <div class="flex rounded-xl bg-slate-900 p-1 border border-slate-800 text-xs">
+                      <button id="btn-mode-auto" type="button" class="px-2.5 py-1 rounded-lg font-bold ${r.roleConfigMode !== 'custom' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">อัตโนมัติ</button>
+                      <button id="btn-mode-custom" type="button" class="px-2.5 py-1 rounded-lg font-bold ${r.roleConfigMode === 'custom' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">กำหนดเอง</button>
+                    </div>
+                    ${r.roleConfigMode === 'custom' ? `<button id="btn-reset-roles" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 border border-slate-700">รีเซ็ต</button>` : ''}
+                  </div>` : ''}
               </div>
 
-              <div class="space-y-2">
-                ${Object.values(ROLES).map((role) => `
-                  <div class="flex items-center justify-between bg-slate-900/70 px-3 py-2 rounded-xl border border-slate-800">
-                    <button type="button" data-expand-role="${role.id}" class="btn-expand-role flex items-center gap-2.5 text-left hover:opacity-90">
-                      ${renderRoleCardHtml(role.id, 'w-8 h-10 rounded-lg')}
-                      <div>
-                        <div class="text-xs font-bold text-white">${role.name}</div>
-                        <div class="text-[10px] text-slate-400">${role.factionName}</div>
-                      </div>
-                    </button>
-                    ${state.isHost && r.roleConfigMode === 'custom' ? `
-                      <div class="flex items-center gap-2">
-                        <button type="button" data-role-dec="${role.id}" class="btn-role-dec w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">-</button>
-                        <span class="w-5 text-center text-sm font-bold text-amber-300">${counts[role.id] || 0}</span>
-                        <button type="button" data-role-inc="${role.id}" class="btn-role-inc w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">+</button>
-                      </div>
-                    ` : `<span class="text-sm font-bold text-amber-300 px-2">${counts[role.id] || 0}</span>`}
-                  </div>
-                `).join('')}
+              <div class="grid grid-cols-3 gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800 text-xs">
+                <button type="button" data-ltab="village" class="btn-lobby-tab py-1.5 rounded-lg font-bold transition ${state.lobbyRoleTab === 'village' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:bg-slate-800'}">🏡 หมู่บ้าน (14)</button>
+                <button type="button" data-ltab="wolf" class="btn-lobby-tab py-1.5 rounded-lg font-bold transition ${state.lobbyRoleTab === 'wolf' ? 'bg-red-600 text-white' : 'text-slate-300 hover:bg-slate-800'}">🐺 หมาป่า (5)</button>
+                <button type="button" data-ltab="neutral" class="btn-lobby-tab py-1.5 rounded-lg font-bold transition ${state.lobbyRoleTab === 'neutral' ? 'bg-purple-600 text-white' : 'text-slate-300 hover:bg-slate-800'}">🃏 ฝ่ายกลาง (3)</button>
+              </div>
+
+              <div class="space-y-1.5 max-h-[300px] overflow-y-auto pr-1">
+                ${filteredRoles.map((role) => {
+                  const qty = counts[role.id] || 0;
+                  return `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${qty > 0 ? 'bg-slate-900/95 border-amber-500/40' : 'bg-slate-900/50 border-slate-800/80'}">
+                      <button type="button" data-expand-role="${role.id}" class="btn-expand-role flex items-center gap-2.5 text-left min-w-0 flex-1 pr-2">
+                        <span class="text-xl w-7 text-center shrink-0">${role.icon}</span>
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold text-white truncate">${role.name} <span class="text-[10px] text-slate-400 font-normal">(${role.en})</span></div>
+                          <div class="text-[10px] text-slate-400 truncate">${role.desc}</div>
+                        </div>
+                      </button>
+                      ${state.isHost && r.roleConfigMode === 'custom' ? `
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <button type="button" data-role-dec="${role.id}" class="btn-role-dec w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">-</button>
+                          <span class="w-5 text-center text-sm font-bold ${qty > 0 ? 'text-amber-300' : 'text-slate-500'}">${qty}</span>
+                          <button type="button" data-role-inc="${role.id}" class="btn-role-inc w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold">+</button>
+                        </div>` : `<span class="text-sm font-bold px-2 shrink-0 ${qty > 0 ? 'text-amber-300' : 'text-slate-600'}">${qty}</span>`}
+                    </div>`;
+                }).join('')}
               </div>
 
               ${state.isHost ? `
                 <button id="btn-start-game" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-base shadow-lg transition">
-                  ▶ เริ่มเกมคืนจันทร์ลวง
-                </button>
-              ` : `
-                <button id="btn-toggle-ready" type="button" class="w-full py-3.5 rounded-2xl font-extrabold text-base transition active:scale-[0.98] ${
-                  r.me?.ready ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                }">
+                  ▶ เริ่มเกมคืนจันทร์ลวง (${r.players.length} คน)
+                </button>` : `
+                <button id="btn-toggle-ready" type="button" class="w-full py-3.5 rounded-2xl font-extrabold text-base transition active:scale-[0.98] ${r.me?.ready ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">
                   ${r.me?.ready ? '✓ พร้อมแล้ว (กดเพื่อยกเลิก)' : 'กดพร้อมเพื่อเริ่มเกม'}
-                </button>
-              `}
+                </button>`}
             </div>
           </section>
-        </div>
-      `;
+        </div>`;
     }
 
     function renderGameView(r) {
@@ -1732,20 +1652,20 @@
 
       const banner = `
         <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/30 rounded-2xl px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div class="min-w-0 flex-1">
             <div class="text-xs font-extrabold text-amber-300 uppercase tracking-wider">${phaseNames[r.phase] || r.phase}</div>
-            <div class="text-xs sm:text-sm text-slate-200 mt-0.5">${escapeHtml(r.publicAnnouncement)}</div>
+            <div class="text-xs sm:text-sm text-slate-200 mt-0.5 leading-snug">${escapeHtml(r.publicAnnouncement)}</div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 shrink-0">
             ${r.phase !== 'summary' ? `<div id="phase-timer" class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-amber-400/40 font-mono text-lg font-extrabold text-amber-300">${secs}s</div>` : ''}
             ${state.isHost && r.phase !== 'summary' ? `<button id="btn-skip-phase" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-200">⏭ ข้ามเวลา</button>` : ''}
           </div>
-        </div>
-      `;
+        </div>`;
 
       if (r.phase === 'reveal' && me) {
         const role = ROLES[me.perceivedRole] || ROLES.villager;
         const wolfMates = r.players.filter((p) => p.isWolfMate).map((p) => p.name);
+        const masonMates = r.players.filter((p) => p.isMasonMate).map((p) => p.name);
         return `
           ${banner}
           <div class="flex-1 flex items-center justify-center py-4">
@@ -1755,50 +1675,51 @@
               <h2 class="text-2xl font-extrabold text-white mb-1">${role.name}</h2>
               <span class="inline-block text-xs font-bold px-3 py-1 rounded-full border mb-3 ${role.badge}">${role.factionName}</span>
               <p class="text-xs text-slate-300 leading-relaxed mb-4">${role.desc}</p>
-              ${me.trueRole === 'werewolf' ? `
-                <div class="p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-xs text-red-200">
-                  <strong>สมาชิกฝูงหมาป่า:</strong> ${escapeHtml(wolfMates.join(', '))}
-                </div>
-              ` : ''}
+              ${WOLF_PACK_ROLES.has(me.trueRole) ? `<div class="p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-xs text-red-200"><strong>สมาชิกฝูงหมาป่า:</strong> ${escapeHtml(wolfMates.join(', '))}</div>` : ''}
+              ${me.perceivedRole === 'mason' && masonMates.length > 1 ? `<div class="p-3 rounded-xl bg-blue-950/60 border border-blue-500/40 text-xs text-blue-200"><strong>สมาชิกภาคีช่างหิน:</strong> ${escapeHtml(masonMates.join(', '))}</div>` : ''}
             </div>
-          </div>
-        `;
+          </div>`;
       }
 
       if (r.phase === 'summary') {
+        const winText = {
+          village: '🎉 ฝ่ายหมู่บ้านเป็นฝ่ายชนะ!',
+          wolf: '🐺 ฝ่ายหมาป่าเป็นฝ่ายชนะ!',
+          fool: '🤡 ตัวตลก (Fool) เป็นฝ่ายชนะ!',
+          murderer: '🗡️ ฆาตกรเงา (Murderer) เป็นฝ่ายชนะ!',
+          arsonist: '🔥 มือวางเพลิง (Arsonist) เป็นฝ่ายชนะ!',
+          draw: '⚖️ เสมอกัน ไม่มีผู้รอดชีวิต!',
+        }[r.winner] || 'จบเกม!';
+
         return `
           ${banner}
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div class="lg:col-span-7 bg-[#0b1026]/90 border border-amber-500/40 rounded-3xl p-6 space-y-4">
+            <div class="lg:col-span-7 bg-[#0b1026]/90 border border-amber-500/40 rounded-3xl p-5 sm:p-6 space-y-4">
               <div class="text-center pb-4 border-b border-slate-800">
                 <div class="text-xs font-bold text-amber-400 uppercase tracking-widest mb-1">ผลการตัดสิน</div>
-                <h2 class="text-3xl font-extrabold text-white">
-                  ${r.winner === 'village' ? '🎉 ฝ่ายหมู่บ้านเป็นฝ่ายชนะ!' : '🐺 ฝ่ายหมาป่าเป็นฝ่ายชนะ!'}
-                </h2>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">${winText}</h2>
               </div>
               <div class="space-y-2.5">
                 ${r.players.map((p) => {
                   const avatarSrc = p.customAvatar || state.avatarCache[p.id] || null;
+                  const tr = ROLES[p.trueRole] || ROLES.villager;
                   return `
                     <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-900/75 border border-slate-800">
-                      <div class="flex items-center gap-3">
+                      <div class="flex items-center gap-3 min-w-0">
                         ${renderAvatarHtml(p.avatarId, avatarSrc, 40, !p.alive)}
-                        <div>
-                          <div class="text-sm font-bold text-white">${escapeHtml(p.name)} ${p.id === state.myId ? '<span class="text-amber-400">(คุณ)</span>' : ''}</div>
+                        <div class="min-w-0">
+                          <div class="text-sm font-bold text-white truncate">${escapeHtml(p.name)} ${p.id === state.myId ? '<span class="text-amber-400">(คุณ)</span>' : ''}</div>
                           <div class="text-[11px] text-slate-400">${p.alive ? 'รอดชีวิต' : 'ออกจากเกมแล้ว'}</div>
                         </div>
                       </div>
-                      <div class="flex items-center gap-2.5">
+                      <div class="flex items-center gap-2 shrink-0">
                         <div class="text-right">
-                          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${ROLES[p.trueRole]?.badge || ''}">${ROLES[p.trueRole]?.name || ''}</span>
+                          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${tr.badge}">${tr.icon} ${tr.name}</span>
                           ${p.trueRole === 'lunatic' ? `<div class="text-[11px] text-purple-300 mt-0.5">(เชื่อว่าเป็น: ${ROLES[p.perceivedRole]?.name || ''})</div>` : ''}
                         </div>
-                        <button type="button" data-expand-role="${p.trueRole}" class="btn-expand-role shrink-0">
-                          ${renderRoleCardHtml(p.trueRole, 'w-9 h-12 rounded-lg')}
-                        </button>
+                        <button type="button" data-expand-role="${p.trueRole}" class="btn-expand-role shrink-0">${renderRoleCardHtml(p.trueRole, 'w-9 h-12 rounded-lg')}</button>
                       </div>
-                    </div>
-                  `;
+                    </div>`;
                 }).join('')}
               </div>
               ${state.isHost ? `<button id="btn-back-lobby" type="button" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold transition">🔄 กลับล็อบบี้เล่นรอบใหม่</button>` : ''}
@@ -1809,88 +1730,152 @@
                 ${(r.nightLogs || []).map((log) => `<div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">${escapeHtml(log)}</div>`).join('')}
               </div>
             </div>
-          </div>
-        `;
+          </div>`;
       }
 
-      const total = r.players.length;
+      const aliveCount = r.players.filter((p) => p.alive).length;
       const myRole = ROLES[me?.perceivedRole || 'villager'];
+      const isNight = r.phase === 'night';
+      const isVotePhase = r.phase === 'vote' || r.phase === 'voteResult';
+
+      let specialToolbar = '';
+      if (isNight && me?.alive) {
+        if (me.perceivedRole === 'witch') {
+          specialToolbar = `
+            <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-fuchsia-950/40 border border-fuchsia-500/35 text-xs">
+              <span class="font-bold text-fuchsia-200">🧪 เลือกขวดยาแม่มด:</span>
+              <button id="btn-witch-heal" type="button" ${me.witchHealLeft <= 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl font-bold border transition ${state.witchMode === 'heal' && me.witchHealLeft > 0 ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-900 text-emerald-300 border-slate-700 disabled:opacity-40'}">
+                🌿 ยาคุ้มครอง (${me.witchHealLeft})
+              </button>
+              <button id="btn-witch-kill" type="button" ${me.witchKillLeft <= 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl font-bold border transition ${state.witchMode === 'kill' && me.witchKillLeft > 0 ? 'bg-red-500 text-white border-red-400' : 'bg-slate-900 text-red-300 border-slate-700 disabled:opacity-40'}">
+                ☠️ ยาพิษสังหาร (${me.witchKillLeft})
+              </button>
+            </div>`;
+        } else if (me.perceivedRole === 'arsonist') {
+          const dCount = (me.dousedIds || []).length;
+          specialToolbar = `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-orange-950/45 border border-orange-500/40 text-xs">
+              <span class="font-bold text-orange-200">🔥 ราดน้ำมันไว้แล้ว ${dCount} คน (แตะผู้เล่นเพื่อราดเพิ่ม)</span>
+              <button id="btn-arson-ignite" type="button" ${dCount === 0 ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl font-extrabold border transition ${me.arsonIgniting ? 'bg-red-600 text-white border-red-400' : 'bg-orange-500 hover:bg-orange-400 text-slate-950 border-orange-300 disabled:opacity-40'}">
+                ${me.arsonIgniting ? '🔥 ยืนยันจุดไฟคืนนี้แล้ว!' : `🔥 จุดไฟเผาทั้ง ${dCount} คน`}
+              </button>
+            </div>`;
+        }
+      }
+
+      const gridColsClass = r.players.length <= 2
+        ? 'grid-cols-1 sm:grid-cols-2'
+        : r.players.length <= 4
+          ? 'grid-cols-2'
+          : 'grid-cols-2 sm:grid-cols-3';
 
       return `
         ${banner}
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
-          <section class="lg:col-span-8 bg-[#0b1026]/80 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-amber-200">
-                ลานหมู่บ้าน (${r.players.filter((p) => p.alive).length}/${total} คนที่ยังอยู่)
-              </h3>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 items-start">
+          <section class="lg:col-span-8 bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/90">
               <div class="flex items-center gap-2">
-                ${(r.phase === 'vote' || r.phase === 'voteResult') && r.abstainCount > 0 ? `
-                  <span class="px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">งดออกเสียง: ${r.abstainCount}</span>
+                <h3 class="text-sm font-extrabold text-amber-200">
+                  ${isVotePhase ? '🗳️ กระดานลงคะแนนโหวต' : isNight ? '🌙 เลือกเป้าหมายตอนกลางคืน' : '🏡 ลานหมู่บ้าน'}
+                </h3>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">รอด ${aliveCount}/${r.players.length}</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                ${isVotePhase ? `
+                  <span class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold text-amber-200">โหวตแล้ว ${r.totalVotedCount}/${aliveCount}</span>
+                  <span class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-300">งดออกเสียง: ${r.abstainCount}</span>
                 ` : ''}
                 ${r.phase === 'vote' && me?.alive ? `
-                  <button id="btn-abstain" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
-                    r.myDayVote === 'abstain' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-400'
-                  }">งดออกเสียง</button>
+                  <button id="btn-abstain" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 ${
+                    r.myDayVote === 'abstain' ? 'bg-amber-500 text-slate-950 border-amber-300 shadow' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600'
+                  }">${r.myDayVote === 'abstain' ? '✓ งดออกเสียงแล้ว' : 'งดออกเสียง'}</button>
                 ` : ''}
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 lg:block village-circle-container">
-              ${r.players.map((p, idx) => {
-                const angle = (idx / total) * Math.PI * 2 - Math.PI / 2;
-                const leftPct = 50 + 38 * Math.cos(angle);
-                const topPct = 50 + 39 * Math.sin(angle);
-                const isMe = p.id === state.myId;
-                const isSelected = (r.phase === 'night' && r.myNightSelection === p.id) || (r.phase === 'vote' && r.myDayVote === p.id);
-                const voteCount = r.phase === 'night' ? (r.wolfVoteCounts[p.id] || 0) : (r.dayVoteCounts[p.id] || 0);
-                const avatarSrc = p.customAvatar || state.avatarCache[p.id] || null;
+            ${specialToolbar}
 
-                const canClick = me?.alive && p.alive && (
-                  (r.phase === 'vote' && !isMe) ||
-                  (r.phase === 'night' && (
-                    (me.trueRole === 'werewolf' && !p.isWolfMate) ||
-                    (me.perceivedRole === 'seer' && !isMe) ||
-                    (me.perceivedRole === 'herbalist' && p.id !== me.lastProtectedId)
-                  ))
-                );
+            <div class="grid ${gridColsClass} gap-3">
+              ${r.players.map((p) => {
+                const isMe = p.id === state.myId;
+                const isSelected = (isNight && r.myNightSelection === p.id) || (r.phase === 'vote' && r.myDayVote === p.id);
+                const voteCount = isNight ? (r.wolfVoteCounts[p.id] || 0) : (r.dayVoteCounts[p.id] || 0);
+                const avatarSrc = p.customAvatar || state.avatarCache[p.id] || null;
+                const isDoused = me?.dousedIds?.includes(p.id);
+                const isHunterMark = me?.perceivedRole === 'hunter' && me?.hunterTargetId === p.id;
+                const isNecroTarget = isNight && me?.alive && me?.perceivedRole === 'necromancer' && !me.necroUsed && !p.alive;
+
+                let canClick = false;
+                if (me?.alive) {
+                  if (r.phase === 'vote' && p.alive && !isMe) canClick = true;
+                  else if (isNecroTarget) canClick = true;
+                  else if (isNight && p.alive) {
+                    const pr = me.perceivedRole;
+                    if (WOLF_PACK_ROLES.has(me.trueRole)) canClick = !p.isWolfMate;
+                    else if (['seer', 'hunter', 'aura_seer', 'old_crone', 'sorcerer', 'murderer', 'arsonist'].includes(pr)) canClick = !isMe;
+                    else if (pr === 'herbalist') canClick = p.id !== me.lastProtectedId;
+                    else if (pr === 'lawyer') canClick = p.id !== me.lastLawyerId;
+                    else if (pr === 'witch') canClick = (state.witchMode === 'heal' && me.witchHealLeft > 0) || (state.witchMode === 'kill' && me.witchKillLeft > 0 && !isMe);
+                  }
+                }
+
+                const votePct = voteCount > 0 ? Math.min(100, Math.round((voteCount / Math.max(1, aliveCount)) * 100)) : 0;
 
                 return `
                   <button type="button" data-seat="${p.id}" ${canClick ? '' : 'disabled'}
-                    style="left:${leftPct.toFixed(1)}%;top:${topPct.toFixed(1)}%;"
-                    class="btn-seat village-seat-circle relative p-2.5 rounded-2xl border text-center flex flex-col items-center gap-1.5 transition ${
-                      !p.alive
-                        ? 'bg-slate-950/60 border-slate-800/70 opacity-55 cursor-default'
+                    class="btn-seat relative p-3 rounded-2xl border text-left flex flex-col gap-2 transition ${
+                      !p.alive && !isNecroTarget
+                        ? 'bg-slate-950/60 border-slate-800/60 opacity-55 cursor-default'
                         : isSelected
-                          ? 'bg-amber-500/25 border-amber-400 shadow-lg shadow-amber-900/40'
-                          : canClick
-                            ? 'bg-slate-900/85 border-slate-700 hover:border-amber-400 cursor-pointer active:scale-95'
-                            : 'bg-slate-900/65 border-slate-800 cursor-default'
+                          ? 'bg-amber-500/20 border-amber-400 ring-2 ring-amber-400/40 shadow-lg shadow-amber-950/50'
+                          : isNecroTarget
+                            ? 'bg-teal-950/50 border-teal-400/70 hover:bg-teal-900/50 cursor-pointer'
+                            : canClick
+                              ? 'bg-slate-900/85 border-slate-700 hover:border-amber-400/80 hover:bg-slate-800/90 cursor-pointer active:scale-[0.98]'
+                              : 'bg-slate-900/60 border-slate-800 cursor-default'
                     }">
-                    ${renderAvatarHtml(p.avatarId, avatarSrc, 46, !p.alive)}
-                    <div class="w-full">
-                      <div class="text-xs font-bold text-white truncate">${escapeHtml(p.name)} ${isMe ? '<span class="text-amber-400">(คุณ)</span>' : ''}</div>
-                      <div class="text-[10px] text-slate-400">${!p.alive ? '💀 ออกจากเกม' : p.isWolfMate && !isMe ? '🐺 ฝูงหมาป่า' : 'ยังมีชีวิต'}</div>
+                    <div class="flex items-center gap-3 w-full">
+                      ${renderAvatarHtml(p.avatarId, avatarSrc, 46, !p.alive)}
+                      <div class="min-w-0 flex-1">
+                        <div class="text-sm font-bold text-white truncate">
+                          ${escapeHtml(p.name)} ${isMe ? '<span class="text-amber-400 text-xs">(คุณ)</span>' : ''}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1 mt-0.5 text-[10px]">
+                          <span class="${p.alive ? 'text-emerald-400' : 'text-red-400'} font-semibold">
+                            ${p.alive ? 'ยังมีชีวิต' : isNecroTarget ? '✨ แตะเพื่อชุบชีวิต' : '💀 ออกจากเกม'}
+                          </span>
+                          ${p.silenced && p.alive ? '<span class="px-1.5 rounded bg-indigo-500/30 text-indigo-200">🤐 ใบ้</span>' : ''}
+                          ${p.isWolfMate && !isMe && p.alive ? '<span class="px-1.5 rounded bg-red-600/30 text-red-200">🐺 ฝูง</span>' : ''}
+                          ${p.isMasonMate && !isMe && p.alive ? '<span class="px-1.5 rounded bg-blue-600/30 text-blue-200">🧱 ภาคี</span>' : ''}
+                          ${isDoused && p.alive ? '<span class="px-1.5 rounded bg-orange-600/35 text-orange-200">🛢️ ราดน้ำมัน</span>' : ''}
+                          ${isHunterMark && p.alive ? '<span class="px-1.5 rounded bg-amber-600/35 text-amber-200">🎯 เล็งไว้</span>' : ''}
+                        </div>
+                      </div>
                     </div>
-                    ${voteCount > 0 ? `<span class="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold shadow">${voteCount} โหวต</span>` : ''}
-                  </button>
-                `;
+
+                    ${voteCount > 0 ? `
+                      <div class="w-full pt-1">
+                        <div class="flex items-center justify-between text-[11px] font-extrabold mb-1">
+                          <span class="${isSelected ? 'text-amber-200' : 'text-red-300'}">${isNight ? '🐺 คะแนนฝูง' : '🗳️ คะแนนโหวต'}</span>
+                          <span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px]">${voteCount} โหวต</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                          <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-red-500" style="width:${votePct}%"></div>
+                        </div>
+                      </div>` : isSelected ? `
+                      <div class="text-[11px] font-bold text-amber-300 pt-0.5">✓ เลือกเป้าหมายนี้แล้ว</div>` : ''}
+                  </button>`;
               }).join('')}
             </div>
 
-            <div class="mt-auto p-3 rounded-2xl bg-slate-900/75 border border-slate-800 text-xs text-slate-300">
+            <div class="p-3 rounded-2xl bg-slate-900/75 border border-slate-800 text-xs text-slate-300">
               ${!me?.alive
                 ? '👻 คุณออกจากเกมแล้ว (โหมดผู้ชม) สามารถดูเหตุการณ์สาธารณะได้จนจบรอบ'
-                : r.phase === 'night'
-                  ? (me.trueRole === 'werewolf'
-                      ? '🐺 แตะเลือกเหยื่อร่วมกับฝูงหมาป่า (แสดงเฉพาะจำนวนโหวตของฝูง ไม่เปิดเผยชื่อคนโหวต)'
-                      : me.perceivedRole === 'seer'
-                        ? '👁️ แตะเลือกผู้เล่น 1 คนเพื่อตรวจฝ่ายในคืนนี้'
-                        : me.perceivedRole === 'herbalist'
-                          ? '🌿 แตะเลือกผู้เล่น 1 คนเพื่อปกป้องจากการโจมตี (ห้ามซ้ำคนเดิม 2 คืนติดกัน)'
-                          : '🌙 คุณเป็นชาวบ้าน พักผ่อนรอรับฟังข่าวสารในเช้าวันใหม่')
+                : isNight
+                  ? `${myRole.icon} <strong>${myRole.name}:</strong> ${myRole.desc}`
                   : r.phase === 'vote'
-                    ? '🗳️ แตะเลือกผู้ต้องสงสัยที่ต้องการโหวตออก หรือกด “งดออกเสียง” (แสดงเฉพาะจำนวนโหวต)'
+                    ? '🗳️ แตะการ์ดผู้เล่นด้านบนเพื่อโหวต (เปลี่ยนใจได้จนหมดเวลา — แสดงเฉพาะจำนวนโหวต ไม่เปิดเผยชื่อคนโหวต)'
                     : '💬 ใช้ช่องแชตด้านขวาเพื่ออภิปราย แลกเปลี่ยนข้อมูล และจับพิรุธ'}
             </div>
           </section>
@@ -1910,26 +1895,24 @@
                 </div>
               </div>
               ${(me?.privateHistory || []).length > 0 ? `
-                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1.5">
+                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1.5 max-h-36 overflow-y-auto">
                   <div class="text-[11px] font-bold text-amber-300">ผลการใช้พลังส่วนตัว</div>
                   ${me.privateHistory.map((h) => `<div class="text-xs text-slate-200 bg-slate-900/70 px-2.5 py-1.5 rounded-lg">${escapeHtml(h)}</div>`).join('')}
-                </div>
-              ` : ''}
+                </div>` : ''}
             </div>
 
             <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-slate-800 rounded-2xl p-4 flex-1 flex flex-col min-h-[260px]">
               <div class="text-xs font-bold text-amber-200 mb-2">แชตลานหมู่บ้าน</div>
               <div id="chat-messages" class="flex-1 overflow-y-auto space-y-2 max-h-64 pr-1 mb-3"></div>
               <form id="chat-form" class="flex gap-2">
-                <input id="inp-chat" type="text" maxlength="160" ${me?.alive ? '' : 'disabled'}
-                  placeholder="${me?.alive ? 'พิมพ์ข้อความอภิปราย...' : 'ผู้ที่ออกจากเกมแล้วไม่สามารถแชตได้'}"
+                <input id="inp-chat" type="text" maxlength="160" ${me?.alive && !me?.silenced ? '' : 'disabled'}
+                  placeholder="${!me?.alive ? 'ผู้ที่ออกจากเกมแล้วไม่สามารถแชตได้' : me?.silenced ? '🤐 คุณถูกแม่เฒ่าสาปใบ้ในวันนี้' : 'พิมพ์ข้อความอภิปราย...'}"
                   class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 outline-none text-xs text-white disabled:opacity-50" />
-                <button type="submit" ${me?.alive ? '' : 'disabled'} class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs disabled:opacity-40">ส่ง</button>
+                <button type="submit" ${me?.alive && !me?.silenced ? '' : 'disabled'} class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs disabled:opacity-40">ส่ง</button>
               </form>
             </div>
           </section>
-        </div>
-      `;
+        </div>`;
     }
 
     function resizeImageFile(file, w, h, cb) {
@@ -1948,37 +1931,22 @@
     }
 
     function bindHomeEvents() {
-      const nick = document.getElementById('inp-nickname');
-      nick?.addEventListener('input', (e) => { state.nickname = e.target.value; });
-
+      document.getElementById('inp-nickname')?.addEventListener('input', (e) => { state.nickname = e.target.value; });
       document.getElementById('inp-avatar-file')?.addEventListener('change', (e) => {
         const f = e.target.files?.[0];
         if (f) resizeImageFile(f, 128, 128, (url) => { state.customAvatar = url; notify('อัปโหลดรูปโปรไฟล์แล้ว'); render(); });
       });
-
-      document.getElementById('btn-clear-avatar')?.addEventListener('click', () => {
-        state.customAvatar = null; render();
-      });
-
+      document.getElementById('btn-clear-avatar')?.addEventListener('click', () => { state.customAvatar = null; render(); });
       document.querySelectorAll('.btn-pick-char').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          Sound.play('click');
-          state.avatarId = Number(btn.dataset.char);
-          state.customAvatar = null;
-          render();
-        });
+        btn.addEventListener('click', () => { Sound.play('click'); state.avatarId = Number(btn.dataset.char); state.customAvatar = null; render(); });
       });
-
       const joinInp = document.getElementById('inp-join-code');
       joinInp?.addEventListener('input', (e) => {
         const extracted = extractRoomCode(e.target.value);
         state.joinCode = extracted;
         if (e.target.value !== extracted) e.target.value = extracted;
       });
-      joinInp?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); joinRoom(); }
-      });
-
+      joinInp?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); joinRoom(); } });
       document.getElementById('inp-reconnect-token')?.addEventListener('input', (e) => { state.reconnectToken = e.target.value.toUpperCase(); });
       document.getElementById('btn-create-online')?.addEventListener('click', () => createRoom(false));
       document.getElementById('btn-join-room')?.addEventListener('click', joinRoom);
@@ -1989,10 +1957,7 @@
 
     function bindLobbyEvents() {
       const r = state.viewRoom;
-      document.getElementById('btn-copy-code')?.addEventListener('click', () => {
-        navigator.clipboard?.writeText(r.code).catch(() => {});
-        notify(`คัดลอกรหัสห้อง ${r.code} แล้ว`);
-      });
+      document.getElementById('btn-copy-code')?.addEventListener('click', () => { navigator.clipboard?.writeText(r.code).catch(() => {}); notify(`คัดลอกรหัสห้อง ${r.code} แล้ว`); });
       document.getElementById('btn-copy-link')?.addEventListener('click', () => {
         const url = `${window.location.origin}${window.location.pathname}?room=${r.code}`;
         navigator.clipboard?.writeText(url).catch(() => {});
@@ -2002,21 +1967,7 @@
         if (!state.isHost || !state.hostRoom) return;
         Sound.play('click');
         const idx = state.hostRoom.players.length;
-        state.hostRoom.players.push({
-          id: `bot_${Date.now()}_${genCode(3)}`,
-          token: `BOT_${idx}`,
-          name: `${BOT_NAMES[idx % BOT_NAMES.length]} (บอต)`,
-          avatarId: idx % CHARACTERS.length,
-          customAvatar: null,
-          isBot: true,
-          ready: true,
-          alive: true,
-          trueRole: 'villager',
-          perceivedRole: 'villager',
-          privateHistory: [],
-          lastProtectedId: null,
-          lunaticCache: {},
-        });
+        state.hostRoom.players.push(makeNewPlayer(`bot_${Date.now()}_${genCode(3)}`, `BOT_${idx}`, `${BOT_NAMES[idx % BOT_NAMES.length]} (บอต)`, idx % CHARACTERS.length, null, true));
         broadcastHostState(false);
       });
       document.querySelectorAll('.btn-del-bot').forEach((btn) => {
@@ -2026,15 +1977,20 @@
           broadcastHostState(false);
         });
       });
-      document.getElementById('btn-mode-auto')?.addEventListener('click', () => {
-        if (!state.isHost || !state.hostRoom) return;
-        state.hostRoom.roleConfigMode = 'auto';
-        broadcastHostState(false);
+      document.querySelectorAll('.btn-lobby-tab').forEach((btn) => {
+        btn.addEventListener('click', () => { Sound.play('click'); state.lobbyRoleTab = btn.dataset.ltab; render(); });
       });
+      document.getElementById('btn-mode-auto')?.addEventListener('click', () => { if (state.isHost && state.hostRoom) { state.hostRoom.roleConfigMode = 'auto'; broadcastHostState(false); } });
       document.getElementById('btn-mode-custom')?.addEventListener('click', () => {
         if (!state.isHost || !state.hostRoom) return;
         state.hostRoom.roleConfigMode = 'custom';
-        state.hostRoom.customRoles = state.hostRoom.customRoles || getAutoRoleCounts(state.hostRoom.players.length);
+        if (!state.hostRoom.customRoles) state.hostRoom.customRoles = getAutoRoleCounts(state.hostRoom.players.length);
+        broadcastHostState(false);
+      });
+      document.getElementById('btn-reset-roles')?.addEventListener('click', () => {
+        if (!state.isHost || !state.hostRoom) return;
+        Sound.play('click');
+        state.hostRoom.customRoles = getEmptyRoleCounts();
         broadcastHostState(false);
       });
       document.querySelectorAll('.btn-role-dec').forEach((btn) => {
@@ -2078,22 +2034,25 @@
         const inp = document.getElementById('inp-chat');
         const text = (inp?.value || '').trim();
         if (!text) return;
-        if (Date.now() - state.lastChatTs < 900) {
-          notify('กรุณารอสักครู่ก่อนส่งข้อความถัดไป');
-          return;
-        }
+        if (Date.now() - state.lastChatTs < 900) { notify('กรุณารอสักครู่ก่อนส่งข้อความถัดไป'); return; }
         state.lastChatTs = Date.now();
         inp.value = '';
         sendToHost({ type: 'CHAT', text });
       });
 
+      document.getElementById('btn-witch-heal')?.addEventListener('click', () => { Sound.play('click'); state.witchMode = 'heal'; render(); });
+      document.getElementById('btn-witch-kill')?.addEventListener('click', () => { Sound.play('click'); state.witchMode = 'kill'; render(); });
+      document.getElementById('btn-arson-ignite')?.addEventListener('click', () => {
+        Sound.play('vote');
+        if (state.viewRoom?.me) { state.viewRoom.me.arsonIgniting = true; state.viewRoom.myNightSelection = null; render(); }
+        sendToHost({ type: 'NIGHT_ACTION', mode: 'ignite', targetId: null });
+        notify('ตั้งค่าจุดไฟเผาเป้าหมายที่ราดน้ำมันไว้ในคืนนี้แล้ว!');
+      });
+
       document.getElementById('btn-skip-phase')?.addEventListener('click', advancePhase);
       document.getElementById('btn-abstain')?.addEventListener('click', () => {
         Sound.play('vote');
-        if (state.viewRoom) {
-          state.viewRoom.myDayVote = 'abstain';
-          render();
-        }
+        if (state.viewRoom) { state.viewRoom.myDayVote = 'abstain'; render(); }
         sendToHost({ type: 'DAY_VOTE', targetId: 'abstain' });
       });
       document.querySelectorAll('.btn-seat').forEach((btn) => {
@@ -2102,8 +2061,10 @@
           if (state.viewRoom.phase === 'night') {
             Sound.play('click');
             state.viewRoom.myNightSelection = tId;
+            if (state.viewRoom.me?.perceivedRole === 'arsonist') state.viewRoom.me.arsonIgniting = false;
             render();
-            sendToHost({ type: 'NIGHT_ACTION', targetId: tId });
+            const extra = state.viewRoom.me?.perceivedRole === 'witch' ? { mode: state.witchMode } : {};
+            sendToHost({ type: 'NIGHT_ACTION', targetId: tId, ...extra });
           } else if (state.viewRoom.phase === 'vote') {
             Sound.play('vote');
             state.viewRoom.myDayVote = tId;
@@ -2115,14 +2076,8 @@
       document.getElementById('btn-back-lobby')?.addEventListener('click', () => {
         if (!state.isHost || !state.hostRoom) return;
         Sound.play('click');
-        state.hostRoom.phase = 'lobby';
-        state.hostRoom.dayNumber = 0;
-        state.hostRoom.phaseEndsAt = 0;
-        state.hostRoom.winner = null;
-        state.hostRoom.players.forEach((p) => {
-          p.alive = true;
-          p.ready = p.isBot || p.id === state.myId;
-        });
+        state.hostRoom.phase = 'lobby'; state.hostRoom.dayNumber = 0; state.hostRoom.phaseEndsAt = 0; state.hostRoom.winner = null;
+        state.hostRoom.players.forEach((p) => { p.alive = true; p.silenced = false; p.ready = p.isBot || p.id === state.myId; });
         state.phaseLock = '';
         broadcastHostState(false);
       });
@@ -2142,80 +2097,67 @@
       const modal = document.getElementById('modal-card');
       const content = document.getElementById('modal-card-content');
       content.innerHTML = `
-        <div class="flex justify-end mb-2">
-          <button id="btn-close-card" type="button" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 text-sm">✕</button>
-        </div>
-        <div class="w-52 mx-auto mb-4">${renderRoleCardHtml(roleId)}</div>
-        <h3 class="text-2xl font-extrabold text-white mb-1">${r.name}</h3>
+        <div class="flex justify-end mb-2"><button id="btn-close-card" type="button" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 text-sm">✕</button></div>
+        <div class="w-48 mx-auto mb-4">${renderRoleCardHtml(roleId)}</div>
+        <h3 class="text-2xl font-extrabold text-white mb-0.5">${r.name}</h3>
+        <div class="text-xs text-slate-400 mb-2">${r.en}</div>
         <span class="inline-block text-xs font-bold px-3 py-0.5 rounded-full border mb-3 ${r.badge}">${r.factionName}</span>
-        <p class="text-xs text-slate-300 leading-relaxed">${r.desc}</p>
-      `;
+        <p class="text-xs text-slate-300 leading-relaxed">${r.desc}</p>`;
       modal.classList.remove('hidden');
       document.getElementById('btn-close-card')?.addEventListener('click', () => modal.classList.add('hidden'));
     }
 
     function renderHowToModal() {
+      const tabsEl = document.getElementById('howto-tabs');
+      const tabs = [
+        { id: 'all', label: 'ทั้งหมด (22)' },
+        { id: 'village', label: '🏡 หมู่บ้าน (14)' },
+        { id: 'wolf', label: '🐺 หมาป่า (5)' },
+        { id: 'neutral', label: '🃏 ฝ่ายกลาง (3)' },
+      ];
+      tabsEl.innerHTML = tabs.map((t) => `
+        <button type="button" data-htab="${t.id}" class="btn-howto-tab px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+          state.howtoTab === t.id ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-400/50'
+        }">${t.label}</button>`).join('');
+
+      tabsEl.querySelectorAll('.btn-howto-tab').forEach((btn) => {
+        btn.addEventListener('click', () => { state.howtoTab = btn.dataset.htab; renderHowToModal(); });
+      });
+
+      const list = Object.values(ROLES).filter((r) => state.howtoTab === 'all' || r.faction === state.howtoTab);
       const grid = document.getElementById('howto-roles-grid');
-      grid.innerHTML = Object.values(ROLES).map((r) => `
-        <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col gap-2.5">
-          <button type="button" data-expand-role="${r.id}" class="btn-expand-role w-full hover:scale-[1.02] transition">
-            ${renderRoleCardHtml(r.id)}
-          </button>
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-white text-sm">${r.name}</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full border ${r.badge}">${r.factionName}</span>
+      grid.innerHTML = list.map((r) => `
+        <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col gap-2">
+          <button type="button" data-expand-role="${r.id}" class="btn-expand-role w-full hover:scale-[1.02] transition">${renderRoleCardHtml(r.id, 'w-full aspect-[4/3]')}</button>
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-bold text-white text-sm truncate">${r.name}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full border shrink-0 ${r.badge}">${r.factionName}</span>
           </div>
-          <p class="text-xs text-slate-400 flex-1">${r.desc}</p>
+          <p class="text-xs text-slate-400 flex-1 leading-relaxed">${r.desc}</p>
           <label class="cursor-pointer w-full py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-amber-200 text-center transition">
             📷 อัปโหลดรูปการ์ดเอง
             <input type="file" accept="image/*" data-upload-role="${r.id}" class="inp-role-upload hidden" />
           </label>
-        </div>
-      `).join('');
+        </div>`).join('');
 
       bindExpandRoleButtons();
       grid.querySelectorAll('.inp-role-upload').forEach((inp) => {
         inp.addEventListener('change', (e) => {
           const f = e.target.files?.[0];
           const rId = inp.dataset.uploadRole;
-          if (f) {
-            resizeImageFile(f, 240, 320, (url) => {
-              state.customRoleArts[rId] = url;
-              notify(`อัปโหลดรูปการ์ด “${ROLES[rId].name}” เรียบร้อย`);
-              renderHowToModal();
-              render();
-            });
-          }
+          if (f) resizeImageFile(f, 240, 320, (url) => { state.customRoleArts[rId] = url; notify(`อัปโหลดรูปการ์ด “${ROLES[rId].name}” แล้ว`); renderHowToModal(); render(); });
         });
       });
     }
 
-    document.getElementById('btn-howto').addEventListener('click', () => {
-      Sound.play('click');
-      renderHowToModal();
-      document.getElementById('modal-howto').classList.remove('hidden');
-    });
-    document.getElementById('btn-close-howto').addEventListener('click', () => {
-      document.getElementById('modal-howto').classList.add('hidden');
-    });
-    document.getElementById('modal-card').addEventListener('click', (e) => {
-      if (e.target.id === 'modal-card') e.target.classList.add('hidden');
-    });
-    document.getElementById('btn-mute').addEventListener('click', (e) => {
-      Sound.muted = !Sound.muted;
-      e.currentTarget.textContent = Sound.muted ? '🔇' : '🔊';
-    });
-    document.getElementById('btn-motion').addEventListener('click', () => {
-      document.body.classList.toggle('reduce-motion');
-    });
+    document.getElementById('btn-howto').addEventListener('click', () => { Sound.play('click'); renderHowToModal(); document.getElementById('modal-howto').classList.remove('hidden'); });
+    document.getElementById('btn-close-howto').addEventListener('click', () => document.getElementById('modal-howto').classList.add('hidden'));
+    document.getElementById('modal-card').addEventListener('click', (e) => { if (e.target.id === 'modal-card') e.target.classList.add('hidden'); });
+    document.getElementById('btn-mute').addEventListener('click', (e) => { Sound.muted = !Sound.muted; e.currentTarget.textContent = Sound.muted ? '🔇' : '🔊'; });
+    document.getElementById('btn-motion').addEventListener('click', () => document.body.classList.toggle('reduce-motion'));
     document.getElementById('btn-leave').addEventListener('click', () => {
-      Sound.play('click');
-      cleanupNetwork();
-      state.isHost = false;
-      state.hostRoom = null;
-      state.viewRoom = null;
-      state.phaseLock = '';
-      state.view = 'home';
+      Sound.play('click'); cleanupNetwork();
+      state.isHost = false; state.hostRoom = null; state.viewRoom = null; state.phaseLock = ''; state.view = 'home';
       render();
     });
 
@@ -2225,26 +2167,18 @@
         const secs = getSyncedSecondsLeft(r.phaseEndsAt);
         const timerEl = document.getElementById('phase-timer');
         if (timerEl) timerEl.textContent = `${secs}s`;
-
         if (state.isHost && state.hostRoom && Date.now() >= state.hostRoom.phaseEndsAt) {
           const lockKey = `${state.hostRoom.code}_${state.hostRoom.dayNumber}_${state.hostRoom.phase}`;
-          if (state.phaseLock !== lockKey) {
-            state.phaseLock = lockKey;
-            advancePhase();
-          }
+          if (state.phaseLock !== lockKey) { state.phaseLock = lockKey; advancePhase(); }
         }
       }
     }, 400);
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
-        if (peer && peer.disconnected && !peer.destroyed) {
-          try { peer.reconnect(); } catch {}
-        }
+        if (peer && peer.disconnected && !peer.destroyed) { try { peer.reconnect(); } catch {} }
         if (!state.isHost && state.view !== 'home' && state.viewRoom?.code && (!clientConn || !clientConn.open) && !state.connStatus.includes('ข้ามแท็บ')) {
-          state.joinCode = state.viewRoom.code;
-          state.reconnectToken = state.myToken;
-          joinRoom();
+          state.joinCode = state.viewRoom.code; state.reconnectToken = state.myToken; joinRoom();
         }
       }
     });
