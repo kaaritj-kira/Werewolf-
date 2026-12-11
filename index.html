@@ -54,7 +54,7 @@
 
       <div class="flex items-center gap-1.5 sm:gap-2">
         <button id="btn-howto" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-amber-200 text-xs font-bold transition">
-          ❓ <span class="hidden sm:inline">วิธีเล่น / 22 บทบาท</span>
+          ❓ <span class="hidden sm:inline">วิธีเล่น / 18 บทบาท</span>
         </button>
         <button id="btn-mute" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs transition" title="เปิด/ปิดเสียง">🔊</button>
         <button id="btn-motion" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs transition" title="ลดการเคลื่อนไหว">✨ <span class="hidden sm:inline">ลดการเคลื่อนไหว</span></button>
@@ -70,12 +70,14 @@
   <div id="modal-howto" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-[#0b1026] border border-amber-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
-        <h3 class="text-lg sm:text-xl font-extrabold text-amber-200">วิธีเล่น &amp; สารานุกรมบทบาท (22 บทบาท)</h3>
+        <h3 class="text-lg sm:text-xl font-extrabold text-amber-200">วิธีเล่น &amp; สารานุกรม 18 บทบาท</h3>
         <button id="btn-close-howto" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm">✕</button>
       </div>
-      <div class="space-y-4 text-sm text-slate-300">
-        <div class="p-3 rounded-xl bg-red-950/45 border border-red-500/35 text-xs text-red-100 leading-relaxed">
-          <strong>กติกาความลับการโหวต:</strong> ทั้งตอนกลางคืนและหลังโหวตกลางวัน ระบบแสดงเฉพาะ <strong>“จำนวนโหวต”</strong> ไม่เปิดเผยชื่อคนโหวต และไม่เปิดเผยบทบาทของผู้ที่ออกจากเกมจนกว่าจะจบเกม!
+      <div class="space-y-3.5 text-xs sm:text-sm text-slate-300">
+        <div class="p-3 rounded-xl bg-red-950/45 border border-red-500/35 text-xs text-red-100 leading-relaxed space-y-1">
+          <div><strong>กติกา 4 ฝ่ายหลัก:</strong> ชาวบ้าน • หมาป่า • หมาป่าเดียวดาย • เจ้าลัทธิ (เกมจบเมื่อเหลือฝ่ายเดียว หรือช่างหนังถูกโหวตออก / ลัทธิครอบครองทุกคน)</div>
+          <div><strong>หมาป่า vs หมาป่าเดียวดาย:</strong> อยู่คนละฝ่าย กัดแยกกันทุกคืน! หากกัดคนเดียวกันเหยื่อจะรอด • กัดกันเองตายทั้งคู่ • แยกกัดตายสองคน (ไม่ตายหากองครักษ์หรือนักบวชปกป้อง)</div>
+          <div><strong>การตรวจของผู้หยั่งรู้:</strong> เห็นเป็น <strong>คนดี</strong> (ชาวบ้าน, ผู้หยั่งรู้ทั้งหมด, องครักษ์, นักบวช, ผู้ใหญ่บ้าน, กามเทพ, นายพราน, เจ้าชาย, จอมเวท, สาปแช่งก่อนแปลงร่าง, ตัวโคลนก่อนโคลน) หรือ <strong>คนไม่ดี</strong> (หมาป่าทั้งสอง, เจ้าลัทธิ, คนโง่, ช่างหนัง)</div>
         </div>
         <div id="howto-tabs" class="flex flex-wrap gap-2"></div>
         <div id="howto-roles-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5"></div>
@@ -90,140 +92,114 @@
   <script>
     const ROLES = {
       villager: {
-        id: 'villager', name: 'ชาวบ้าน', en: 'Villager', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
-        icon: '🏮', color: '#fbbf24', hasPower: false,
-        desc: 'ไม่มีพลังพิเศษตอนกลางคืน อาศัยการอ่านพฤติกรรม จับพิรุธคำให้การ และลงคะแนนโหวตเพื่อขับไล่หมาป่า',
+        id: 'villager', name: 'ชาวบ้าน', en: 'Villager', tab: 'village', faction: 'village', factionName: 'ฝ่ายชาวบ้าน',
+        isGood: true, icon: '🏮', color: '#fbbf24',
+        desc: 'เอาตัวรอดและค้นหาคนไม่ดีผ่านการอภิปรายและการโหวต',
         badge: 'bg-amber-500/20 text-amber-200 border-amber-400/40',
       },
       seer: {
-        id: 'seer', name: 'ผู้หยั่งเงา', en: 'Seer', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
-        icon: '👁️', color: '#38bdf8', hasPower: true,
-        desc: 'ตื่นตอนกลางคืนตรวจผู้เล่น 1 คน เพื่อรู้ฝ่ายจริง (ฝ่ายหมู่บ้าน หรือ ฝ่ายหมาป่า) ระวัง: จะเห็นลูกครึ่งหมาป่าเป็นฝ่ายหมาป่า',
+        id: 'seer', name: 'ผู้หยั่งรู้', en: 'Seer', tab: 'village', faction: 'village', factionName: 'ฝ่ายชาวบ้าน',
+        isGood: true, icon: '👁️', color: '#38bdf8',
+        desc: 'แต่ละคืนตรวจดูได้ 1 คนว่าคนนั้นเป็น “คนดี” หรือ “คนไม่ดี”',
         badge: 'bg-sky-500/20 text-sky-200 border-sky-400/40',
       },
-      herbalist: {
-        id: 'herbalist', name: 'หมอยาสมุนไพร', en: 'Doctor', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
-        icon: '🌿', color: '#34d399', hasPower: true,
-        desc: 'ตื่นตอนกลางคืนเลือกปกป้องผู้เล่น 1 คนจากการโจมตีของหมาป่า ห้ามเลือกปกป้องคนเดิมสองคืนติดกัน',
-        badge: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40',
+      apprentice_seer: {
+        id: 'apprentice_seer', name: 'ผู้หยั่งรู้ฝึกหัด', en: 'Apprentice Seer', tab: 'village', faction: 'village', factionName: 'ฝ่ายชาวบ้าน',
+        isGood: true, icon: '🔭', color: '#7dd3fc',
+        desc: 'เมื่อผู้หยั่งรู้ตายจะกลายเป็นผู้หยั่งรู้คนใหม่ (ตั้งค่าได้ว่าจะให้สืบทอดข้อมูลเดิมของผู้หยั่งรู้คนเก่าหรือไม่)',
+        badge: 'bg-sky-600/20 text-sky-200 border-sky-400/40',
       },
-      lunatic: {
-        id: 'lunatic', name: 'คนหลงจันทร์', en: 'Lunatic', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
-        icon: '🌗', color: '#c084fc', hasPower: false,
-        desc: 'อยู่ฝ่ายหมู่บ้าน แต่ถูกแสงจันทร์ลวงให้เชื่อว่าตนเป็นผู้หยั่งเงาหรือหมอยาสมุนไพรตลอดทั้งรอบ (ผลที่ได้อาจลวงตาและไม่ปกป้องจริง)',
-        badge: 'bg-purple-500/20 text-purple-200 border-purple-400/40',
-      },
-      witch: {
-        id: 'witch', name: 'แม่มด', en: 'Witch', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
-        icon: '🧪', color: '#a855f7', hasPower: true,
-        desc: 'มียาคุ้มครอง/ชุบ 1 ขวด และยาพิษสังหาร 1 ขวด ใช้ได้อย่างละ 1 ครั้งต่อเกม สลับเลือกขวดยาได้ตอนกลางคืน',
-        badge: 'bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/40',
-      },
-      hunter: {
-        id: 'hunter', name: 'นายพราน', en: 'Hunter', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
-        icon: '🏹', color: '#f97316', hasPower: true,
-        desc: 'เล็งเป้าหมายแก้แค้นไว้ตอนกลางคืน หากนายพรานถูกฆ่าหรือถูกโหวตออก คนที่เล็งไว้จะถูกยิงตายตามทันที',
-        badge: 'bg-orange-500/20 text-orange-200 border-orange-400/40',
-      },
-      aura_seer: {
-        id: 'aura_seer', name: 'ผู้เห็นออร่า', en: 'Aura Seer', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
-        icon: '✨', color: '#22d3ee', hasPower: true,
-        desc: 'ตื่นตอนกลางคืนตรวจผู้เล่น 1 คน เพื่อรู้ว่าคนนั้น “มีพลังพิเศษ” หรือ “ไม่มีพลังพิเศษ”',
+      mystic_seer: {
+        id: 'mystic_seer', name: 'ผู้หยั่งรู้ลึกลับ', en: 'Mystic Seer', tab: 'village', faction: 'village', factionName: 'ฝ่ายชาวบ้าน',
+        isGood: true, icon: '🔮', color: '#22d3ee',
+        desc: 'แต่ละคืนสามารถเรียกดู “บทบาทที่แท้จริง” ของคนที่ตรวจได้ 1 คนต่อคืน',
         badge: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/40',
       },
-      mason: {
-        id: 'mason', name: 'ภาคีช่างหิน', en: 'Mason', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
-        icon: '🧱', color: '#60a5fa', hasPower: false,
-        desc: 'รู้จักสมาชิกภาคีช่างหินคนอื่นตั้งแต่เริ่มเกม สามารถเชื่อใจกันได้ 100%',
-        badge: 'bg-blue-500/20 text-blue-200 border-blue-400/40',
-      },
-      lawyer: {
-        id: 'lawyer', name: 'ทนายความ', en: 'Lawyer', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
-        icon: '⚖️', color: '#facc15', hasPower: true,
-        desc: 'กลางคืนเลือกลูกความ 1 คน หากลูกความถูกโหวตออกในวันรุ่งขึ้นจะรอดพ้นการประหาร (ห้ามเลือกคนเดิม 2 คืนติด)',
+      mayor: {
+        id: 'mayor', name: 'ผู้ใหญ่บ้าน', en: 'Mayor', tab: 'village', faction: 'village', factionName: 'ฝ่ายชาวบ้าน',
+        isGood: true, icon: '🏅', color: '#facc15',
+        desc: 'ผู้นำหมู่บ้าน คะแนนเสียงโหวตตอนกลางวันของคุณมีค่าเท่ากับ 2 เสียง',
         badge: 'bg-yellow-500/20 text-yellow-200 border-yellow-400/40',
       },
-      scapegoat: {
-        id: 'scapegoat', name: 'แพะรับบาป', en: 'Scapegoat', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
-        icon: '🐐', color: '#94a3b8', hasPower: false,
-        desc: 'หากการโหวตตอนกลางวันมีคะแนนเสมอกัน แพะรับบาปจะต้องรับเคราะห์ออกจากเกมแทนทันที!',
-        badge: 'bg-slate-500/25 text-slate-200 border-slate-400/40',
+      cupid: {
+        id: 'cupid', name: 'กามเทพ', en: 'Cupid', tab: 'village', faction: 'village', factionName: 'ฝ่ายชาวบ้าน',
+        isGood: true, icon: '💘', color: '#f472b6',
+        desc: 'ในคืนแรกเลือกคู่รัก 2 คน (เลือกตัวเองได้) คู่รักจะรู้ว่าคู่กับใคร และหากคนหนึ่งตายอีกคนจะตายตามทันที',
+        badge: 'bg-pink-500/20 text-pink-200 border-pink-400/40',
       },
-      old_crone: {
-        id: 'old_crone', name: 'แม่เฒ่าสาปใบ้', en: 'Old Crone', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
-        icon: '🤐', color: '#818cf8', hasPower: true,
-        desc: 'กลางคืนเลือกสาปผู้เล่น 1 คน ทำให้วันรุ่งขึ้นคนนั้นไม่สามารถพิมพ์แชตในลานหมู่บ้านได้',
-        badge: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/40',
+      bodyguard: {
+        id: 'bodyguard', name: 'องครักษ์', en: 'Bodyguard', tab: 'village', faction: 'village', factionName: 'ฝ่ายชาวบ้าน',
+        isGood: true, icon: '🛡️', color: '#34d399',
+        desc: 'แต่ละคืนเลือกปกป้องได้ 1 คน (เลือกตัวเองได้) แต่ห้ามเลือกซ้ำคนเดิมกับเมื่อคืน (กันหมาป่าและกระสุนนายพราน)',
+        badge: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40',
       },
-      lycan: {
-        id: 'lycan', name: 'ลูกครึ่งหมาป่า', en: 'Lycan', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
-        icon: '🐾', color: '#fb923c', hasPower: false,
-        desc: 'อยู่ฝ่ายหมู่บ้านเต็มตัว แต่มีสายเลือดต้องสาป หากผู้หยั่งเงามาตรวจจะมองเห็นเป็น “ฝ่ายหมาป่า”',
-        badge: 'bg-amber-600/25 text-amber-200 border-amber-500/40',
-      },
-      necromancer: {
-        id: 'necromancer', name: 'หมอผีชุบวิญญาณ', en: 'Necromancer', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
-        icon: '⚰️', color: '#2dd4bf', hasPower: true,
-        desc: 'ใช้ได้ 1 ครั้งต่อเกม ตอนกลางคืนแตะผู้เล่นที่ตายแล้ว 1 คนเพื่อชุบชีวิตให้กลับมาเล่นต่อในเช้าวันใหม่',
+      priest: {
+        id: 'priest', name: 'นักบวช', en: 'Priest', tab: 'village', faction: 'village', factionName: 'ฝ่ายชาวบ้าน',
+        isGood: true, icon: '⛪', color: '#2dd4bf',
+        desc: 'ปกป้องได้ 1 คนต่อคืนและปกป้องคนอื่นซ้ำคืนได้ แต่ห้ามปกป้อง “ตัวเอง” สองคืนติดกัน ต้องเว้นอย่างน้อย 1 คืน (กันหมาป่าและกระสุนนายพราน)',
         badge: 'bg-teal-500/20 text-teal-200 border-teal-400/40',
       },
-      hierophant: {
-        id: 'hierophant', name: 'นักบวชหยั่งรู้', en: 'Hierophant', faction: 'village', factionName: 'ฝ่ายหมู่บ้าน',
-        icon: '📿', color: '#fcd34d', hasPower: true,
-        desc: 'ทุกเช้าจะได้รับนิมิตส่วนตัวว่าขณะนี้เหลือผู้เล่น “ฝ่ายหมาป่า” ที่ยังมีชีวิตอยู่กี่คน',
-        badge: 'bg-amber-400/20 text-amber-100 border-amber-300/40',
+      hunter: {
+        id: 'hunter', name: 'นายพราน', en: 'Hunter', tab: 'village', faction: 'village', factionName: 'ฝ่ายชาวบ้าน',
+        isGood: true, icon: '🏹', color: '#f97316',
+        desc: 'เล็งเป้าหมายไว้ เมื่อตายไม่ว่าสาเหตุใดจะยิงเป้าหมายตายตามทันที (หากเป้าหมายถูกองครักษ์หรือนักบวชปกป้องจะไม่ตาย)',
+        badge: 'bg-orange-500/20 text-orange-200 border-orange-400/40',
+      },
+      prince: {
+        id: 'prince', name: 'เจ้าชาย', en: 'Prince', tab: 'village', faction: 'village', factionName: 'ฝ่ายชาวบ้าน',
+        isGood: true, icon: '🤴', color: '#fde047',
+        desc: 'มีสองชีวิต! เมื่อถูกสังหารหรือถูกโหวตออกครั้งแรกจะเสียไป 1 ชีวิตและรอดอยู่ต่อได้',
+        badge: 'bg-amber-400/25 text-amber-100 border-amber-300/50',
+      },
+      mage: {
+        id: 'mage', name: 'จอมเวท', en: 'Mage', tab: 'village', faction: 'village', factionName: 'ฝ่ายชาวบ้าน',
+        isGood: true, icon: '🪄', color: '#818cf8',
+        desc: 'แต่ละคืนสามารถใบ้ผู้เล่น 1 คน ทำให้ไม่สามารถพิมพ์แชตได้ตลอดวันจนจบการโหวต (ใช้ไม่ได้ผลกับคนโง่)',
+        badge: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/40',
       },
       werewolf: {
-        id: 'werewolf', name: 'หมาป่า', en: 'Werewolf', faction: 'wolf', factionName: 'ฝ่ายหมาป่า',
-        icon: '🐺', color: '#ef4444', hasPower: false,
-        desc: 'เห็นสมาชิกฝูงเดียวกันตอนกลางคืน ร่วมกันเลือกเหยื่อ 1 คนต่อคืน (เสียงมากที่สุดชนะ หากเสมอจะไม่โจมตี)',
+        id: 'werewolf', name: 'หมาป่า', en: 'Werewolf', tab: 'wolf', faction: 'wolf', factionName: 'ฝ่ายหมาป่า',
+        isGood: false, icon: '🐺', color: '#ef4444',
+        desc: 'กินคนอื่นตอนกลางคืน อยู่รอดจนเหลือแต่ฝ่ายตนและมีจำนวนเท่าผู้เล่นที่เหลือจึงชนะ (แยกฝ่ายกับหมาป่าเดียวดาย)',
         badge: 'bg-red-500/20 text-red-200 border-red-400/40',
       },
-      alpha_wolf: {
-        id: 'alpha_wolf', name: 'จ่าฝูงหมาป่า', en: 'Alpha Werewolf', faction: 'wolf', factionName: 'ฝ่ายหมาป่า',
-        icon: '👑', color: '#dc2626', hasPower: true,
-        desc: 'ผู้นำฝูงหมาป่า เสียงโหวตเลือกเหยื่อตอนกลางคืนของจ่าฝูงมีน้ำหนักเท่ากับ 2 เสียง',
-        badge: 'bg-red-600/25 text-red-200 border-red-500/50',
+      lone_wolf: {
+        id: 'lone_wolf', name: 'หมาป่าเดียวดาย', en: 'Lone Wolf', tab: 'wolf', faction: 'lone_wolf', factionName: 'ฝ่ายหมาป่าเดียวดาย',
+        isGood: false, icon: '🌑', color: '#f43f5e',
+        desc: 'แยกฝ่ายกับหมาป่า! กัดเหยื่อแยกกันทุกคืน ถ้ากัดคนเดียวกันเหยื่อจะรอด กัดกันเองตายทั้งคู่ อยู่รอดจนเหลือแต่ฝ่ายตนจึงชนะ',
+        badge: 'bg-rose-600/25 text-rose-200 border-rose-500/50',
       },
-      mystic_wolf: {
-        id: 'mystic_wolf', name: 'หมาป่าหยั่งรู้', en: 'Mystic Wolf', faction: 'wolf', factionName: 'ฝ่ายหมาป่า',
-        icon: '🔮', color: '#f43f5e', hasPower: true,
-        desc: 'สมาชิกฝูงหมาป่าที่ร่วมล่าเหยื่อ และจะมองเห็นบทบาทที่แท้จริงของเป้าหมายที่ตนเลือกตอนกลางคืน',
-        badge: 'bg-rose-500/20 text-rose-200 border-rose-400/40',
+      cursed: {
+        id: 'cursed', name: 'สาปแช่ง', en: 'Cursed', tab: 'wolf', faction: 'village', factionName: 'ชาวบ้าน (ต้องสาป)',
+        isGood: true, icon: '🩸', color: '#fb7185',
+        desc: 'เริ่มต้นอยู่ฝ่ายชาวบ้านและตรวจเจอเป็น “คนดี” แต่หากถูกหมาป่าหรือหมาป่าเดียวดายกัดจะไม่ตาย และกลายเป็นหมาป่าฝ่ายที่กัด (ตรวจเจอเป็นคนไม่ดี)',
+        badge: 'bg-rose-900/40 text-rose-200 border-rose-400/40',
       },
-      wolf_cub: {
-        id: 'wolf_cub', name: 'ลูกหมาป่า', en: 'Wolf Cub', faction: 'wolf', factionName: 'ฝ่ายหมาป่า',
-        icon: '🦊', color: '#fb7185', hasPower: true,
-        desc: 'สมาชิกฝูงหมาป่า หากลูกหมาป่าถูกฆ่าหรือโหวตออก คืนถัดไปฝูงหมาป่าจะคลั่งและสังหารเหยื่อได้ถึง 2 คน!',
-        badge: 'bg-rose-600/20 text-rose-200 border-rose-400/40',
+      cult_leader: {
+        id: 'cult_leader', name: 'เจ้าลัทธิ', en: 'Cult Leader', tab: 'other', faction: 'cult', factionName: 'ฝ่ายเจ้าลัทธิ',
+        isGood: false, icon: '🕯️', color: '#a855f7',
+        desc: 'แต่ละคืนเลือก 1 คนเป็นสาวก ชนะทันทีเมื่อทุกคนที่ยังมีชีวิตเป็นสาวกของตน หากเจ้าลัทธิตาย สาวกคนแรกจะขึ้นเป็นเจ้าลัทธิคนต่อไป',
+        badge: 'bg-purple-600/25 text-purple-200 border-purple-400/50',
       },
-      sorcerer: {
-        id: 'sorcerer', name: 'จอมเวทมืด', en: 'The Sorcerer', faction: 'wolf', factionName: 'ฝ่ายหมาป่า',
-        icon: '🧙', color: '#e11d48', hasPower: true,
-        desc: 'พันธมิตรฝ่ายหมาป่า (ไม่ร่วมกัด แต่ชนะพร้อมหมาป่า) กลางคืนตรวจ 1 คนเพื่อตามหาว่าใช่ “ผู้หยั่งเงา” หรือไม่',
-        badge: 'bg-pink-600/20 text-pink-200 border-pink-400/40',
+      doppelganger: {
+        id: 'doppelganger', name: 'ตัวโคลน', en: 'Doppelgänger', tab: 'other', faction: 'village', factionName: 'ชาวบ้าน (ตัวโคลน)',
+        isGood: true, icon: '🪞', color: '#c084fc',
+        desc: 'คืนแรกเลือกผู้เล่น 1 คน เมื่อคนนั้นตายจะสวมบทบาทนั้นต่อและได้ข้อมูลเดิมทั้งหมด (ก่อนโคลนเป็นคนดี หลังโคลนขึ้นอยู่กับบทที่ได้)',
+        badge: 'bg-violet-500/20 text-violet-200 border-violet-400/40',
       },
       fool: {
-        id: 'fool', name: 'ตัวตลก', en: 'Fool / Tanner', faction: 'neutral', factionName: 'ฝ่ายกลาง',
-        icon: '🤡', color: '#f59e0b', hasPower: true,
-        desc: 'ฝ่ายกลางสุดปั่น! ชนะเกมทันทีหากสามารถหลอกให้หมู่บ้าน “โหวตตัวเองออกตอนกลางวัน” ได้สำเร็จ',
-        badge: 'bg-amber-500/25 text-amber-200 border-amber-400/50',
+        id: 'fool', name: 'คนโง่', en: 'Fool', tab: 'other', faction: 'neutral', factionName: 'ฝ่ายอิสระ (ปั่นป่วน)',
+        isGood: false, icon: '🤡', color: '#fb923c',
+        desc: 'ปั่นป่วนในการคุยแต่ละวัน มีภูมิคุ้มกันจะไม่โดนใบ้จากจอมเวท และผู้หยั่งรู้จะตรวจเห็นเป็น “คนไม่ดี”',
+        badge: 'bg-orange-500/25 text-orange-200 border-orange-400/40',
       },
-      murderer: {
-        id: 'murderer', name: 'ฆาตกรเงา', en: 'Murderer', faction: 'neutral', factionName: 'ฝ่ายกลาง',
-        icon: '🗡️', color: '#ec4899', hasPower: true,
-        desc: 'ฝ่ายกลางเล่นเดี่ยว! ตื่นตอนกลางคืนเลือกสังหารผู้เล่น 1 คนได้ทุกคืน ชนะเมื่อกำจัดฝ่ายอื่นจนเหลือรอดเป็นผู้ชนะเดี่ยว',
-        badge: 'bg-pink-500/25 text-pink-200 border-pink-400/50',
-      },
-      arsonist: {
-        id: 'arsonist', name: 'มือวางเพลิง', en: 'Arsonist', faction: 'neutral', factionName: 'ฝ่ายกลาง',
-        icon: '🔥', color: '#ea580c', hasPower: true,
-        desc: 'ฝ่ายกลางเล่นเดี่ยว! กลางคืนเลือก “ราดน้ำมัน” ใส่ผู้เล่น 1 คน หรือกด “จุดไฟเผา” เพื่อกำจัดทุกคนที่ราดน้ำมันไว้พร้อมกัน',
-        badge: 'bg-orange-600/25 text-orange-200 border-orange-500/50',
+      tanner: {
+        id: 'tanner', name: 'ช่างหนัง', en: 'Tanner', tab: 'other', faction: 'neutral', factionName: 'ฝ่ายอิสระ',
+        isGood: false, icon: '🧶', color: '#d97706',
+        desc: 'จะชนะเกมทันทีเมื่อทำให้คนในหมู่บ้าน “โหวตตัวเองออกตอนกลางวัน” ได้สำเร็จ (ผู้หยั่งรู้จะตรวจเห็นเป็นคนไม่ดี)',
+        badge: 'bg-amber-600/25 text-amber-200 border-amber-500/50',
       },
     };
-
-    const WOLF_PACK_ROLES = new Set(['werewolf', 'alpha_wolf', 'mystic_wolf', 'wolf_cub']);
 
     const CHARACTERS = [
       { id: 0, name: 'แม่เฒ่าแสง', skin: '#e8c1a0', hair: '#e2e8f0', outfit: '#312e81', trim: '#f59e0b', bg: '#1e1b4b', hat: 'bun' },
@@ -316,36 +292,55 @@
       }
       return a;
     }
-
     function getEmptyRoleCounts() {
       const base = {};
       Object.keys(ROLES).forEach((k) => { base[k] = 0; });
       return base;
     }
-
     function getAutoRoleCounts(count) {
       const n = Math.max(1, count);
       const base = getEmptyRoleCounts();
       if (n <= 2) { base.werewolf = 1; base.villager = Math.max(0, n - 1); return base; }
       if (n <= 4) { base.werewolf = 1; base.seer = 1; base.villager = n - 2; return base; }
-      if (n <= 6) { base.werewolf = 1; base.seer = 1; base.herbalist = 1; base.villager = n - 3; return base; }
-      if (n <= 8) { base.alpha_wolf = 1; base.werewolf = 1; base.seer = 1; base.herbalist = 1; base.lunatic = 1; base.hunter = 1; base.villager = Math.max(0, n - 6); return base; }
-      if (n <= 10) { base.alpha_wolf = 1; base.wolf_cub = 1; base.seer = 1; base.herbalist = 1; base.witch = 1; base.lunatic = 1; base.fool = 1; base.villager = Math.max(0, n - 7); return base; }
-      base.alpha_wolf = 1; base.mystic_wolf = 1; base.wolf_cub = 1;
-      base.seer = 1; base.herbalist = 1; base.witch = 1; base.hunter = 1; base.lunatic = 1; base.fool = 1; base.murderer = 1;
-      base.villager = Math.max(0, n - 10);
+      if (n <= 6) { base.werewolf = 1; base.seer = 1; base.bodyguard = 1; base.mayor = 1; base.villager = n - 4; return base; }
+      if (n <= 8) {
+        base.werewolf = 1; base.lone_wolf = 1; base.seer = 1; base.apprentice_seer = 1;
+        base.bodyguard = 1; base.hunter = 1; base.cupid = 1; base.villager = Math.max(0, n - 7);
+        return base;
+      }
+      if (n <= 10) {
+        base.werewolf = 2; base.lone_wolf = 1; base.seer = 1; base.apprentice_seer = 1;
+        base.priest = 1; base.hunter = 1; base.prince = 1; base.mage = 1; base.tanner = 1;
+        base.villager = Math.max(0, n - 10);
+        return base;
+      }
+      base.werewolf = 2; base.lone_wolf = 1; base.cursed = 1; base.cult_leader = 1;
+      base.seer = 1; base.apprentice_seer = 1; base.mystic_seer = 1; base.bodyguard = 1;
+      base.priest = 1; base.hunter = 1; base.doppelganger = 1;
+      base.villager = Math.max(0, n - 12);
       return base;
     }
 
     function checkWinner(players) {
       const alive = players.filter((p) => p.alive);
       if (alive.length === 0) return 'draw';
-      const packWolves = alive.filter((p) => WOLF_PACK_ROLES.has(p.trueRole)).length;
-      const wolfTeam = alive.filter((p) => ROLES[p.trueRole]?.faction === 'wolf').length;
-      const killers = alive.filter((p) => p.trueRole === 'murderer' || p.trueRole === 'arsonist');
-      if (packWolves === 0 && killers.length === 0) return 'village';
-      if (packWolves > 0 && killers.length === 0 && wolfTeam >= (alive.length - wolfTeam)) return 'wolf';
-      if (packWolves === 0 && killers.length === 1 && alive.length <= 2) return killers[0].trueRole;
+
+      const wolves = alive.filter((p) => p.trueRole === 'werewolf').length;
+      const loneWolves = alive.filter((p) => p.trueRole === 'lone_wolf').length;
+      const cultLeaders = alive.filter((p) => p.trueRole === 'cult_leader').length;
+
+      if (cultLeaders > 0 && alive.every((p) => p.trueRole === 'cult_leader' || p.isCultFollower)) {
+        return 'cult';
+      }
+      if (wolves === 0 && loneWolves === 0 && cultLeaders === 0) {
+        return 'village';
+      }
+      if (wolves > 0 && loneWolves === 0 && cultLeaders === 0 && wolves >= (alive.length - wolves)) {
+        return 'wolf';
+      }
+      if (loneWolves > 0 && wolves === 0 && cultLeaders === 0 && loneWolves >= (alive.length - loneWolves)) {
+        return 'lone_wolf';
+      }
       return null;
     }
 
@@ -400,7 +395,9 @@
       const bgMap = {
         village: ['#0d1633', '#162447', '#2e1d16'],
         wolf: ['#1b050b', '#450a0a', '#0c0a1d'],
-        neutral: ['#1e1038', '#421a2a', '#24140a'],
+        lone_wolf: ['#1f0716', '#500724', '#0b0a1a'],
+        cult: ['#1e1038', '#3b0764', '#140c2b'],
+        neutral: ['#27170a', '#451a03', '#1c120d'],
       };
       const [c1, c2, c3] = bgMap[r.faction] || bgMap.village;
       const uid = `${roleId}_${Math.random().toString(36).slice(2, 6)}`;
@@ -421,7 +418,7 @@
             <circle cx="120" cy="132" r="54" fill="none" stroke="${r.color}" stroke-width="1" stroke-dasharray="5 5" stroke-opacity="0.5"/>
             <text x="120" y="152" text-anchor="middle" font-size="60">${r.icon}</text>
             <path d="M24 236 L216 236" stroke="${r.color}" stroke-opacity="0.45" stroke-width="1.5"/>
-            <text x="120" y="268" text-anchor="middle" fill="#fef3c7" font-size="21" font-weight="800" font-family="Noto Sans Thai, sans-serif">${escapeHtml(r.name)}</text>
+            <text x="120" y="268" text-anchor="middle" fill="#fef3c7" font-size="20" font-weight="800" font-family="Noto Sans Thai, sans-serif">${escapeHtml(r.name)}</text>
             <text x="120" y="292" text-anchor="middle" fill="${r.color}" font-size="13" font-weight="600" font-family="sans-serif">${escapeHtml(r.en)}</text>
             <rect x="8" y="8" width="224" height="304" rx="14" fill="none" stroke="${r.color}" stroke-opacity="0.45" stroke-width="2"/>
           </svg>
@@ -441,12 +438,11 @@
       avatarCache: {},
       joinCode: '',
       reconnectToken: '',
-      botSoloCount: 7,
+      botSoloCount: 8,
 
       view: 'home',
       lobbyRoleTab: 'village',
       howtoTab: 'all',
-      witchMode: 'heal',
       isHost: false,
       hostPeerReady: false,
       isJoining: false,
@@ -487,7 +483,7 @@
     let clientConn = null;
     let keepAliveTimer = null;
     let joinRetryTimer = null;
-    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kcl_p2p_channel_v3') : null;
+    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('kcl_p2p_channel_v4') : null;
 
     function waitForPeerLib(maxWaitMs = 4500) {
       return new Promise((resolve) => {
@@ -528,17 +524,24 @@
     function getSanitizedStateFor(room, playerId, includeAvatars = false) {
       const me = room.players.find((p) => p.id === playerId);
       const isSummary = room.phase === 'summary';
-      const isWolfPack = me && WOLF_PACK_ROLES.has(me.trueRole);
-      const isMason = me && me.trueRole === 'mason';
+      const isWolf = me?.trueRole === 'werewolf';
+      const isLoneWolf = me?.trueRole === 'lone_wolf';
+      const isCult = me && (me.trueRole === 'cult_leader' || me.isCultFollower);
+      const myLoverPartnerId = me && room.lovers.length === 2 && room.lovers.includes(me.id)
+        ? room.lovers.find((id) => id !== me.id)
+        : null;
 
-      const wolfVoteCounts = {};
-      if (room.phase === 'night' && isWolfPack) {
-        Object.entries(room.nightActions.wolfVotes || {}).forEach(([wId, tId]) => {
-          if (!tId) return;
-          const voter = room.players.find((x) => x.id === wId);
-          const weight = voter?.trueRole === 'alpha_wolf' ? 2 : 1;
-          wolfVoteCounts[tId] = (wolfVoteCounts[tId] || 0) + weight;
-        });
+      const nightVoteCounts = {};
+      if (room.phase === 'night') {
+        if (isWolf) {
+          Object.values(room.nightActions.wolfVotes || {}).forEach((tId) => {
+            if (tId) nightVoteCounts[tId] = (nightVoteCounts[tId] || 0) + 1;
+          });
+        } else if (isLoneWolf) {
+          Object.values(room.nightActions.loneWolfVotes || {}).forEach((tId) => {
+            if (tId) nightVoteCounts[tId] = (nightVoteCounts[tId] || 0) + 1;
+          });
+        }
       }
 
       const dayVoteCounts = {};
@@ -546,28 +549,32 @@
       let totalVotedCount = 0;
       if (room.phase === 'vote' || room.phase === 'voteResult') {
         const src = room.phase === 'vote' ? room.dayVotes : room.lastDayVotes;
-        Object.values(src || {}).forEach((tId) => {
+        Object.entries(src || {}).forEach(([vId, tId]) => {
           if (!tId) return;
           totalVotedCount += 1;
           if (tId === 'abstain') abstainCount += 1;
-          else dayVoteCounts[tId] = (dayVoteCounts[tId] || 0) + 1;
+          else {
+            const voter = room.players.find((x) => x.id === vId);
+            const weight = voter?.trueRole === 'mayor' ? 2 : 1;
+            dayVoteCounts[tId] = (dayVoteCounts[tId] || 0) + weight;
+          }
         });
       }
 
       let myNightSelection = null;
+      let myCupidTargets = [];
       if (me && room.phase === 'night') {
-        if (isWolfPack) myNightSelection = room.nightActions.wolfVotes[me.id] || null;
-        else if (me.perceivedRole === 'seer') myNightSelection = room.nightActions.seerTargets[me.id] || null;
-        else if (me.perceivedRole === 'herbalist') myNightSelection = room.nightActions.herbalistTargets[me.id] || null;
-        else if (me.trueRole === 'witch') myNightSelection = room.nightActions.witchActions[me.id]?.targetId || null;
+        if (isWolf) myNightSelection = room.nightActions.wolfVotes[me.id] || null;
+        else if (isLoneWolf) myNightSelection = room.nightActions.loneWolfVotes[me.id] || null;
+        else if (me.trueRole === 'seer') myNightSelection = room.nightActions.seerTargets[me.id] || null;
+        else if (me.trueRole === 'mystic_seer') myNightSelection = room.nightActions.mysticTargets[me.id] || null;
+        else if (me.trueRole === 'bodyguard') myNightSelection = room.nightActions.bodyguardTargets[me.id] || null;
+        else if (me.trueRole === 'priest') myNightSelection = room.nightActions.priestTargets[me.id] || null;
         else if (me.trueRole === 'hunter') myNightSelection = me.hunterTargetId || null;
-        else if (me.trueRole === 'aura_seer') myNightSelection = room.nightActions.auraTargets[me.id] || null;
-        else if (me.trueRole === 'lawyer') myNightSelection = room.nightActions.lawyerTargets[me.id] || null;
-        else if (me.trueRole === 'old_crone') myNightSelection = room.nightActions.croneTargets[me.id] || null;
-        else if (me.trueRole === 'necromancer') myNightSelection = room.nightActions.necroTargets[me.id] || null;
-        else if (me.trueRole === 'sorcerer') myNightSelection = room.nightActions.sorcererTargets[me.id] || null;
-        else if (me.trueRole === 'murderer') myNightSelection = room.nightActions.murdererTargets[me.id] || null;
-        else if (me.trueRole === 'arsonist') myNightSelection = room.nightActions.arsonistActions[me.id]?.targetId || null;
+        else if (me.trueRole === 'mage') myNightSelection = room.nightActions.mageTargets[me.id] || null;
+        else if (me.trueRole === 'cult_leader') myNightSelection = room.nightActions.cultTargets[me.id] || null;
+        else if (me.trueRole === 'doppelganger' && !me.doppelTargetId) myNightSelection = room.nightActions.doppelTargets[me.id] || null;
+        else if (me.trueRole === 'cupid' && !me.cupidDone) myCupidTargets = [...(room.nightActions.cupidTargets[me.id] || [])];
       }
 
       return {
@@ -578,36 +585,35 @@
         dayNumber: room.dayNumber,
         phaseEndsAt: room.phaseEndsAt,
         serverNow: Date.now(),
+        settings: { ...room.settings },
         roleConfigMode: room.roleConfigMode,
         customRoles: room.customRoles,
         publicAnnouncement: room.publicAnnouncement,
-        wolfFrenzy: room.wolfFrenzy,
         winner: room.winner,
         nightLogs: isSummary ? room.nightLogs : [],
         chat: room.chat,
-        wolfVoteCounts,
+        nightVoteCounts,
         dayVoteCounts,
         abstainCount,
         totalVotedCount,
         myNightSelection,
+        myCupidTargets,
         myDayVote: me ? (room.dayVotes[me.id] || null) : null,
         me: me ? {
           id: me.id,
           token: me.token,
           alive: me.alive,
           ready: me.ready,
+          lives: me.lives,
           silenced: Boolean(me.silenced),
-          perceivedRole: me.perceivedRole,
-          trueRole: isSummary || isWolfPack ? me.trueRole : undefined,
-          privateHistory: me.privateHistory,
-          lastProtectedId: me.lastProtectedId,
-          lastLawyerId: me.lastLawyerId,
+          trueRole: me.trueRole,
+          isCultFollower: Boolean(me.isCultFollower),
+          loverPartnerId: myLoverPartnerId,
+          cupidDone: Boolean(me.cupidDone),
+          doppelTargetId: me.doppelTargetId,
           hunterTargetId: me.hunterTargetId,
-          witchHealLeft: me.witchHealLeft,
-          witchKillLeft: me.witchKillLeft,
-          necroUsed: me.necroUsed,
-          dousedIds: me.trueRole === 'arsonist' ? [...(me.dousedIds || [])] : [],
-          arsonIgniting: me.trueRole === 'arsonist' && room.nightActions.arsonistActions[me.id]?.mode === 'ignite',
+          lastProtectedId: me.lastProtectedId,
+          privateHistory: me.privateHistory,
         } : null,
         players: room.players.map((p) => ({
           id: p.id,
@@ -618,10 +624,13 @@
           ready: p.ready,
           alive: p.alive,
           silenced: Boolean(p.silenced),
-          isWolfMate: isWolfPack && WOLF_PACK_ROLES.has(p.trueRole),
-          isMasonMate: isMason && p.trueRole === 'mason',
+          isWolfMate: isWolf && p.trueRole === 'werewolf',
+          isLoneWolfMate: isLoneWolf && p.trueRole === 'lone_wolf',
+          isCultMate: isCult && (p.trueRole === 'cult_leader' || p.isCultFollower),
+          isCultLeaderVisible: isCult && p.trueRole === 'cult_leader',
+          isMyLover: myLoverPartnerId === p.id,
           trueRole: isSummary ? p.trueRole : undefined,
-          perceivedRole: isSummary ? p.perceivedRole : undefined,
+          initialRole: isSummary ? p.initialRole : undefined,
         })),
       };
     }
@@ -630,11 +639,6 @@
       if (!incoming) return;
       (incoming.players || []).forEach((p) => { if (p.customAvatar) state.avatarCache[p.id] = p.customAvatar; });
       if (incoming.serverNow) state.clockOffsetMs = incoming.serverNow - Date.now();
-      if (incoming.me?.perceivedRole === 'witch') {
-        if (state.witchMode === 'heal' && incoming.me.witchHealLeft <= 0 && incoming.me.witchKillLeft > 0) state.witchMode = 'kill';
-        else if (state.witchMode === 'kill' && incoming.me.witchKillLeft <= 0 && incoming.me.witchHealLeft > 0) state.witchMode = 'heal';
-      }
-
       const prevPhase = state.viewRoom?.phase;
       state.viewRoom = incoming;
       state.isJoining = false;
@@ -695,28 +699,24 @@
     function makeNewPlayer(id, token, name, avatarId, customAvatar, isBot = false) {
       return {
         id, token, name, avatarId, customAvatar, isBot,
-        ready: isBot, alive: true, silenced: false,
-        trueRole: 'villager', perceivedRole: 'villager',
-        privateHistory: [], lastProtectedId: null, lastLawyerId: null,
-        hunterTargetId: null, witchHealLeft: 1, witchKillLeft: 1,
-        necroUsed: false, dousedIds: [], lunaticCache: {},
+        ready: isBot, alive: true, lives: 1, silenced: false,
+        trueRole: 'villager', initialRole: 'villager',
+        isCultFollower: false, cupidDone: false,
+        doppelTargetId: null, hunterTargetId: null, lastProtectedId: null,
+        privateHistory: [],
       };
     }
 
     function emptyNightActions() {
       return {
-        wolfVotes: {}, seerTargets: {}, herbalistTargets: {},
-        witchActions: {}, auraTargets: {}, lawyerTargets: {},
-        croneTargets: {}, necroTargets: {}, sorcererTargets: {},
-        murdererTargets: {}, arsonistActions: {},
+        wolfVotes: {}, loneWolfVotes: {}, seerTargets: {}, mysticTargets: {},
+        bodyguardTargets: {}, priestTargets: {}, mageTargets: {},
+        cultTargets: {}, cupidTargets: {}, doppelTargets: {},
       };
     }
 
     async function createRoom(isSoloDemo = false) {
-      Sound.play('click');
-      cleanupNetwork();
-      saveSession();
-
+      Sound.play('click'); cleanupNetwork(); saveSession();
       const code = genCode(6);
       const cleanName = (state.nickname || 'นักเดินทาง').trim().slice(0, 18) || 'นักเดินทาง';
       const hostP = makeNewPlayer(state.myId, state.myToken, cleanName, state.avatarId, state.customAvatar, false);
@@ -733,11 +733,12 @@
       state.isHost = true; state.hostPeerReady = false; state.phaseLock = '';
       state.hostRoom = {
         code, isSoloDemo, hostId: state.myId, phase: 'lobby', dayNumber: 0, phaseEndsAt: 0,
+        settings: { apprenticeInheritSeer: false },
         roleConfigMode: 'auto', customRoles: getAutoRoleCounts(players.length), players,
         nightActions: emptyNightActions(), dayVotes: {}, lastDayVotes: {},
-        lawyerProtectedIds: [], wolfFrenzy: false, publicAnnouncement: '', nightLogs: [],
-        chat: [{ id: `sys_${Date.now()}`, senderName: 'ระบบ', text: isSoloDemo ? 'โหมดฝึกกับบอตพร้อมแล้ว! เลือกชุดบทบาทจาก 22 บทบาทแล้วกดเริ่มเกมได้เลย' : `สร้างห้อง ${code} สำเร็จ! รอขึ้น 🟢 ออนไลน์พร้อมรับเพื่อน แล้วส่งรหัสให้เพื่อนได้เลย` }],
-        winner: null,
+        lovers: [], cultOrder: [], activeProtectedIds: [],
+        publicAnnouncement: '', nightLogs: [], winner: null,
+        chat: [{ id: `sys_${Date.now()}`, senderName: 'ระบบ', text: isSoloDemo ? 'โหมดฝึกกับบอตพร้อมแล้ว! ปรับบทบาท 18 บทและกดเริ่มเกมได้เลย' : `สร้างห้อง ${code} สำเร็จ! รอขึ้น 🟢 ออนไลน์พร้อมรับเพื่อน แล้วส่งรหัสให้เพื่อนได้เลย` }],
       };
 
       state.view = 'lobby';
@@ -900,60 +901,48 @@
       if (msg.type === 'NIGHT_ACTION') {
         const p = room.players.find((x) => x.id === senderId);
         if (!p || !p.alive || room.phase !== 'night') return;
-
-        if (p.trueRole === 'arsonist' && msg.mode === 'ignite') {
-          if ((p.dousedIds || []).length > 0) {
-            room.nightActions.arsonistActions[p.id] = { mode: 'ignite', targetId: null };
-            broadcastHostState(false);
-          }
-          return;
-        }
-
-        if (p.trueRole === 'necromancer') {
-          if (p.necroUsed) return;
-          const deadTarget = room.players.find((x) => x.id === msg.targetId && !x.alive);
-          if (deadTarget) { room.nightActions.necroTargets[p.id] = deadTarget.id; broadcastHostState(false); }
-          return;
-        }
-
         const target = room.players.find((x) => x.id === msg.targetId && x.alive);
         if (!target) return;
 
-        if (WOLF_PACK_ROLES.has(p.trueRole)) {
-          if (WOLF_PACK_ROLES.has(target.trueRole)) return;
+        const r = p.trueRole;
+        if (r === 'werewolf') {
+          if (target.trueRole === 'werewolf') return;
           room.nightActions.wolfVotes[p.id] = target.id;
-        } else if (p.perceivedRole === 'seer') {
+        } else if (r === 'lone_wolf') {
+          if (target.trueRole === 'lone_wolf') return;
+          room.nightActions.loneWolfVotes[p.id] = target.id;
+        } else if (r === 'seer') {
           if (target.id === p.id) return;
           room.nightActions.seerTargets[p.id] = target.id;
-        } else if (p.perceivedRole === 'herbalist') {
+        } else if (r === 'mystic_seer') {
+          if (target.id === p.id) return;
+          room.nightActions.mysticTargets[p.id] = target.id;
+        } else if (r === 'bodyguard') {
           if (target.id === p.lastProtectedId) return;
-          room.nightActions.herbalistTargets[p.id] = target.id;
-        } else if (p.trueRole === 'witch') {
-          const mode = msg.mode === 'kill' ? 'kill' : 'heal';
-          if (mode === 'heal' && p.witchHealLeft <= 0) return;
-          if (mode === 'kill' && (p.witchKillLeft <= 0 || target.id === p.id)) return;
-          room.nightActions.witchActions[p.id] = { mode, targetId: target.id };
-        } else if (p.trueRole === 'hunter') {
+          room.nightActions.bodyguardTargets[p.id] = target.id;
+        } else if (r === 'priest') {
+          if (target.id === p.id && p.lastProtectedId === p.id) return;
+          room.nightActions.priestTargets[p.id] = target.id;
+        } else if (r === 'hunter') {
           if (target.id === p.id) return;
           p.hunterTargetId = target.id;
-        } else if (p.trueRole === 'aura_seer') {
+        } else if (r === 'mage') {
           if (target.id === p.id) return;
-          room.nightActions.auraTargets[p.id] = target.id;
-        } else if (p.trueRole === 'lawyer') {
-          if (target.id === p.lastLawyerId) return;
-          room.nightActions.lawyerTargets[p.id] = target.id;
-        } else if (p.trueRole === 'old_crone') {
-          if (target.id === p.id) return;
-          room.nightActions.croneTargets[p.id] = target.id;
-        } else if (p.trueRole === 'sorcerer') {
-          if (target.id === p.id) return;
-          room.nightActions.sorcererTargets[p.id] = target.id;
-        } else if (p.trueRole === 'murderer') {
-          if (target.id === p.id) return;
-          room.nightActions.murdererTargets[p.id] = target.id;
-        } else if (p.trueRole === 'arsonist') {
-          if (target.id === p.id) return;
-          room.nightActions.arsonistActions[p.id] = { mode: 'douse', targetId: target.id };
+          room.nightActions.mageTargets[p.id] = target.id;
+        } else if (r === 'cult_leader') {
+          if (target.id === p.id || target.isCultFollower) return;
+          room.nightActions.cultTargets[p.id] = target.id;
+        } else if (r === 'doppelganger') {
+          if (p.doppelTargetId || target.id === p.id) return;
+          room.nightActions.doppelTargets[p.id] = target.id;
+        } else if (r === 'cupid') {
+          if (p.cupidDone) return;
+          const cur = room.nightActions.cupidTargets[p.id] || [];
+          const idx = cur.indexOf(target.id);
+          if (idx >= 0) cur.splice(idx, 1);
+          else if (cur.length < 2) cur.push(target.id);
+          else { cur.shift(); cur.push(target.id); }
+          room.nightActions.cupidTargets[p.id] = cur;
         }
         broadcastHostState(false);
         return;
@@ -996,61 +985,140 @@
       while (pool.length < n) pool.push('villager');
       const assigned = shuffle(pool.slice(0, n));
 
-      const hasSeer = assigned.includes('seer');
-      const hasHerb = assigned.includes('herbalist');
-
       room.players.forEach((p, idx) => {
-        p.alive = true; p.silenced = false;
-        p.trueRole = assigned[idx]; p.perceivedRole = assigned[idx];
-        p.privateHistory = []; p.lastProtectedId = null; p.lastLawyerId = null;
-        p.hunterTargetId = null; p.witchHealLeft = 1; p.witchKillLeft = 1;
-        p.necroUsed = false; p.dousedIds = []; p.lunaticCache = {};
-
-        if (p.trueRole === 'lunatic') {
-          if (hasSeer && hasHerb) p.perceivedRole = Math.random() < 0.5 ? 'seer' : 'herbalist';
-          else if (hasSeer) p.perceivedRole = 'seer';
-          else if (hasHerb) p.perceivedRole = 'herbalist';
-          else p.perceivedRole = Math.random() < 0.5 ? 'seer' : 'herbalist';
-        }
+        const roleId = assigned[idx];
+        p.alive = true;
+        p.silenced = false;
+        p.trueRole = roleId;
+        p.initialRole = roleId;
+        p.lives = roleId === 'prince' ? 2 : 1;
+        p.isCultFollower = false;
+        p.cupidDone = false;
+        p.doppelTargetId = null;
+        p.hunterTargetId = null;
+        p.lastProtectedId = null;
+        p.privateHistory = [];
       });
 
       room.phase = 'reveal'; room.dayNumber = 1;
       room.phaseEndsAt = Date.now() + PHASE_DURATIONS.reveal * 1000;
       room.nightActions = emptyNightActions();
-      room.dayVotes = {}; room.lastDayVotes = {}; room.lawyerProtectedIds = [];
-      room.wolfFrenzy = false; room.nightLogs = []; room.winner = null;
+      room.dayVotes = {}; room.lastDayVotes = {};
+      room.lovers = []; room.cultOrder = []; room.activeProtectedIds = [];
+      room.nightLogs = []; room.winner = null;
       room.publicAnnouncement = 'ราตรีกำลังจะเริ่มต้น โปรดจดจำบทบาทของตนเองไว้เป็นความลับ';
       state.phaseLock = '';
       broadcastHostState(false);
     }
 
-    function applyDeathChain(room, initialDeadIds, deathReasonMap) {
-      const queue = [...initialDeadIds];
-      const finalDead = new Set(initialDeadIds);
-      const extraMsgs = [];
+    function processLethalHits(room, hitList, protectedSet) {
+      const queue = [...hitList];
+      const actuallyDied = [];
+      const deathReasons = {};
+      const extraPublic = [];
 
       while (queue.length > 0) {
-        const dId = queue.shift();
-        const deadP = room.players.find((x) => x.id === dId);
-        if (!deadP) continue;
-        deadP.alive = false;
+        const hit = queue.shift();
+        const p = room.players.find((x) => x.id === hit.targetId);
+        if (!p || !p.alive) continue;
 
-        if (deadP.trueRole === 'wolf_cub') {
-          room.wolfFrenzy = true;
-          room.nightLogs.push('🦊 ลูกหมาป่าถูกกำจัด! คืนถัดไปฝูงหมาป่าจะคลั่งและโจมตีได้ 2 คน');
+        if (!hit.bypassProtect && protectedSet.has(p.id)) {
+          if (hit.isHunterShot) extraPublic.push('🛡️ เป้าหมายของนายพรานได้รับการปกป้องไว้ได้ทัน!');
+          continue;
         }
 
-        if (deadP.trueRole === 'hunter' && deadP.hunterTargetId) {
-          const shot = room.players.find((x) => x.id === deadP.hunterTargetId && x.alive && !finalDead.has(x.id));
+        if (p.lives > 1) {
+          p.lives -= 1;
+          p.privateHistory.push(`👑 คุณเสียไป 1 ชีวิตจาก “${hit.reason}” (เหลือ ${p.lives} ชีวิต)`);
+          if (hit.isDayVote) extraPublic.push(`✨ “${p.name}” รอดพ้นจากการประหารอย่างปาฏิหาริย์! (ไม่เปิดเผยบทบาท)`);
+          continue;
+        }
+
+        p.lives = 0;
+        p.alive = false;
+        actuallyDied.push(p.id);
+        deathReasons[p.id] = hit.reason;
+
+        if (p.trueRole === 'hunter' && p.hunterTargetId) {
+          const shot = room.players.find((x) => x.id === p.hunterTargetId && x.alive);
           if (shot) {
-            finalDead.add(shot.id);
-            queue.push(shot.id);
-            deathReasonMap[shot.id] = 'ถูกนายพรานยิงแก้แค้นก่อนสิ้นใจ';
-            extraMsgs.push(`🏹 “${shot.name}” ถูกยิงล้มตามไปด้วย!`);
+            if (protectedSet.has(shot.id)) {
+              extraPublic.push('🏹 นายพรานลั่นไกยิงก่อนสิ้นใจ แต่เป้าหมายถูกองครักษ์/นักบวชปกป้องไว้ได้ทัน!');
+              room.nightLogs.push(`🏹 นายพราน (${p.name}) ยิง ${shot.name} แต่ถูกปกป้องไว้ได้`);
+            } else {
+              queue.push({ targetId: shot.id, reason: 'ถูกนายพรานยิงแก้แค้น', bypassProtect: true, isHunterShot: true });
+              extraPublic.push(`🏹 ก่อนสิ้นใจมีเสียงธนูพุ่งเข้าใส่ “${shot.name}”!`);
+            }
+          }
+        }
+
+        if (room.lovers.length === 2 && room.lovers.includes(p.id)) {
+          const partnerId = room.lovers.find((id) => id !== p.id);
+          const partner = room.players.find((x) => x.id === partnerId && x.alive);
+          if (partner) {
+            queue.push({ targetId: partner.id, reason: 'ตรอมใจตายตามคู่รัก', bypassProtect: true });
+            extraPublic.push(`💔 “${partner.name}” ตรอมใจตายตามคู่รัก!`);
+          }
+        }
+
+        room.players.forEach((dp) => {
+          if (dp.alive && dp.trueRole === 'doppelganger' && dp.doppelTargetId === p.id) {
+            const copiedRole = p.trueRole;
+            dp.trueRole = copiedRole;
+            dp.lives = copiedRole === 'prince' ? 2 : 1;
+            dp.hunterTargetId = p.hunterTargetId;
+            dp.lastProtectedId = p.lastProtectedId;
+            if (copiedRole === 'cult_leader') dp.isCultFollower = false;
+            dp.privateHistory.push(`🪞 ${p.name} เสียชีวิตแล้ว! คุณแปลงร่างเป็น “${ROLES[copiedRole].name}” และได้รับข้อมูลเดิมทั้งหมด:`);
+            (p.privateHistory || []).forEach((line) => dp.privateHistory.push(`  ↳ ${line}`));
+            room.nightLogs.push(`🪞 ตัวโคลน (${dp.name}) สืบทอดบทบาท “${ROLES[copiedRole].name}” จาก ${p.name}`);
+          }
+        });
+
+        if (p.trueRole === 'seer') {
+          const app = room.players.find((x) => x.alive && x.trueRole === 'apprentice_seer');
+          if (app) {
+            app.trueRole = 'seer';
+            if (room.settings.apprenticeInheritSeer) {
+              app.privateHistory.push('🔮 ผู้หยั่งรู้คนก่อนเสียชีวิต คุณขึ้นเป็น “ผู้หยั่งรู้” คนใหม่และได้รับข้อมูลเดิมทั้งหมด:');
+              (p.privateHistory || []).forEach((line) => app.privateHistory.push(`  ↳ ${line}`));
+            } else {
+              app.privateHistory.push('🔮 ผู้หยั่งรู้คนก่อนเสียชีวิตแล้ว คุณได้ขึ้นเป็น “ผู้หยั่งรู้” คนใหม่ตั้งแต่คืนถัดไป');
+            }
+            room.nightLogs.push(`🔭 ${app.name} เลื่อนขั้นจากผู้หยั่งรู้ฝึกหัดเป็นผู้หยั่งรู้`);
+          }
+        }
+
+        if (p.trueRole === 'cult_leader') {
+          const nextLeaderId = room.cultOrder.find((fid) => {
+            const fp = room.players.find((x) => x.id === fid);
+            return fp && fp.alive && fp.trueRole !== 'cult_leader';
+          });
+          if (nextLeaderId) {
+            const nextL = room.players.find((x) => x.id === nextLeaderId);
+            nextL.trueRole = 'cult_leader';
+            nextL.isCultFollower = false;
+            nextL.privateHistory.push('🕯️ เจ้าลัทธิคนก่อนเสียชีวิต! คุณในฐานะสาวกคนแรกได้ขึ้นเป็น “เจ้าลัทธิ” คนต่อไป');
+            room.nightLogs.push(`🕯️ ${nextL.name} (สาวกคนแรก) ขึ้นเป็นเจ้าลัทธิคนต่อไป`);
           }
         }
       }
-      return { finalDead: [...finalDead], extraMsgs };
+
+      return { actuallyDied, deathReasons, extraPublic };
+    }
+
+    function resolvePluralityVote(votesMap, room) {
+      const tally = {};
+      Object.entries(votesMap || {}).forEach(([vId, tId]) => {
+        if (!tId) return;
+        const voter = room.players.find((x) => x.id === vId && x.alive);
+        if (!voter) return;
+        tally[tId] = (tally[tId] || 0) + 1;
+      });
+      const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+      if (sorted.length === 0) return null;
+      if (sorted.length > 1 && sorted[0][1] === sorted[1][1]) return null;
+      return sorted[0][0];
     }
 
     function advancePhase() {
@@ -1063,40 +1131,39 @@
         room.phaseEndsAt = Date.now() + PHASE_DURATIONS.night * 1000;
         room.nightActions = emptyNightActions();
         room.players.forEach((p) => { p.silenced = false; });
-        room.publicAnnouncement = room.wolfFrenzy
-          ? `คืนที่ ${room.dayNumber} (คืนหมาป่าคลั่ง!) — ผู้มีพลังจงเลือกเป้าหมาย`
-          : `คืนที่ ${room.dayNumber} — หมู่บ้านหลับใหล ผู้มีพลังจงเลือกเป้าหมาย`;
+        room.publicAnnouncement = `คืนที่ ${room.dayNumber} — หมู่บ้านหลับใหล ผู้มีพลังจงเลือกเป้าหมาย`;
 
         const alive = room.players.filter((p) => p.alive);
-        const dead = room.players.filter((p) => !p.alive);
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
         alive.forEach((bot) => {
           if (!bot.isBot) return;
           const others = alive.filter((o) => o.id !== bot.id);
           if (!others.length) return;
-          const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-          if (WOLF_PACK_ROLES.has(bot.trueRole)) {
-            const prey = others.filter((o) => !WOLF_PACK_ROLES.has(o.trueRole));
+          const r = bot.trueRole;
+          if (r === 'werewolf') {
+            const prey = others.filter((o) => o.trueRole !== 'werewolf');
             if (prey.length) room.nightActions.wolfVotes[bot.id] = pick(prey).id;
-          } else if (bot.perceivedRole === 'seer') room.nightActions.seerTargets[bot.id] = pick(others).id;
-          else if (bot.perceivedRole === 'herbalist') {
+          } else if (r === 'lone_wolf') {
+            const prey = others.filter((o) => o.trueRole !== 'lone_wolf');
+            if (prey.length) room.nightActions.loneWolfVotes[bot.id] = pick(prey).id;
+          } else if (r === 'seer') room.nightActions.seerTargets[bot.id] = pick(others).id;
+          else if (r === 'mystic_seer') room.nightActions.mysticTargets[bot.id] = pick(others).id;
+          else if (r === 'bodyguard') {
             const valid = alive.filter((o) => o.id !== bot.lastProtectedId);
-            if (valid.length) room.nightActions.herbalistTargets[bot.id] = pick(valid).id;
-          } else if (bot.trueRole === 'witch') {
-            if (bot.witchHealLeft > 0 && Math.random() < 0.45) room.nightActions.witchActions[bot.id] = { mode: 'heal', targetId: pick(alive).id };
-            else if (bot.witchKillLeft > 0 && Math.random() < 0.35) room.nightActions.witchActions[bot.id] = { mode: 'kill', targetId: pick(others).id };
-          } else if (bot.trueRole === 'hunter') bot.hunterTargetId = pick(others).id;
-          else if (bot.trueRole === 'aura_seer') room.nightActions.auraTargets[bot.id] = pick(others).id;
-          else if (bot.trueRole === 'lawyer') {
-            const valid = alive.filter((o) => o.id !== bot.lastLawyerId);
-            if (valid.length) room.nightActions.lawyerTargets[bot.id] = pick(valid).id;
-          } else if (bot.trueRole === 'old_crone') room.nightActions.croneTargets[bot.id] = pick(others).id;
-          else if (bot.trueRole === 'necromancer' && !bot.necroUsed && dead.length) room.nightActions.necroTargets[bot.id] = pick(dead).id;
-          else if (bot.trueRole === 'sorcerer') room.nightActions.sorcererTargets[bot.id] = pick(others).id;
-          else if (bot.trueRole === 'murderer') room.nightActions.murdererTargets[bot.id] = pick(others).id;
-          else if (bot.trueRole === 'arsonist') {
-            const undoused = others.filter((o) => !bot.dousedIds.includes(o.id));
-            if (bot.dousedIds.length >= 2 && Math.random() < 0.5) room.nightActions.arsonistActions[bot.id] = { mode: 'ignite', targetId: null };
-            else if (undoused.length) room.nightActions.arsonistActions[bot.id] = { mode: 'douse', targetId: pick(undoused).id };
+            if (valid.length) room.nightActions.bodyguardTargets[bot.id] = pick(valid).id;
+          } else if (r === 'priest') {
+            const valid = alive.filter((o) => !(o.id === bot.id && bot.lastProtectedId === bot.id));
+            if (valid.length) room.nightActions.priestTargets[bot.id] = pick(valid).id;
+          } else if (r === 'hunter') bot.hunterTargetId = pick(others).id;
+          else if (r === 'mage') room.nightActions.mageTargets[bot.id] = pick(others).id;
+          else if (r === 'cult_leader') {
+            const nonCult = others.filter((o) => !o.isCultFollower);
+            if (nonCult.length) room.nightActions.cultTargets[bot.id] = pick(nonCult).id;
+          } else if (r === 'doppelganger' && !bot.doppelTargetId) {
+            room.nightActions.doppelTargets[bot.id] = pick(others).id;
+          } else if (r === 'cupid' && !bot.cupidDone && alive.length >= 2) {
+            const pair = shuffle(alive).slice(0, 2).map((x) => x.id);
+            room.nightActions.cupidTargets[bot.id] = pair;
           }
         });
         broadcastHostState(false);
@@ -1107,193 +1174,165 @@
         Sound.play('day');
         const na = room.nightActions;
 
+        room.players.forEach((p) => {
+          if (!p.alive) return;
+          if (p.trueRole === 'cupid' && !p.cupidDone) {
+            const pair = na.cupidTargets[p.id] || [];
+            if (pair.length === 2) {
+              p.cupidDone = true;
+              room.lovers = [...pair];
+              const p1 = room.players.find((x) => x.id === pair[0]);
+              const p2 = room.players.find((x) => x.id === pair[1]);
+              if (p1 && p2) {
+                p1.privateHistory.push(`💘 กามเทพผูกด้ายแดงให้คุณเป็นคู่รักกับ “${p2.name}” (หากคนหนึ่งตายจะตายด้วยกัน)`);
+                p2.privateHistory.push(`💘 กามเทพผูกด้ายแดงให้คุณเป็นคู่รักกับ “${p1.name}” (หากคนหนึ่งตายจะตายด้วยกัน)`);
+                p.privateHistory.push(`💘 คืนที่ ${room.dayNumber}: คุณจับคู่รักให้ ${p1.name} ❤️ ${p2.name} เรียบร้อย`);
+                room.nightLogs.push(`💘 กามเทพจับคู่รักให้ ${p1.name} ❤️ ${p2.name}`);
+              }
+            }
+          }
+          if (p.trueRole === 'doppelganger' && !p.doppelTargetId) {
+            const tid = na.doppelTargets[p.id];
+            const t = room.players.find((x) => x.id === tid && x.alive && x.id !== p.id);
+            if (t) {
+              p.doppelTargetId = t.id;
+              p.privateHistory.push(`🪞 คุณเลือกร่างโคลนคือ “${t.name}” เมื่อคนนี้ตายคุณจะได้สวมบทบาทและข้อมูลเดิมทั้งหมด`);
+            }
+          }
+        });
+
         const protectedSet = new Set();
         room.players.forEach((p) => {
-          if (p.alive && p.trueRole === 'herbalist') {
-            const tId = na.herbalistTargets[p.id];
-            if (tId && tId !== p.lastProtectedId) protectedSet.add(tId);
+          if (!p.alive) return;
+          if (p.trueRole === 'bodyguard') {
+            const tid = na.bodyguardTargets[p.id];
+            const t = room.players.find((x) => x.id === tid && x.alive);
+            if (t && tid !== p.lastProtectedId) {
+              protectedSet.add(t.id);
+              p.lastProtectedId = t.id;
+              p.privateHistory.push(`🛡️ คืนที่ ${room.dayNumber}: ปกป้อง ${t.name} เรียบร้อย`);
+            } else {
+              p.lastProtectedId = null;
+            }
           }
-          if (p.alive && p.trueRole === 'witch') {
-            const act = na.witchActions[p.id];
-            if (act?.mode === 'heal' && p.witchHealLeft > 0 && act.targetId) {
-              protectedSet.add(act.targetId);
-              p.witchHealLeft -= 1;
-              const t = room.players.find((x) => x.id === act.targetId);
-              if (t) p.privateHistory.push(`คืนที่ ${room.dayNumber}: ใช้ยาคุ้มครองให้ ${t.name} (เหลือ 0 ขวด)`);
+          if (p.trueRole === 'priest') {
+            const tid = na.priestTargets[p.id];
+            const t = room.players.find((x) => x.id === tid && x.alive);
+            if (t && !(t.id === p.id && p.lastProtectedId === p.id)) {
+              protectedSet.add(t.id);
+              p.lastProtectedId = t.id;
+              p.privateHistory.push(`⛪ คืนที่ ${room.dayNumber}: อวยพรปกป้อง ${t.name} เรียบร้อย`);
+            } else {
+              p.lastProtectedId = null;
             }
           }
         });
+        room.activeProtectedIds = [...protectedSet];
 
-        const wolfTally = {};
-        Object.entries(na.wolfVotes).forEach(([wId, tId]) => {
-          if (!tId) return;
-          const w = room.players.find((x) => x.id === wId && x.alive);
-          if (!w) return;
-          const weight = w.trueRole === 'alpha_wolf' ? 2 : 1;
-          wolfTally[tId] = (wolfTally[tId] || 0) + weight;
-        });
-        const sortedWolfTargets = Object.entries(wolfTally).sort((a, b) => b[1] - a[1]);
-        const wolfVictims = [];
-        if (sortedWolfTargets.length > 0) {
-          const isTie = sortedWolfTargets.length > 1 && sortedWolfTargets[0][1] === sortedWolfTargets[1][1];
-          if (room.wolfFrenzy) {
-            wolfVictims.push(sortedWolfTargets[0][0]);
-            if (sortedWolfTargets[1]) wolfVictims.push(sortedWolfTargets[1][0]);
-            else {
-              const extra = room.players.filter((x) => x.alive && !WOLF_PACK_ROLES.has(x.trueRole) && x.id !== sortedWolfTargets[0][0]);
-              if (extra.length) wolfVictims.push(extra[Math.floor(Math.random() * extra.length)].id);
+        const wolfTargetId = resolvePluralityVote(na.wolfVotes, room);
+        const loneTargetId = resolvePluralityVote(na.loneWolfVotes, room);
+        const lethalHits = [];
+        let clashSaved = false;
+
+        if (wolfTargetId && loneTargetId && wolfTargetId === loneTargetId) {
+          clashSaved = true;
+          const lucky = room.players.find((x) => x.id === wolfTargetId);
+          room.nightLogs.push(`⚔️ คืนที่ ${room.dayNumber}: หมาป่าและหมาป่าเดียวดายกัด ${lucky?.name || 'คนเดียวกัน'} พร้อมกัน เหยื่อจึงรอด!`);
+        } else {
+          const applyWolfBite = (targetId, attackerFactionRole) => {
+            if (!targetId) return;
+            const target = room.players.find((x) => x.id === targetId && x.alive);
+            if (!target) return;
+            if (protectedSet.has(target.id)) {
+              room.nightLogs.push(`🛡️ ${target.name} ถูกหมาป่าจู่โจมแต่ได้รับการปกป้องไว้ได้ทัน!`);
+              return;
             }
-          } else if (!isTie) {
-            wolfVictims.push(sortedWolfTargets[0][0]);
+            if (target.trueRole === 'cursed') {
+              target.trueRole = attackerFactionRole;
+              target.privateHistory.push(`🩸 คืนที่ ${room.dayNumber}: คุณถูกกัดและคำสาปทำงาน! คุณกลายเป็น “${ROLES[attackerFactionRole].name}” แล้ว`);
+              room.nightLogs.push(`🩸 สาปแช่ง (${target.name}) ถูกกัดและกลายเป็น ${ROLES[attackerFactionRole].name}!`);
+              return;
+            }
+            lethalHits.push({
+              targetId: target.id,
+              reason: attackerFactionRole === 'werewolf' ? 'ถูกหมาป่ากัด' : 'ถูกหมาป่าเดียวดายกัด',
+              bypassProtect: false,
+            });
+          };
+
+          const wT = room.players.find((x) => x.id === wolfTargetId);
+          const lT = room.players.find((x) => x.id === loneTargetId);
+          if (wT?.trueRole === 'lone_wolf' && lT?.trueRole === 'werewolf') {
+            room.nightLogs.push(`⚔️ คืนที่ ${room.dayNumber}: หมาป่า (${lT.name}) กับหมาป่าเดียวดาย (${wT.name}) กัดกันเอง!`);
           }
+          applyWolfBite(wolfTargetId, 'werewolf');
+          applyWolfBite(loneTargetId, 'lone_wolf');
         }
-        room.wolfFrenzy = false;
-
-        const kills = new Set();
-        const reasons = {};
-        let savedByHeal = false;
-        wolfVictims.forEach((vId) => {
-          if (protectedSet.has(vId)) savedByHeal = true;
-          else { kills.add(vId); reasons[vId] = 'ถูกหมาป่าโจมตี'; }
-        });
 
         room.players.forEach((p) => {
-          if (!p.alive) return;
-          if (p.trueRole === 'witch') {
-            const act = na.witchActions[p.id];
-            if (act?.mode === 'kill' && p.witchKillLeft > 0 && act.targetId) {
-              p.witchKillLeft -= 1;
-              kills.add(act.targetId);
-              reasons[act.targetId] = 'ถูกยาพิษแม่มด';
-              const t = room.players.find((x) => x.id === act.targetId);
-              if (t) p.privateHistory.push(`คืนที่ ${room.dayNumber}: สาดยาพิษใส่ ${t.name} (เหลือ 0 ขวด)`);
-            }
-          }
-          if (p.trueRole === 'murderer') {
-            const tId = na.murdererTargets[p.id];
-            if (tId && !protectedSet.has(tId)) { kills.add(tId); reasons[tId] = 'ถูกฆาตกรเงาสังหาร'; }
-          }
-          if (p.trueRole === 'arsonist') {
-            const act = na.arsonistActions[p.id];
-            if (act?.mode === 'douse' && act.targetId) {
-              if (!p.dousedIds.includes(act.targetId)) p.dousedIds.push(act.targetId);
-              const t = room.players.find((x) => x.id === act.targetId);
-              if (t) p.privateHistory.push(`คืนที่ ${room.dayNumber}: แอบราดน้ำมันใส่ ${t.name}`);
-            } else if (act?.mode === 'ignite') {
-              p.dousedIds.forEach((dId) => {
-                const t = room.players.find((x) => x.id === dId && x.alive);
-                if (t) { kills.add(t.id); reasons[t.id] = 'ถูกมือวางเพลิงเผา'; }
-              });
-              p.dousedIds = [];
-              p.privateHistory.push(`คืนที่ ${room.dayNumber}: จุดไฟเผาเป้าหมายทั้งหมดแล้ว!`);
-            }
-          }
-        });
-
-        const revivedNames = [];
-        room.players.forEach((p) => {
-          if (p.alive && p.trueRole === 'necromancer' && !p.necroUsed) {
-            const tId = na.necroTargets[p.id];
-            const deadT = room.players.find((x) => x.id === tId && !x.alive);
-            if (deadT) {
-              deadT.alive = true; p.necroUsed = true;
-              revivedNames.push(deadT.name);
-              p.privateHistory.push(`คืนที่ ${room.dayNumber}: ชุบชีวิต ${deadT.name} สำเร็จ!`);
-            }
-          }
-        });
-
-        room.lawyerProtectedIds = [];
-        room.players.forEach((p) => {
-          if (!p.alive) return;
-          if (p.trueRole === 'lawyer') {
-            const tId = na.lawyerTargets[p.id];
-            if (tId && tId !== p.lastLawyerId) {
-              p.lastLawyerId = tId;
-              room.lawyerProtectedIds.push(tId);
-              const t = room.players.find((x) => x.id === tId);
-              if (t) p.privateHistory.push(`คืนที่ ${room.dayNumber}: รับว่าความคุ้มครอง ${t.name} จากการโหวตวันนี้`);
-            }
-          }
-          if (p.trueRole === 'old_crone') {
-            const tId = na.croneTargets[p.id];
-            const t = room.players.find((x) => x.id === tId && x.alive);
+          if (p.alive && p.trueRole === 'mage') {
+            const tid = na.mageTargets[p.id];
+            const t = room.players.find((x) => x.id === tid && x.alive);
             if (t) {
-              t.silenced = true;
-              p.privateHistory.push(`คืนที่ ${room.dayNumber}: สาปใบ้ ${t.name} ในวันนี้`);
+              if (t.trueRole === 'fool') {
+                p.privateHistory.push(`🪄 คืนที่ ${room.dayNumber}: คุณร่ายมนต์ใบ้ใส่ ${t.name} เรียบร้อย`);
+                t.privateHistory.push(`🃏 คืนที่ ${room.dayNumber}: จอมเวทพยายามใบ้คุณ แต่พลังคนโง่ทำให้คุณไม่ถูกใบ้!`);
+              } else {
+                t.silenced = true;
+                p.privateHistory.push(`🪄 คืนที่ ${room.dayNumber}: คุณใบ้ ${t.name} ไม่ให้พูดได้ตลอดวัน`);
+                t.privateHistory.push(`🤐 คืนที่ ${room.dayNumber}: คุณถูกจอมเวทใบ้ ห้ามพิมพ์แชตตลอดวันนี้จนจบการโหวต`);
+              }
+            }
+          }
+        });
+
+        room.players.forEach((p) => {
+          if (p.alive && p.trueRole === 'cult_leader') {
+            const tid = na.cultTargets[p.id];
+            const t = room.players.find((x) => x.id === tid && x.alive && !x.isCultFollower && x.id !== p.id);
+            if (t) {
+              t.isCultFollower = true;
+              if (!room.cultOrder.includes(t.id)) room.cultOrder.push(t.id);
+              p.privateHistory.push(`🕯️ คืนที่ ${room.dayNumber}: ชักชวน “${t.name}” เข้าเป็นสาวกลัทธิสำเร็จ`);
+              t.privateHistory.push(`🕯️ คืนที่ ${room.dayNumber}: คุณถูกชักชวนเป็นสาวกของเจ้าลัทธิแล้ว!`);
+              room.nightLogs.push(`🕯️ เจ้าลัทธิชักชวน ${t.name} เป็นสาวก`);
             }
           }
         });
 
         room.players.forEach((p) => {
           if (!p.alive) return;
-          if (p.perceivedRole === 'seer') {
-            const tId = na.seerTargets[p.id];
-            const target = room.players.find((x) => x.id === tId);
-            if (target) {
-              const realWolfLook = ROLES[target.trueRole]?.faction === 'wolf' || target.trueRole === 'lycan';
-              let shownWolf = realWolfLook;
-              if (p.trueRole === 'lunatic') {
-                if (typeof p.lunaticCache[tId] === 'undefined') p.lunaticCache[tId] = Math.random() < 0.5;
-                shownWolf = p.lunaticCache[tId];
-              }
-              p.privateHistory.push(`คืนที่ ${room.dayNumber}: ตรวจ ${target.name} → พบเงา “${shownWolf ? 'ฝ่ายหมาป่า' : 'ฝ่ายหมู่บ้าน'}”`);
+          if (p.trueRole === 'seer') {
+            const tid = na.seerTargets[p.id];
+            const t = room.players.find((x) => x.id === tid);
+            if (t) {
+              const good = Boolean(ROLES[t.trueRole]?.isGood);
+              p.privateHistory.push(`👁️ คืนที่ ${room.dayNumber}: ตรวจ ${t.name} → เป็น “${good ? 'คนดี' : 'คนไม่ดี'}”`);
             }
           }
-          if (p.perceivedRole === 'herbalist') {
-            const tId = na.herbalistTargets[p.id];
-            const target = room.players.find((x) => x.id === tId);
-            if (target) {
-              p.lastProtectedId = tId;
-              p.privateHistory.push(`คืนที่ ${room.dayNumber}: ปรุงสมุนไพรคุ้มครอง ${target.name} เรียบร้อย`);
-            }
-          }
-          if (p.trueRole === 'aura_seer') {
-            const tId = na.auraTargets[p.id];
-            const target = room.players.find((x) => x.id === tId);
-            if (target) {
-              const hasP = Boolean(ROLES[target.trueRole]?.hasPower);
-              p.privateHistory.push(`คืนที่ ${room.dayNumber}: ออร่าของ ${target.name} → “${hasP ? 'มีพลังพิเศษ' : 'ไม่มีพลังพิเศษ'}”`);
-            }
-          }
-          if (p.trueRole === 'mystic_wolf') {
-            const tId = na.wolfVotes[p.id];
-            const target = room.players.find((x) => x.id === tId);
-            if (target) {
-              p.privateHistory.push(`คืนที่ ${room.dayNumber}: หยั่งรู้บทของ ${target.name} → “${ROLES[target.trueRole]?.name}”`);
-            }
-          }
-          if (p.trueRole === 'sorcerer') {
-            const tId = na.sorcererTargets[p.id];
-            const target = room.players.find((x) => x.id === tId);
-            if (target) {
-              const isSeer = target.trueRole === 'seer';
-              p.privateHistory.push(`คืนที่ ${room.dayNumber}: ตรวจ ${target.name} → ${isSeer ? 'ใช่ “ผู้หยั่งเงา”!' : 'ไม่ใช่ผู้หยั่งเงา'}`);
+          if (p.trueRole === 'mystic_seer') {
+            const tid = na.mysticTargets[p.id];
+            const t = room.players.find((x) => x.id === tid);
+            if (t) {
+              p.privateHistory.push(`🔮 คืนที่ ${room.dayNumber}: ตรวจบทบาทของ ${t.name} → คือ “${ROLES[t.trueRole]?.name}”`);
             }
           }
         });
 
-        const { finalDead, extraMsgs } = applyDeathChain(room, [...kills], reasons);
+        const { actuallyDied, deathReasons, extraPublic } = processLethalHits(room, lethalHits, protectedSet);
 
-        const wolvesLeft = room.players.filter((x) => x.alive && ROLES[x.trueRole]?.faction === 'wolf').length;
-        room.players.forEach((p) => {
-          if (p.alive && p.trueRole === 'hierophant') {
-            p.privateHistory.push(`เช้าวันที่ ${room.dayNumber}: สัมผัสได้ว่าเหลือฝ่ายหมาป่า ${wolvesLeft} คนในหมู่บ้าน`);
-          }
-        });
-
-        const deadNames = finalDead.map((id) => room.players.find((x) => x.id === id)?.name).filter(Boolean);
+        const deadNames = actuallyDied.map((id) => room.players.find((x) => x.id === id)?.name).filter(Boolean);
         let msg = deadNames.length
           ? `รุ่งเช้าวันที่ ${room.dayNumber}: ${deadNames.map((n) => `“${n}”`).join(', ')} ออกจากเกมเมื่อคืน (ไม่เปิดเผยบทบาท)`
           : `รุ่งเช้าวันที่ ${room.dayNumber}: เมื่อคืนทุกคนในหมู่บ้านรอดปลอดภัย!`;
-        if (revivedNames.length) msg += ` ✨ ${revivedNames.join(', ')} ฟื้นคืนชีพกลับมา!`;
-        if (extraMsgs.length) msg += ` ${extraMsgs.join(' ')}`;
+        if (extraPublic.length) msg += ` ${extraPublic.join(' ')}`;
 
         room.publicAnnouncement = msg;
-        room.nightLogs.push(`คืนที่ ${room.dayNumber}: ${
-          deadNames.length ? deadNames.map((n, i) => `${n} (${reasons[finalDead[i]] || 'ถูกสังหาร'})`).join(', ')
-            : savedByHeal ? 'หมอยา/แม่มดปกป้องเหยื่อไว้ได้ทัน!' : 'คืนนี้ไม่มีใครเสียชีวิต'
-        }`);
+        if (deadNames.length) {
+          room.nightLogs.push(`คืนที่ ${room.dayNumber}: เสียชีวิต ${actuallyDied.map((id) => `${room.players.find((x) => x.id === id)?.name} (${deathReasons[id]})`).join(', ')}`);
+        } else if (!clashSaved) {
+          room.nightLogs.push(`คืนที่ ${room.dayNumber}: ไม่มีใครเสียชีวิต`);
+        }
 
         const winner = checkWinner(room.players);
         if (winner) { room.phase = 'summary'; room.winner = winner; room.phaseEndsAt = 0; }
@@ -1305,7 +1344,7 @@
       if (room.phase === 'dawn') {
         room.phase = 'discussion';
         room.phaseEndsAt = Date.now() + PHASE_DURATIONS.discussion * 1000;
-        room.publicAnnouncement = `ช่วงอภิปรายวันที่ ${room.dayNumber} — เล่าเบาะแส แย้งคำให้การ และจับพิรุธผ่านแชต`;
+        room.publicAnnouncement = `ช่วงอภิปรายวันที่ ${room.dayNumber} — เล่าเบาะแส จับพิรุธ และอภิปรายผ่านแชต`;
         broadcastHostState(false);
         return;
       }
@@ -1333,54 +1372,50 @@
         Sound.play('reveal');
         room.lastDayVotes = { ...room.dayVotes };
         const tally = {};
-        Object.values(room.dayVotes).forEach((tId) => {
-          if (tId && tId !== 'abstain') tally[tId] = (tally[tId] || 0) + 1;
+        Object.entries(room.dayVotes).forEach(([vId, tId]) => {
+          if (!tId || tId === 'abstain') return;
+          const voter = room.players.find((x) => x.id === vId && x.alive);
+          const weight = voter?.trueRole === 'mayor' ? 2 : 1;
+          tally[tId] = (tally[tId] || 0) + weight;
         });
+
         let topTarget = null; let maxV = 0; let isTie = false;
         Object.entries(tally).forEach(([tId, c]) => {
           if (c > maxV) { maxV = c; topTarget = tId; isTie = false; }
           else if (c === maxV && c > 0) isTie = true;
         });
 
-        let elim = null;
-        let specialMsg = '';
-
-        if (isTie && maxV > 0) {
-          const goat = room.players.find((p) => p.alive && p.trueRole === 'scapegoat');
-          if (goat) {
-            elim = goat;
-            specialMsg = `คะแนนโหวตเสมอกัน (${maxV} เสียง) แต่ “${goat.name}” รับเคราะห์แพะรับบาปออกจากเกมแทน!`;
-          } else {
-            specialMsg = `ผลโหวต: คะแนนเสมอกัน (${maxV} เสียง) วันนี้ทุกคนอยู่ต่อ`;
-          }
-        } else if (topTarget && maxV > 0) {
-          const cand = room.players.find((p) => p.id === topTarget && p.alive);
-          if (cand && room.lawyerProtectedIds.includes(cand.id)) {
-            specialMsg = `ผลโหวต: “${cand.name}” ได้คะแนนสูงสุด (${maxV} เสียง) แต่ได้รับการคุ้มครองจากทนายความ จึงรอดพ้นการประหาร!`;
-          } else if (cand) {
-            elim = cand;
-            specialMsg = `ผลโหวต: “${cand.name}” ได้คะแนนสูงสุด (${maxV} เสียง) และต้องออกจากเกม (ไม่เปิดเผยบทบาท)`;
-          }
+        if (isTie || maxV === 0 || !topTarget) {
+          room.publicAnnouncement = maxV > 0
+            ? `ผลโหวต: คะแนนเสมอกัน (${maxV} เสียง) วันนี้ทุกคนอยู่ต่อ`
+            : 'ผลโหวต: ไม่มีผู้ได้รับคะแนนโหวต วันนี้ทุกคนอยู่ต่อ';
+          room.nightLogs.push(`กลางวันวันที่ ${room.dayNumber}: ไม่มีใครถูกโหวตออก`);
         } else {
-          specialMsg = 'ผลโหวต: ไม่มีผู้ได้รับคะแนนโหวต วันนี้ทุกคนอยู่ต่อ';
-        }
-
-        if (elim) {
-          if (elim.trueRole === 'fool') {
-            elim.alive = false;
-            room.publicAnnouncement = `🤡 “${elim.name}” คือตัวตลก! หลอกให้หมู่บ้านโหวตตัวเองออกได้สำเร็จ!`;
-            room.nightLogs.push(`กลางวันวันที่ ${room.dayNumber}: หมู่บ้านโหวต ${elim.name} (ตัวตลก) ออก → ตัวตลกชนะ!`);
-            room.phase = 'summary'; room.winner = 'fool'; room.phaseEndsAt = 0;
+          const target = room.players.find((p) => p.id === topTarget && p.alive);
+          if (target && target.trueRole === 'tanner') {
+            target.alive = false;
+            room.publicAnnouncement = `🧶 “${target.name}” คือช่างหนัง! หลอกให้หมู่บ้านโหวตออกได้สำเร็จและคว้าชัยชนะ!`;
+            room.nightLogs.push(`กลางวันวันที่ ${room.dayNumber}: โหวต ${target.name} (ช่างหนัง) ออก → ช่างหนังชนะ!`);
+            room.phase = 'summary'; room.winner = 'tanner'; room.phaseEndsAt = 0;
             broadcastHostState(false);
             return;
           }
-          const reasons = { [elim.id]: 'ถูกโหวตออก' };
-          const { extraMsgs } = applyDeathChain(room, [elim.id], reasons);
-          if (extraMsgs.length) specialMsg += ` ${extraMsgs.join(' ')}`;
-        }
 
-        room.publicAnnouncement = specialMsg;
-        room.nightLogs.push(`กลางวันวันที่ ${room.dayNumber}: ${elim ? `โหวต ${elim.name} ออกจากเกม` : 'ไม่มีใครถูกประหาร'}`);
+          if (target) {
+            const protSet = new Set(room.activeProtectedIds || []);
+            const { actuallyDied, extraPublic } = processLethalHits(
+              room,
+              [{ targetId: target.id, reason: 'ถูกโหวตออกตอนกลางวัน', bypassProtect: true, isDayVote: true }],
+              protSet
+            );
+            let msg = actuallyDied.includes(target.id)
+              ? `ผลโหวต: “${target.name}” ได้คะแนนสูงสุด (${maxV} เสียง) และออกจากเกม (ไม่เปิดเผยบทบาท)`
+              : `ผลโหวต: “${target.name}” ได้คะแนนสูงสุด (${maxV} เสียง)`;
+            if (extraPublic.length) msg += ` ${extraPublic.join(' ')}`;
+            room.publicAnnouncement = msg;
+            room.nightLogs.push(`กลางวันวันที่ ${room.dayNumber}: โหวต ${target.name} (${maxV} เสียง)${actuallyDied.includes(target.id) ? ' — ออกจากเกม' : ' — รอดชีวิต'}`);
+          }
+        }
 
         const winner = checkWinner(room.players);
         if (winner) { room.phase = 'summary'; room.winner = winner; room.phaseEndsAt = 0; }
@@ -1460,10 +1495,10 @@
         <div class="flex flex-col gap-6 py-2 sm:py-5">
           <div class="text-center max-w-2xl mx-auto">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold mb-2">
-              🌙 อัปเดตใหญ่ 22 บทบาท (หมู่บ้าน • หมาป่า • ฝ่ายกลาง)
+              🌙 18 บทบาท • 4 ฝ่ายแย่งกันชนะ (ชาวบ้าน • หมาป่า • หมาป่าเดียวดาย • เจ้าลัทธิ)
             </span>
             <h2 class="text-3xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-orange-300 to-red-400 mb-2">คืนจันทร์ลวง</h2>
-            <p class="text-sm text-slate-300">สืบสวน จับพิรุธ และโหวต กลางหมู่บ้านบนดอย เล่นกี่คนก็ได้ผ่านลิงก์เดียวกัน</p>
+            <p class="text-sm text-slate-300">สืบสวน จับพิรุธ และโหวต เล่นกี่คนก็ได้ผ่านลิงก์เดียวกัน</p>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -1533,7 +1568,7 @@
     function renderLobbyView(r) {
       const counts = r.roleConfigMode === 'custom' ? r.customRoles : getAutoRoleCounts(r.players.length);
       const totalSelected = Object.values(counts).reduce((a, b) => a + (b || 0), 0);
-      const filteredRoles = Object.values(ROLES).filter((role) => role.faction === state.lobbyRoleTab);
+      const filteredRoles = Object.values(ROLES).filter((role) => role.tab === state.lobbyRoleTab);
 
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -1584,7 +1619,7 @@
             <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/25 rounded-3xl p-5 space-y-3.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 class="font-bold text-amber-200 text-sm">ชุดบทบาท (เลือกได้ 22 บทบาท)</h3>
+                  <h3 class="font-bold text-amber-200 text-sm">ชุดบทบาท (เลือกได้ 18 บทบาท)</h3>
                   <div class="text-[11px] text-slate-400">จัดไว้แล้ว <strong class="text-amber-300">${totalSelected}</strong> / ${r.players.length} คน (ที่เหลือเติมชาวบ้านอัตโนมัติ)</div>
                 </div>
                 ${state.isHost ? `
@@ -1597,13 +1632,25 @@
                   </div>` : ''}
               </div>
 
-              <div class="grid grid-cols-3 gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800 text-xs">
-                <button type="button" data-ltab="village" class="btn-lobby-tab py-1.5 rounded-lg font-bold transition ${state.lobbyRoleTab === 'village' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:bg-slate-800'}">🏡 หมู่บ้าน (14)</button>
-                <button type="button" data-ltab="wolf" class="btn-lobby-tab py-1.5 rounded-lg font-bold transition ${state.lobbyRoleTab === 'wolf' ? 'bg-red-600 text-white' : 'text-slate-300 hover:bg-slate-800'}">🐺 หมาป่า (5)</button>
-                <button type="button" data-ltab="neutral" class="btn-lobby-tab py-1.5 rounded-lg font-bold transition ${state.lobbyRoleTab === 'neutral' ? 'bg-purple-600 text-white' : 'text-slate-300 hover:bg-slate-800'}">🃏 ฝ่ายกลาง (3)</button>
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-sky-950/40 border border-sky-500/30 text-xs">
+                <div>
+                  <div class="font-bold text-sky-200">🔭 ผู้หยั่งรู้ฝึกหัด: สืบทอดข้อมูลผู้หยั่งรู้คนเก่า</div>
+                  <div class="text-[10px] text-slate-400">เมื่อผู้หยั่งรู้ตาย ให้ผู้หยั่งรู้ฝึกหัดเห็นผลตรวจเก่าทั้งหมดหรือไม่</div>
+                </div>
+                ${state.isHost ? `
+                  <button id="btn-toggle-inherit" type="button" class="px-3 py-1 rounded-lg font-bold shrink-0 border transition ${
+                    r.settings?.apprenticeInheritSeer ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-slate-800 text-slate-300 border-slate-600'
+                  }">${r.settings?.apprenticeInheritSeer ? 'เปิด (สืบทอด)' : 'ปิด (ไม่รู้)'}</button>` : `
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-sky-200 font-bold shrink-0">${r.settings?.apprenticeInheritSeer ? 'เปิด' : 'ปิด'}</span>`}
               </div>
 
-              <div class="space-y-1.5 max-h-[300px] overflow-y-auto pr-1">
+              <div class="grid grid-cols-3 gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800 text-xs">
+                <button type="button" data-ltab="village" class="btn-lobby-tab py-1.5 rounded-lg font-bold transition ${state.lobbyRoleTab === 'village' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:bg-slate-800'}">🏡 ชาวบ้าน (11)</button>
+                <button type="button" data-ltab="wolf" class="btn-lobby-tab py-1.5 rounded-lg font-bold transition ${state.lobbyRoleTab === 'wolf' ? 'bg-red-600 text-white' : 'text-slate-300 hover:bg-slate-800'}">🐺 หมาป่า (3)</button>
+                <button type="button" data-ltab="other" class="btn-lobby-tab py-1.5 rounded-lg font-bold transition ${state.lobbyRoleTab === 'other' ? 'bg-purple-600 text-white' : 'text-slate-300 hover:bg-slate-800'}">🕯️ ลัทธิ/อิสระ (4)</button>
+              </div>
+
+              <div class="space-y-1.5 max-h-[280px] overflow-y-auto pr-1">
                 ${filteredRoles.map((role) => {
                   const qty = counts[role.id] || 0;
                   return `
@@ -1663,31 +1710,31 @@
         </div>`;
 
       if (r.phase === 'reveal' && me) {
-        const role = ROLES[me.perceivedRole] || ROLES.villager;
+        const role = ROLES[me.trueRole] || ROLES.villager;
         const wolfMates = r.players.filter((p) => p.isWolfMate).map((p) => p.name);
-        const masonMates = r.players.filter((p) => p.isMasonMate).map((p) => p.name);
+        const loneMates = r.players.filter((p) => p.isLoneWolfMate).map((p) => p.name);
         return `
           ${banner}
           <div class="flex-1 flex items-center justify-center py-4">
             <div class="max-w-sm w-full bg-gradient-to-b from-slate-900/95 to-[#0b1026] border-2 border-amber-400/60 rounded-3xl p-6 text-center shadow-2xl animate-card-flip">
               <div class="text-xs font-bold text-amber-400 tracking-widest mb-3">บทบาทของคุณในรอบนี้</div>
-              <div class="w-44 mx-auto mb-4">${renderRoleCardHtml(me.perceivedRole)}</div>
+              <div class="w-44 mx-auto mb-4">${renderRoleCardHtml(me.trueRole)}</div>
               <h2 class="text-2xl font-extrabold text-white mb-1">${role.name}</h2>
               <span class="inline-block text-xs font-bold px-3 py-1 rounded-full border mb-3 ${role.badge}">${role.factionName}</span>
               <p class="text-xs text-slate-300 leading-relaxed mb-4">${role.desc}</p>
-              ${WOLF_PACK_ROLES.has(me.trueRole) ? `<div class="p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-xs text-red-200"><strong>สมาชิกฝูงหมาป่า:</strong> ${escapeHtml(wolfMates.join(', '))}</div>` : ''}
-              ${me.perceivedRole === 'mason' && masonMates.length > 1 ? `<div class="p-3 rounded-xl bg-blue-950/60 border border-blue-500/40 text-xs text-blue-200"><strong>สมาชิกภาคีช่างหิน:</strong> ${escapeHtml(masonMates.join(', '))}</div>` : ''}
+              ${me.trueRole === 'werewolf' ? `<div class="p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-xs text-red-200"><strong>ฝ่ายหมาป่า:</strong> ${escapeHtml(wolfMates.join(', '))}</div>` : ''}
+              ${me.trueRole === 'lone_wolf' ? `<div class="p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200"><strong>ฝ่ายหมาป่าเดียวดาย:</strong> ${escapeHtml(loneMates.join(', '))}</div>` : ''}
             </div>
           </div>`;
       }
 
       if (r.phase === 'summary') {
         const winText = {
-          village: '🎉 ฝ่ายหมู่บ้านเป็นฝ่ายชนะ!',
+          village: '🎉 ฝ่ายชาวบ้านเป็นฝ่ายชนะ!',
           wolf: '🐺 ฝ่ายหมาป่าเป็นฝ่ายชนะ!',
-          fool: '🤡 ตัวตลก (Fool) เป็นฝ่ายชนะ!',
-          murderer: '🗡️ ฆาตกรเงา (Murderer) เป็นฝ่ายชนะ!',
-          arsonist: '🔥 มือวางเพลิง (Arsonist) เป็นฝ่ายชนะ!',
+          lone_wolf: '🌑 ฝ่ายหมาป่าเดียวดายเป็นฝ่ายชนะ!',
+          cult: '🕯️ ฝ่ายเจ้าลัทธิครอบครองหมู่บ้านและเป็นฝ่ายชนะ!',
+          tanner: '🧶 ช่างหนังหลอกให้โหวตออกสำเร็จและเป็นฝ่ายชนะ!',
           draw: '⚖️ เสมอกัน ไม่มีผู้รอดชีวิต!',
         }[r.winner] || 'จบเกม!';
 
@@ -1703,6 +1750,7 @@
                 ${r.players.map((p) => {
                   const avatarSrc = p.customAvatar || state.avatarCache[p.id] || null;
                   const tr = ROLES[p.trueRole] || ROLES.villager;
+                  const changed = p.initialRole && p.initialRole !== p.trueRole;
                   return `
                     <div class="flex items-center justify-between p-2.5 rounded-2xl bg-slate-900/75 border border-slate-800">
                       <div class="flex items-center gap-3 min-w-0">
@@ -1715,7 +1763,7 @@
                       <div class="flex items-center gap-2 shrink-0">
                         <div class="text-right">
                           <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${tr.badge}">${tr.icon} ${tr.name}</span>
-                          ${p.trueRole === 'lunatic' ? `<div class="text-[11px] text-purple-300 mt-0.5">(เชื่อว่าเป็น: ${ROLES[p.perceivedRole]?.name || ''})</div>` : ''}
+                          ${changed ? `<div class="text-[10px] text-purple-300 mt-0.5">(เดิม: ${ROLES[p.initialRole]?.name || ''})</div>` : ''}
                         </div>
                         <button type="button" data-expand-role="${p.trueRole}" class="btn-expand-role shrink-0">${renderRoleCardHtml(p.trueRole, 'w-9 h-12 rounded-lg')}</button>
                       </div>
@@ -1734,40 +1782,19 @@
       }
 
       const aliveCount = r.players.filter((p) => p.alive).length;
-      const myRole = ROLES[me?.perceivedRole || 'villager'];
+      const myRole = ROLES[me?.trueRole || 'villager'];
       const isNight = r.phase === 'night';
       const isVotePhase = r.phase === 'vote' || r.phase === 'voteResult';
+      const gridColsClass = r.players.length <= 2 ? 'grid-cols-1 sm:grid-cols-2' : r.players.length <= 4 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3';
 
       let specialToolbar = '';
       if (isNight && me?.alive) {
-        if (me.perceivedRole === 'witch') {
-          specialToolbar = `
-            <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-fuchsia-950/40 border border-fuchsia-500/35 text-xs">
-              <span class="font-bold text-fuchsia-200">🧪 เลือกขวดยาแม่มด:</span>
-              <button id="btn-witch-heal" type="button" ${me.witchHealLeft <= 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl font-bold border transition ${state.witchMode === 'heal' && me.witchHealLeft > 0 ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-900 text-emerald-300 border-slate-700 disabled:opacity-40'}">
-                🌿 ยาคุ้มครอง (${me.witchHealLeft})
-              </button>
-              <button id="btn-witch-kill" type="button" ${me.witchKillLeft <= 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl font-bold border transition ${state.witchMode === 'kill' && me.witchKillLeft > 0 ? 'bg-red-500 text-white border-red-400' : 'bg-slate-900 text-red-300 border-slate-700 disabled:opacity-40'}">
-                ☠️ ยาพิษสังหาร (${me.witchKillLeft})
-              </button>
-            </div>`;
-        } else if (me.perceivedRole === 'arsonist') {
-          const dCount = (me.dousedIds || []).length;
-          specialToolbar = `
-            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-orange-950/45 border border-orange-500/40 text-xs">
-              <span class="font-bold text-orange-200">🔥 ราดน้ำมันไว้แล้ว ${dCount} คน (แตะผู้เล่นเพื่อราดเพิ่ม)</span>
-              <button id="btn-arson-ignite" type="button" ${dCount === 0 ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl font-extrabold border transition ${me.arsonIgniting ? 'bg-red-600 text-white border-red-400' : 'bg-orange-500 hover:bg-orange-400 text-slate-950 border-orange-300 disabled:opacity-40'}">
-                ${me.arsonIgniting ? '🔥 ยืนยันจุดไฟคืนนี้แล้ว!' : `🔥 จุดไฟเผาทั้ง ${dCount} คน`}
-              </button>
-            </div>`;
+        if (me.trueRole === 'cupid' && !me.cupidDone) {
+          specialToolbar = `<div class="p-2.5 rounded-2xl bg-pink-950/45 border border-pink-500/40 text-xs text-pink-100 font-bold">💘 กามเทพ: แตะเลือกคู่รัก 2 คน (เลือกตัวเองได้) — เลือกแล้ว ${(r.myCupidTargets || []).length}/2 คน</div>`;
+        } else if (me.trueRole === 'doppelganger' && !me.doppelTargetId) {
+          specialToolbar = `<div class="p-2.5 rounded-2xl bg-violet-950/45 border border-violet-500/40 text-xs text-violet-100 font-bold">🪞 ตัวโคลน: แตะเลือกผู้เล่น 1 คนเพื่อโคลนร่างเมื่อคนนั้นเสียชีวิต</div>`;
         }
       }
-
-      const gridColsClass = r.players.length <= 2
-        ? 'grid-cols-1 sm:grid-cols-2'
-        : r.players.length <= 4
-          ? 'grid-cols-2'
-          : 'grid-cols-2 sm:grid-cols-3';
 
       return `
         ${banner}
@@ -1799,24 +1826,26 @@
             <div class="grid ${gridColsClass} gap-3">
               ${r.players.map((p) => {
                 const isMe = p.id === state.myId;
-                const isSelected = (isNight && r.myNightSelection === p.id) || (r.phase === 'vote' && r.myDayVote === p.id);
-                const voteCount = isNight ? (r.wolfVoteCounts[p.id] || 0) : (r.dayVoteCounts[p.id] || 0);
+                const isCupidSel = isNight && me?.trueRole === 'cupid' && !me.cupidDone && (r.myCupidTargets || []).includes(p.id);
+                const isSelected = isCupidSel || (isNight && r.myNightSelection === p.id) || (r.phase === 'vote' && r.myDayVote === p.id);
+                const voteCount = isNight ? (r.nightVoteCounts[p.id] || 0) : (r.dayVoteCounts[p.id] || 0);
                 const avatarSrc = p.customAvatar || state.avatarCache[p.id] || null;
-                const isDoused = me?.dousedIds?.includes(p.id);
-                const isHunterMark = me?.perceivedRole === 'hunter' && me?.hunterTargetId === p.id;
-                const isNecroTarget = isNight && me?.alive && me?.perceivedRole === 'necromancer' && !me.necroUsed && !p.alive;
+                const isHunterMark = me?.trueRole === 'hunter' && me?.hunterTargetId === p.id;
+                const isDoppelMark = me?.trueRole === 'doppelganger' && me?.doppelTargetId === p.id;
 
                 let canClick = false;
-                if (me?.alive) {
-                  if (r.phase === 'vote' && p.alive && !isMe) canClick = true;
-                  else if (isNecroTarget) canClick = true;
-                  else if (isNight && p.alive) {
-                    const pr = me.perceivedRole;
-                    if (WOLF_PACK_ROLES.has(me.trueRole)) canClick = !p.isWolfMate;
-                    else if (['seer', 'hunter', 'aura_seer', 'old_crone', 'sorcerer', 'murderer', 'arsonist'].includes(pr)) canClick = !isMe;
-                    else if (pr === 'herbalist') canClick = p.id !== me.lastProtectedId;
-                    else if (pr === 'lawyer') canClick = p.id !== me.lastLawyerId;
-                    else if (pr === 'witch') canClick = (state.witchMode === 'heal' && me.witchHealLeft > 0) || (state.witchMode === 'kill' && me.witchKillLeft > 0 && !isMe);
+                if (me?.alive && p.alive) {
+                  if (r.phase === 'vote' && !isMe) canClick = true;
+                  else if (isNight) {
+                    const mr = me.trueRole;
+                    if (mr === 'werewolf') canClick = !p.isWolfMate;
+                    else if (mr === 'lone_wolf') canClick = !p.isLoneWolfMate;
+                    else if (['seer', 'mystic_seer', 'hunter', 'mage'].includes(mr)) canClick = !isMe;
+                    else if (mr === 'bodyguard') canClick = p.id !== me.lastProtectedId;
+                    else if (mr === 'priest') canClick = !(isMe && me.lastProtectedId === me.id);
+                    else if (mr === 'cult_leader') canClick = !isMe && !p.isCultMate;
+                    else if (mr === 'doppelganger') canClick = !me.doppelTargetId && !isMe;
+                    else if (mr === 'cupid') canClick = !me.cupidDone;
                   }
                 }
 
@@ -1825,15 +1854,13 @@
                 return `
                   <button type="button" data-seat="${p.id}" ${canClick ? '' : 'disabled'}
                     class="btn-seat relative p-3 rounded-2xl border text-left flex flex-col gap-2 transition ${
-                      !p.alive && !isNecroTarget
+                      !p.alive
                         ? 'bg-slate-950/60 border-slate-800/60 opacity-55 cursor-default'
                         : isSelected
                           ? 'bg-amber-500/20 border-amber-400 ring-2 ring-amber-400/40 shadow-lg shadow-amber-950/50'
-                          : isNecroTarget
-                            ? 'bg-teal-950/50 border-teal-400/70 hover:bg-teal-900/50 cursor-pointer'
-                            : canClick
-                              ? 'bg-slate-900/85 border-slate-700 hover:border-amber-400/80 hover:bg-slate-800/90 cursor-pointer active:scale-[0.98]'
-                              : 'bg-slate-900/60 border-slate-800 cursor-default'
+                          : canClick
+                            ? 'bg-slate-900/85 border-slate-700 hover:border-amber-400/80 hover:bg-slate-800/90 cursor-pointer active:scale-[0.98]'
+                            : 'bg-slate-900/60 border-slate-800 cursor-default'
                     }">
                     <div class="flex items-center gap-3 w-full">
                       ${renderAvatarHtml(p.avatarId, avatarSrc, 46, !p.alive)}
@@ -1842,14 +1869,14 @@
                           ${escapeHtml(p.name)} ${isMe ? '<span class="text-amber-400 text-xs">(คุณ)</span>' : ''}
                         </div>
                         <div class="flex flex-wrap items-center gap-1 mt-0.5 text-[10px]">
-                          <span class="${p.alive ? 'text-emerald-400' : 'text-red-400'} font-semibold">
-                            ${p.alive ? 'ยังมีชีวิต' : isNecroTarget ? '✨ แตะเพื่อชุบชีวิต' : '💀 ออกจากเกม'}
-                          </span>
+                          <span class="${p.alive ? 'text-emerald-400' : 'text-red-400'} font-semibold">${p.alive ? 'ยังมีชีวิต' : '💀 ออกจากเกม'}</span>
                           ${p.silenced && p.alive ? '<span class="px-1.5 rounded bg-indigo-500/30 text-indigo-200">🤐 ใบ้</span>' : ''}
-                          ${p.isWolfMate && !isMe && p.alive ? '<span class="px-1.5 rounded bg-red-600/30 text-red-200">🐺 ฝูง</span>' : ''}
-                          ${p.isMasonMate && !isMe && p.alive ? '<span class="px-1.5 rounded bg-blue-600/30 text-blue-200">🧱 ภาคี</span>' : ''}
-                          ${isDoused && p.alive ? '<span class="px-1.5 rounded bg-orange-600/35 text-orange-200">🛢️ ราดน้ำมัน</span>' : ''}
-                          ${isHunterMark && p.alive ? '<span class="px-1.5 rounded bg-amber-600/35 text-amber-200">🎯 เล็งไว้</span>' : ''}
+                          ${p.isMyLover ? '<span class="px-1.5 rounded bg-pink-600/35 text-pink-200">💕 คู่รัก</span>' : ''}
+                          ${p.isWolfMate && !isMe && p.alive ? '<span class="px-1.5 rounded bg-red-600/35 text-red-200">🐺 ฝูงหมาป่า</span>' : ''}
+                          ${p.isLoneWolfMate && !isMe && p.alive ? '<span class="px-1.5 rounded bg-rose-600/35 text-rose-200">🌑 ฝูงเดียวดาย</span>' : ''}
+                          ${p.isCultMate && !isMe && p.alive ? `<span class="px-1.5 rounded bg-purple-600/35 text-purple-200">🕯️ ${p.isCultLeaderVisible ? 'เจ้าลัทธิ' : 'สาวก'}</span>` : ''}
+                          ${isHunterMark && p.alive ? '<span class="px-1.5 rounded bg-orange-600/35 text-orange-200">🎯 เล็งไว้</span>' : ''}
+                          ${isDoppelMark && p.alive ? '<span class="px-1.5 rounded bg-violet-600/35 text-violet-200">🪞 ร่างโคลน</span>' : ''}
                         </div>
                       </div>
                     </div>
@@ -1875,7 +1902,7 @@
                 : isNight
                   ? `${myRole.icon} <strong>${myRole.name}:</strong> ${myRole.desc}`
                   : r.phase === 'vote'
-                    ? '🗳️ แตะการ์ดผู้เล่นด้านบนเพื่อโหวต (เปลี่ยนใจได้จนหมดเวลา — แสดงเฉพาะจำนวนโหวต ไม่เปิดเผยชื่อคนโหวต)'
+                    ? `🗳️ แตะการ์ดผู้เล่นด้านบนเพื่อโหวต${me.trueRole === 'mayor' ? ' (เสียงของคุณมีค่า = 2 เสียง!)' : ''} — แสดงเฉพาะจำนวนโหวต ไม่เปิดเผยชื่อคนโหวต`
                     : '💬 ใช้ช่องแชตด้านขวาเพื่ออภิปราย แลกเปลี่ยนข้อมูล และจับพิรุธ'}
             </div>
           </section>
@@ -1883,8 +1910,8 @@
           <section class="lg:col-span-4 flex flex-col gap-4">
             <div class="bg-[#0b1026]/85 backdrop-blur-xl border border-amber-500/30 rounded-2xl p-4">
               <div class="flex items-start gap-3">
-                <button type="button" data-expand-role="${me?.perceivedRole || 'villager'}" class="btn-expand-role w-16 shrink-0 hover:scale-105 transition" title="คลิกเพื่อขยายดูการ์ดเต็มใบ">
-                  ${renderRoleCardHtml(me?.perceivedRole || 'villager')}
+                <button type="button" data-expand-role="${me?.trueRole || 'villager'}" class="btn-expand-role w-16 shrink-0 hover:scale-105 transition" title="คลิกเพื่อขยายดูการ์ดเต็มใบ">
+                  ${renderRoleCardHtml(me?.trueRole || 'villager')}
                 </button>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center justify-between gap-2 mb-1">
@@ -1892,11 +1919,16 @@
                     <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${myRole.badge}">${myRole.name}</span>
                   </div>
                   <p class="text-xs text-slate-300 leading-relaxed">${myRole.desc}</p>
+                  <div class="flex flex-wrap gap-1.5 mt-2">
+                    ${me?.trueRole === 'prince' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40">❤️ เหลือ ${me.lives} ชีวิต</span>` : ''}
+                    ${me?.isCultFollower ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-600/30 text-purple-200 border border-purple-400/40">🕯️ สาวกลัทธิ</span>` : ''}
+                    ${me?.loverPartnerId ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-600/30 text-pink-200 border border-pink-400/40">💕 มีคู่รัก</span>` : ''}
+                  </div>
                 </div>
               </div>
               ${(me?.privateHistory || []).length > 0 ? `
-                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1.5 max-h-36 overflow-y-auto">
-                  <div class="text-[11px] font-bold text-amber-300">ผลการใช้พลังส่วนตัว</div>
+                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1.5 max-h-40 overflow-y-auto">
+                  <div class="text-[11px] font-bold text-amber-300">บันทึกข้อมูลส่วนตัว</div>
                   ${me.privateHistory.map((h) => `<div class="text-xs text-slate-200 bg-slate-900/70 px-2.5 py-1.5 rounded-lg">${escapeHtml(h)}</div>`).join('')}
                 </div>` : ''}
             </div>
@@ -1906,7 +1938,7 @@
               <div id="chat-messages" class="flex-1 overflow-y-auto space-y-2 max-h-64 pr-1 mb-3"></div>
               <form id="chat-form" class="flex gap-2">
                 <input id="inp-chat" type="text" maxlength="160" ${me?.alive && !me?.silenced ? '' : 'disabled'}
-                  placeholder="${!me?.alive ? 'ผู้ที่ออกจากเกมแล้วไม่สามารถแชตได้' : me?.silenced ? '🤐 คุณถูกแม่เฒ่าสาปใบ้ในวันนี้' : 'พิมพ์ข้อความอภิปราย...'}"
+                  placeholder="${!me?.alive ? 'ผู้ที่ออกจากเกมแล้วไม่สามารถแชตได้' : me?.silenced ? '🤐 คุณถูกจอมเวทใบ้ ห้ามพิมพ์จนจบการโหวต' : 'พิมพ์ข้อความอภิปราย...'}"
                   class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 outline-none text-xs text-white disabled:opacity-50" />
                 <button type="submit" ${me?.alive && !me?.silenced ? '' : 'disabled'} class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs disabled:opacity-40">ส่ง</button>
               </form>
@@ -1977,6 +2009,12 @@
           broadcastHostState(false);
         });
       });
+      document.getElementById('btn-toggle-inherit')?.addEventListener('click', () => {
+        if (!state.isHost || !state.hostRoom) return;
+        Sound.play('click');
+        state.hostRoom.settings.apprenticeInheritSeer = !state.hostRoom.settings.apprenticeInheritSeer;
+        broadcastHostState(false);
+      });
       document.querySelectorAll('.btn-lobby-tab').forEach((btn) => {
         btn.addEventListener('click', () => { Sound.play('click'); state.lobbyRoleTab = btn.dataset.ltab; render(); });
       });
@@ -2040,15 +2078,6 @@
         sendToHost({ type: 'CHAT', text });
       });
 
-      document.getElementById('btn-witch-heal')?.addEventListener('click', () => { Sound.play('click'); state.witchMode = 'heal'; render(); });
-      document.getElementById('btn-witch-kill')?.addEventListener('click', () => { Sound.play('click'); state.witchMode = 'kill'; render(); });
-      document.getElementById('btn-arson-ignite')?.addEventListener('click', () => {
-        Sound.play('vote');
-        if (state.viewRoom?.me) { state.viewRoom.me.arsonIgniting = true; state.viewRoom.myNightSelection = null; render(); }
-        sendToHost({ type: 'NIGHT_ACTION', mode: 'ignite', targetId: null });
-        notify('ตั้งค่าจุดไฟเผาเป้าหมายที่ราดน้ำมันไว้ในคืนนี้แล้ว!');
-      });
-
       document.getElementById('btn-skip-phase')?.addEventListener('click', advancePhase);
       document.getElementById('btn-abstain')?.addEventListener('click', () => {
         Sound.play('vote');
@@ -2060,11 +2089,18 @@
           const tId = btn.dataset.seat;
           if (state.viewRoom.phase === 'night') {
             Sound.play('click');
-            state.viewRoom.myNightSelection = tId;
-            if (state.viewRoom.me?.perceivedRole === 'arsonist') state.viewRoom.me.arsonIgniting = false;
+            if (state.viewRoom.me?.trueRole === 'cupid' && !state.viewRoom.me.cupidDone) {
+              const arr = state.viewRoom.myCupidTargets || [];
+              const idx = arr.indexOf(tId);
+              if (idx >= 0) arr.splice(idx, 1);
+              else if (arr.length < 2) arr.push(tId);
+              else { arr.shift(); arr.push(tId); }
+              state.viewRoom.myCupidTargets = arr;
+            } else {
+              state.viewRoom.myNightSelection = tId;
+            }
             render();
-            const extra = state.viewRoom.me?.perceivedRole === 'witch' ? { mode: state.witchMode } : {};
-            sendToHost({ type: 'NIGHT_ACTION', targetId: tId, ...extra });
+            sendToHost({ type: 'NIGHT_ACTION', targetId: tId });
           } else if (state.viewRoom.phase === 'vote') {
             Sound.play('vote');
             state.viewRoom.myDayVote = tId;
@@ -2077,7 +2113,8 @@
         if (!state.isHost || !state.hostRoom) return;
         Sound.play('click');
         state.hostRoom.phase = 'lobby'; state.hostRoom.dayNumber = 0; state.hostRoom.phaseEndsAt = 0; state.hostRoom.winner = null;
-        state.hostRoom.players.forEach((p) => { p.alive = true; p.silenced = false; p.ready = p.isBot || p.id === state.myId; });
+        state.hostRoom.lovers = []; state.hostRoom.cultOrder = []; state.hostRoom.activeProtectedIds = [];
+        state.hostRoom.players.forEach((p) => { p.alive = true; p.lives = 1; p.silenced = false; p.isCultFollower = false; p.ready = p.isBot || p.id === state.myId; });
         state.phaseLock = '';
         broadcastHostState(false);
       });
@@ -2100,7 +2137,7 @@
         <div class="flex justify-end mb-2"><button id="btn-close-card" type="button" class="px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 text-sm">✕</button></div>
         <div class="w-48 mx-auto mb-4">${renderRoleCardHtml(roleId)}</div>
         <h3 class="text-2xl font-extrabold text-white mb-0.5">${r.name}</h3>
-        <div class="text-xs text-slate-400 mb-2">${r.en}</div>
+        <div class="text-xs text-slate-400 mb-2">${r.en} • ตรวจโดยผู้หยั่งรู้: <strong class="${r.isGood ? 'text-emerald-300' : 'text-red-300'}">${r.isGood ? 'คนดี' : 'คนไม่ดี'}</strong></div>
         <span class="inline-block text-xs font-bold px-3 py-0.5 rounded-full border mb-3 ${r.badge}">${r.factionName}</span>
         <p class="text-xs text-slate-300 leading-relaxed">${r.desc}</p>`;
       modal.classList.remove('hidden');
@@ -2110,10 +2147,10 @@
     function renderHowToModal() {
       const tabsEl = document.getElementById('howto-tabs');
       const tabs = [
-        { id: 'all', label: 'ทั้งหมด (22)' },
-        { id: 'village', label: '🏡 หมู่บ้าน (14)' },
-        { id: 'wolf', label: '🐺 หมาป่า (5)' },
-        { id: 'neutral', label: '🃏 ฝ่ายกลาง (3)' },
+        { id: 'all', label: 'ทั้งหมด (18)' },
+        { id: 'village', label: '🏡 ชาวบ้าน (11)' },
+        { id: 'wolf', label: '🐺 หมาป่า (3)' },
+        { id: 'other', label: '🕯️ ลัทธิ/อิสระ (4)' },
       ];
       tabsEl.innerHTML = tabs.map((t) => `
         <button type="button" data-htab="${t.id}" class="btn-howto-tab px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
@@ -2124,14 +2161,14 @@
         btn.addEventListener('click', () => { state.howtoTab = btn.dataset.htab; renderHowToModal(); });
       });
 
-      const list = Object.values(ROLES).filter((r) => state.howtoTab === 'all' || r.faction === state.howtoTab);
+      const list = Object.values(ROLES).filter((r) => state.howtoTab === 'all' || r.tab === state.howtoTab);
       const grid = document.getElementById('howto-roles-grid');
       grid.innerHTML = list.map((r) => `
         <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col gap-2">
           <button type="button" data-expand-role="${r.id}" class="btn-expand-role w-full hover:scale-[1.02] transition">${renderRoleCardHtml(r.id, 'w-full aspect-[4/3]')}</button>
           <div class="flex items-center justify-between gap-1">
             <span class="font-bold text-white text-sm truncate">${r.name}</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full border shrink-0 ${r.badge}">${r.factionName}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full border shrink-0 ${r.isGood ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40' : 'bg-red-500/20 text-red-200 border-red-400/40'}">${r.isGood ? 'คนดี' : 'คนไม่ดี'}</span>
           </div>
           <p class="text-xs text-slate-400 flex-1 leading-relaxed">${r.desc}</p>
           <label class="cursor-pointer w-full py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-amber-200 text-center transition">
